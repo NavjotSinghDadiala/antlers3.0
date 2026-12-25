@@ -72,6 +72,13 @@ export const ANTLERS_NAV_GROUPS: NavGroup[] = [
         matchExact: true,
       },
       {
+        id: "games",
+        label: "Games",
+        href: "/games",
+        icon: Gamepad2,
+        matchExact: true,
+      },
+      {
         id: "swap-events",
         label: "Swap Events",
         href: "/swap-events",
@@ -103,13 +110,6 @@ export const ANTLERS_NAV_GROUPS: NavGroup[] = [
         label: "Lend",
         href: "/dashboard?intent=lend",
         icon: HandHelping,
-        requiresAuth: true,
-      },
-      {
-        id: "swap",
-        label: "Swap Game",
-        href: "/dashboard?intent=swap",
-        icon: Gamepad2,
         requiresAuth: true,
       },
       {
