@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import nextConfig from "../../../../next.config";
 import cloudinaryImageLoader from "@/lib/media/cloudinary-loader";
 import { getSiteUrl } from "@/lib/seo/site-url";
 
@@ -52,5 +53,14 @@ describe("Canonical site URL resolver", () => {
     process.env.VERCEL = "1";
     process.env.NEXT_PUBLIC_APP_URL = "https://antlers-co.vercel.app/";
     expect(getSiteUrl()).toBe("https://antlers-co.vercel.app");
+  });
+});
+
+describe("Head metadata rendering for DevTools Mobile Lighthouse UA", () => {
+  it("matches standard Chrome DevTools Moto G Power UA (without Chrome-Lighthouse token)", () => {
+    const devToolsMobileUa =
+      "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36";
+    expect(nextConfig.htmlLimitedBots).toBeInstanceOf(RegExp);
+    expect((nextConfig.htmlLimitedBots as RegExp).test(devToolsMobileUa)).toBe(true);
   });
 });

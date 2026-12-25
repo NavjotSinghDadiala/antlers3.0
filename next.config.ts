@@ -17,10 +17,9 @@ const CONTENT_SECURITY_POLICY = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Ensure Lighthouse, search crawlers, and social scrapers receive <meta name="description">
-  // and <link rel="canonical"> inside <head> rather than streamed into <body>
-  htmlLimitedBots:
-    /Chrome-Lighthouse|Lighthouse|HeadlessChrome|Googlebot|bingbot|facebookexternalhit|Twitterbot|Slackbot|WhatsApp|LinkedInBot|Discordbot/i,
+  // Always render <meta name="description">, <link rel="canonical">, and OG tags inside <head>
+  // for all user agents (including Chrome DevTools Lighthouse whose mobile UA omits "Chrome-Lighthouse")
+  htmlLimitedBots: /.*/,
   images: {
     loader: "custom",
     loaderFile: "./src/lib/media/cloudinary-loader.ts",
