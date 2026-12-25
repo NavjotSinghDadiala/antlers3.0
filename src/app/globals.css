@@ -32,12 +32,6 @@
 }
 
 :root {
-  --font-poppins: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-montserrat: "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-playfair: "Playfair Display", Georgia, serif;
-  --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-
   /* Calibrated Scrims & Borders */
   --antlers-scrim-hero: rgba(14, 11, 9, 0.68);
   --antlers-scrim-strong: rgba(14, 11, 9, 0.82);

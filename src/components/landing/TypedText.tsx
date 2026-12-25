@@ -10,6 +10,10 @@ interface TypedTextProps {
   loop?: boolean;
 }
 
+/**
+ * Renders the full first phrase immediately on SSR/initial paint to prevent
+ * mobile line-wrap CLS shifts, then cycles cleanly through the phrases.
+ */
 export function TypedText({
   strings,
   typeSpeed = 100,
@@ -17,8 +21,9 @@ export function TypedText({
   backDelay = 3000,
   loop = true,
 }: TypedTextProps) {
+  const initialLength = (strings[0] ?? "").length;
   const [stringIndex, setStringIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
+  const [charIndex, setCharIndex] = useState(initialLength);
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
@@ -57,11 +62,11 @@ export function TypedText({
   const displayText = (strings[stringIndex] ?? "").slice(0, charIndex);
 
   return (
-    <>
+    <span className="inline-block min-w-[1ch]">
       <span>{displayText}</span>
       <span className="typed-cursor" aria-hidden="true">
         |
       </span>
-    </>
+    </span>
   );
 }

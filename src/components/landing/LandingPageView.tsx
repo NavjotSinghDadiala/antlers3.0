@@ -109,7 +109,7 @@ export function LandingPageView() {
             Antlers - Community Sharing Platform
           </p>
 
-          <h1 className="mt-3 text-4xl font-light leading-[1.12] tracking-tight text-[#faf6f1] sm:text-5xl md:text-6xl lg:text-7xl">
+          <h1 className="mt-3 min-h-[2.4em] text-4xl font-light leading-[1.12] tracking-tight text-[#faf6f1] sm:min-h-[2.2em] sm:text-5xl md:text-6xl lg:text-7xl">
             A Platform for{" "}
             <span
               className="font-bold text-[#faf6f1]"

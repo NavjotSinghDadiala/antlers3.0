@@ -1,16 +1,47 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 import { AntlersShell } from "@/components/shell/AntlersShell";
 import { AuthProvider } from "@/features/authentication/context/AuthContext";
 import { getServerSession } from "@/lib/auth/session";
 import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
+import { getSiteUrl } from "@/lib/seo/site-url";
 import "./globals.css";
 
-const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  (process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "http://localhost:3000");
+const poppins = localFont({
+  src: [
+    { path: "./fonts/poppins-300.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/poppins-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/poppins-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/poppins-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-poppins",
+  display: "swap",
+  preload: true,
+});
+
+const playfair = localFont({
+  src: [
+    { path: "./fonts/playfair-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/playfair-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-playfair",
+  display: "swap",
+  preload: false,
+});
+
+const montserrat = localFont({
+  src: [
+    { path: "./fonts/montserrat-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/montserrat-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-montserrat",
+  display: "swap",
+  preload: false,
+});
+
+const APP_URL = getSiteUrl();
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -83,22 +114,15 @@ export default async function RootLayout({
     : null;
 
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${poppins.variable} ${playfair.variable} ${montserrat.variable}`}
+    >
       <head>
         <link
           rel="preconnect"
           href="https://res.cloudinary.com"
           crossOrigin="anonymous"
-        />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
         />
       </head>
       <body className="antialiased">
