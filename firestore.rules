@@ -1,0 +1,101 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.role == 'ADMIN';
+    }
+
+    // Users: users can read their own profile; role/status mutations are server-only via Admin SDK
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if false;
+    }
+
+    // Legacy user migration staging: strictly server-only (Admin SDK)
+    match /legacyUsers/{legacyId} {
+      allow read, write: if false;
+    }
+
+    // Items: public read only for APPROVED items; all writes go through validated server Route Handlers
+    match /items/{itemId} {
+      allow read: if resource.data.status == 'APPROVED'
+                  || (isSignedIn() && resource.data.ownerId == request.auth.uid)
+                  || isAdmin();
+      allow write: if false;
+    }
+
+    // Borrows: only borrower, lender, or admin can read; all state transitions are server-enforced
+    match /borrows/{borrowId} {
+      allow read: if isSignedIn() && (
+        resource.data.borrowerId == request.auth.uid ||
+        resource.data.lenderId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false;
+
+      // Transaction-scoped real-time chat messages
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && (
+          get(/databases/$(database)/documents/borrows/$(borrowId)).data.borrowerId == request.auth.uid ||
+          get(/databases/$(database)/documents/borrows/$(borrowId)).data.lenderId == request.auth.uid ||
+          isAdmin()
+        );
+        allow write: if false;
+      }
+    }
+
+    // Swap Events: public metadata read; writes are server/admin-only
+    match /swapEvents/{eventId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Swap Items: hidden participation — only owner or admin can read until assigned
+    match /swapItems/{itemId} {
+      allow read: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.recipientId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false;
+    }
+
+    // Swap Assignments: only giver, receiver, or admin can read
+    match /swapAssignments/{assignmentId} {
+      allow read: if isSignedIn() && (
+        resource.data.giverId == request.auth.uid ||
+        resource.data.receiverId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false;
+    }
+
+    // Notifications: strictly private to recipient
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Community messages: readable by authenticated users; writes validated server-side
+    match /communityMessages/{messageId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
