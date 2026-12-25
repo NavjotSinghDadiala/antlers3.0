@@ -21,6 +21,7 @@ import { ItemCard } from "@/components/home/ItemCard";
 import { useAuth } from "@/features/authentication/context/AuthContext";
 import type { DiscoveryDataStatus } from "@/lib/items/public-items.server";
 import { RevealSection } from "@/lib/motion/RevealSection";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 import type { Item } from "@/types/item";
 import "@/styles/home-page.css";
 
@@ -122,7 +123,7 @@ export function HomePageView({
             <div className="coffee-divider">
               <span></span>
               <Image
-                src="/assets/Antlers.png"
+                src={ANTLERS_MEDIA.emblemSmall}
                 alt="Antlers emblem"
                 width={52}
                 height={52}

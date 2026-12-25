@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { PublicCtaBand } from "@/components/public/PublicCtaBand";
 import { PublicPageHero } from "@/components/public/PublicPageHero";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 import { ParallaxMedia } from "@/lib/motion/ParallaxMedia";
 import { RevealSection } from "@/lib/motion/RevealSection";
 
@@ -67,7 +68,7 @@ export default function WhatWeOfferPage() {
         title="Built for"
         accentWord="Trusted Sharing"
         description="Antlers brings borrowing, lending, donations, and community swaps together in one calm, accountable space."
-        imageSrc="/assets/antlers3.jpg"
+        imageSrc={ANTLERS_MEDIA.antlers3}
         imageAlt="Antlers community sharing offerings"
       />
 
@@ -140,7 +141,7 @@ export default function WhatWeOfferPage() {
               className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-[#d99b52]/20"
             >
               <Image
-                src="/assets/antlers4.jpg"
+                src={ANTLERS_MEDIA.antlers4}
                 alt="Antlers community sharing values"
                 fill
                 loading="lazy"

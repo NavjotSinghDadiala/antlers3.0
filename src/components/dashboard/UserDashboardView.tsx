@@ -24,6 +24,7 @@ import { RoleModeSwitcher } from "@/components/shell/RoleModeSwitcher";
 import { SignOutButton } from "@/features/authentication/components/SignOutButton";
 import type { UserDashboardData } from "@/lib/dashboard/user-dashboard.server";
 import { ANTLERS_SIDEBAR_SPRING } from "@/lib/motion/presets";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 
 type UserTab = "overview" | "borrowings" | "listings" | "swaps" | "account";
 
@@ -241,7 +242,7 @@ export function UserDashboardView({
 
                     <div className="relative min-h-[200px] md:col-span-5">
                       <Image
-                        src="/assets/antlers3.jpg"
+                        src={ANTLERS_MEDIA.antlers3}
                         alt="Antlers community sharing"
                         fill
                         sizes="(min-width: 768px) 320px, 100vw"

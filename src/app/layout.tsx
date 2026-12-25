@@ -3,9 +3,14 @@ import { MotionProvider } from "@/components/providers/MotionProvider";
 import { AntlersShell } from "@/components/shell/AntlersShell";
 import { AuthProvider } from "@/features/authentication/context/AuthContext";
 import { getServerSession } from "@/lib/auth/session";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 import "./globals.css";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+const APP_URL =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000");
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,9 +41,9 @@ export const metadata: Metadata = {
     url: "/",
     images: [
       {
-        url: "/assets/Antlers_logo.png",
-        width: 512,
-        height: 512,
+        url: ANTLERS_MEDIA.logoMedium,
+        width: 256,
+        height: 256,
         alt: "Antlers Community Resource Sharing",
       },
     ],
@@ -48,7 +53,7 @@ export const metadata: Metadata = {
     title: "Antlers — Where Everything Begins",
     description:
       "Community-driven borrowing, lending, donating, and item swapping built on trust.",
-    images: ["/assets/Antlers_logo.png"],
+    images: [ANTLERS_MEDIA.logoMedium],
   },
   keywords: [
     "Antlers",
@@ -80,6 +85,11 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link
+          rel="preconnect"
+          href="https://res.cloudinary.com"
+          crossOrigin="anonymous"
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -88,7 +98,7 @@ export default async function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
         />
       </head>
       <body className="antialiased">

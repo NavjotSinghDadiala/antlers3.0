@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowUpRight, BookOpen, Compass, Sparkles } from "lucide-react";
 import { PublicCtaBand } from "@/components/public/PublicCtaBand";
 import { PublicPageHero } from "@/components/public/PublicPageHero";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 import { RevealSection } from "@/lib/motion/RevealSection";
 
 export const metadata: Metadata = {
@@ -39,7 +40,7 @@ export default function BlogPage() {
         title="Stories &"
         accentWord="Updates"
         description="Platform updates, practical sharing guides, and community spotlights from the Antlers team."
-        imageSrc="/assets/footer.jpg"
+        imageSrc={ANTLERS_MEDIA.footer}
         imageAlt="Antlers blog and journal"
         actions={
           <a

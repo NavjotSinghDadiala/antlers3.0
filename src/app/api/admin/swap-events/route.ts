@@ -1,8 +1,11 @@
 import { z } from "zod";
-import { apiError, apiSuccess, AppError } from "@/lib/api/response";
+import { assertSameOrigin } from "@/lib/api/origin";
+import { apiError, apiSuccess } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import { requireAdmin } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import { invalidatePublicCache } from "@/lib/integrations/redis";
+import { PUBLIC_SWAP_EVENTS_CACHE_KEY } from "@/lib/swaps/public-swaps.server";
 
 const createSwapEventSchema = z.object({
   name: z.string().trim().min(3, "Event name must be at least 3 characters.").max(120),
@@ -12,20 +15,6 @@ const createSwapEventSchema = z.object({
   scheduledDay: z.string().trim().max(40).optional(),
   maxParticipants: z.number().int().min(2).max(500).default(50),
 });
-
-function assertSameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  if (!origin || !host) return;
-  try {
-    if (new URL(origin).host !== host) {
-      throw new AppError("Cross-origin request rejected.", 403, "CSRF_ORIGIN_MISMATCH");
-    }
-  } catch (err) {
-    if (err instanceof AppError) throw err;
-    throw new AppError("Invalid request origin.", 403, "INVALID_ORIGIN");
-  }
-}
 
 export async function POST(request: Request) {
   try {
@@ -51,6 +40,7 @@ export async function POST(request: Request) {
     };
 
     await docRef.set(eventRecord);
+    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY);
 
     return apiSuccess(
       { id: docRef.id, ...eventRecord },

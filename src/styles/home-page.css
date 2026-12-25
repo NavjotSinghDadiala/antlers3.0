@@ -96,17 +96,17 @@
   background-color: rgba(217, 155, 82, 0.55);
 }
 
-/* Original Antlers Collection background (mobile-safe scroll attachment) */
+/* Original Antlers Collection background (Cloudinary f_auto/q_auto, mobile-safe) */
 #available-items {
   position: relative;
-  background: url("/assets/background2.jpg") no-repeat center center;
+  background: url("https://res.cloudinary.com/dozs9nea8/image/upload/f_auto,q_auto,dpr_auto,w_1200,c_limit/antlers3/static/background2") no-repeat center center;
   background-size: cover;
   overflow: hidden;
 }
 
 @media (max-width: 640px) {
   #available-items {
-    background: url("/assets/background1.jpeg") no-repeat center center;
+    background: url("https://res.cloudinary.com/dozs9nea8/image/upload/f_auto,q_auto,dpr_auto,w_720,c_limit/antlers3/static/background1") no-repeat center center;
     background-size: cover;
   }
 }

@@ -11,6 +11,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 
 function ArchitecturalDoorLeaf({ side }: { side: "left" | "right" }) {
   const isLeft = side === "left";
@@ -153,7 +154,7 @@ export function PortalDoorwaySection() {
         className="relative flex min-h-[78dvh] w-full items-center justify-center overflow-hidden bg-[#16110e] px-4 py-24 text-[#faf6f1]"
       >
         <Image
-          src="/assets/antlers2.jpg"
+          src={ANTLERS_MEDIA.antlers2}
           alt="Inside the Antlers community"
           fill
           priority
@@ -166,7 +167,7 @@ export function PortalDoorwaySection() {
         />
         <div className="relative z-10 mx-auto max-w-2xl rounded-3xl border border-[#d99b52]/35 bg-[#1a1411]/88 p-10 text-center shadow-2xl">
           <Image
-            src="/assets/Antlers.png"
+            src={ANTLERS_MEDIA.emblemSmall}
             alt="Antlers Emblem"
             width={56}
             height={56}
@@ -211,7 +212,7 @@ export function PortalDoorwaySection() {
           className="absolute inset-0 will-change-transform"
         >
           <Image
-            src="/assets/antlers2.jpg"
+            src={ANTLERS_MEDIA.antlers2}
             alt="Inside the Antlers community"
             fill
             priority
@@ -231,7 +232,7 @@ export function PortalDoorwaySection() {
           className="pointer-events-none absolute left-[4%] top-[18%] z-10 hidden h-56 w-44 overflow-hidden rounded-xl border border-[#ecc086]/25 shadow-2xl will-change-transform lg:block xl:h-64 xl:w-52"
         >
           <Image
-            src="/assets/antlers3.jpg"
+            src={ANTLERS_MEDIA.antlers3}
             alt=""
             fill
             sizes="220px"
@@ -246,7 +247,7 @@ export function PortalDoorwaySection() {
           className="pointer-events-none absolute bottom-[14%] right-[4%] z-10 hidden h-56 w-44 overflow-hidden rounded-xl border border-[#ecc086]/25 shadow-2xl will-change-transform lg:block xl:h-64 xl:w-52"
         >
           <Image
-            src="/assets/antlers4.jpg"
+            src={ANTLERS_MEDIA.antlers4}
             alt=""
             fill
             sizes="220px"
@@ -353,7 +354,7 @@ export function PortalDoorwaySection() {
               >
                 <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d99b52]/50 bg-[#281810] sm:h-26 sm:w-26">
                   <Image
-                    src="/assets/Antlers.png"
+                    src={ANTLERS_MEDIA.emblemSmall}
                     alt="Antlers Medallion"
                     width={64}
                     height={64}

@@ -80,6 +80,11 @@ export async function signInWithGoogle(): Promise<GoogleAuthResult> {
   } catch (error) {
     const code = (error as AuthError | undefined)?.code;
     if (code && POPUP_FALLBACK_CODES.has(code)) {
+      try {
+        window.sessionStorage.setItem("antlers_google_redirect_pending", "1");
+      } catch {
+        // ignore storage errors
+      }
       await signInWithRedirect(auth, provider);
       return { success: true, redirected: true };
     }

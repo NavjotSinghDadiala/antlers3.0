@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { PublicCtaBand } from "@/components/public/PublicCtaBand";
 import { PublicPageHero } from "@/components/public/PublicPageHero";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 import { RevealSection } from "@/lib/motion/RevealSection";
 
 export const metadata: Metadata = {
@@ -72,7 +73,7 @@ export default function HowItWorksPage() {
         title="Simple, Clear"
         accentWord="Sharing"
         description="Five transparent steps keep borrowing, lending, and returning effortless for everyone in the community."
-        imageSrc="/assets/antlers2.jpg"
+        imageSrc={ANTLERS_MEDIA.antlers2}
         imageAlt="How Antlers community sharing works"
       />
 

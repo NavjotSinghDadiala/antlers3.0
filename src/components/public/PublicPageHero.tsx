@@ -9,6 +9,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { ANTLERS_EASE } from "@/lib/motion/presets";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 
 interface PublicPageHeroProps {
   eyebrow: string;
@@ -81,7 +82,7 @@ export function PublicPageHero({
         <div className="mx-auto mb-4 flex items-center justify-center gap-3">
           <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#d99b52]/70" />
           <Image
-            src="/assets/Antlers.png"
+            src={ANTLERS_MEDIA.emblemSmall}
             alt="Antlers emblem"
             width={36}
             height={36}

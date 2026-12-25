@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { PublicCtaBand } from "@/components/public/PublicCtaBand";
 import { PublicPageHero } from "@/components/public/PublicPageHero";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 import { RevealSection } from "@/lib/motion/RevealSection";
 
 export const metadata: Metadata = {
@@ -143,7 +144,7 @@ export default function GamesPage() {
         title="Community"
         accentWord="Games"
         description="Interactive community experiences built around generous sharing—starting with Antlers' signature hidden-participation Swap Game."
-        imageSrc="/assets/background2.jpg"
+        imageSrc={ANTLERS_MEDIA.background2}
         imageAlt="Antlers community games center"
       />
 

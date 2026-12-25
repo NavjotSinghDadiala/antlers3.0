@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Compass, LayoutDashboard, LogIn, PackageOpen } from "lucide-react";
 import { useAuth } from "@/features/authentication/context/AuthContext";
 import { RevealSection } from "@/lib/motion/RevealSection";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 
 export function CommunityHandoffSection() {
   const { isAuthenticated, isAuthenticating, triggerGoogleSignIn } = useAuth();
@@ -17,7 +18,7 @@ export function CommunityHandoffSection() {
     >
       {/* Original Antlers footer atmosphere */}
       <Image
-        src="/assets/footer.jpg"
+        src={ANTLERS_MEDIA.footer}
         alt="Antlers community horizon"
         fill
         loading="lazy"
@@ -32,7 +33,7 @@ export function CommunityHandoffSection() {
       <div className="relative z-10 mx-auto max-w-4xl">
         <RevealSection className="rounded-3xl border border-[#d99b52]/25 bg-[#16110e]/88 p-8 text-center shadow-2xl backdrop-blur-md sm:p-12">
           <Image
-            src="/assets/Antlers_logo.png"
+            src={ANTLERS_MEDIA.logoSmall}
             alt="Antlers Logo"
             width={64}
             height={64}

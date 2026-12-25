@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Calendar, CheckCircle2, Gamepad2, Lock, RefreshCw } from "lucide-react";
 import { PublicCtaBand } from "@/components/public/PublicCtaBand";
 import { PublicPageHero } from "@/components/public/PublicPageHero";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 import { SwapEventRegisterButton } from "@/components/swaps/SwapEventRegisterButton";
 import { getServerSession } from "@/lib/auth/session";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
@@ -55,7 +56,7 @@ export default async function SwapEventsPage() {
         title="Community"
         accentWord="Swap Events"
         description="A fair, event-based item exchange where members submit approved items and receive a randomized match from another participant."
-        imageSrc="/assets/background2.jpg"
+        imageSrc={ANTLERS_MEDIA.background2}
         imageAlt="Antlers community swap events"
       />
 

@@ -2,7 +2,9 @@ import { assertSameOrigin } from "@/lib/api/origin";
 import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { requireAuth } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import { invalidatePublicCache } from "@/lib/integrations/redis";
 import { createNotification } from "@/lib/notifications/notify.server";
+import { PUBLIC_SWAP_EVENTS_CACHE_KEY } from "@/lib/swaps/public-swaps.server";
 
 export async function POST(
   request: Request,
@@ -87,6 +89,8 @@ export async function POST(
       eventKey: `event_reg:${eventId}:${session.uid}:${now}`,
     });
 
+    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY);
+
     return apiSuccess(result, "Registered for swap event.", 201);
   } catch (error) {
     return apiError(error);
@@ -130,6 +134,8 @@ export async function DELETE(
         updatedAt: now,
       });
     });
+
+    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY);
 
     return apiSuccess({ eventId, registered: false }, "Registration cancelled.");
   } catch (error) {

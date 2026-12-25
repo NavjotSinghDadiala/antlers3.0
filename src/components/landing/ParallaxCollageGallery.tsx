@@ -9,6 +9,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { RevealSection } from "@/lib/motion/RevealSection";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 
 interface StoryFrame {
   id: string;
@@ -32,7 +33,7 @@ const ANTLERS_FRAMES: StoryFrame[] = [
     title: "Borrow with Trust",
     caption:
       "Access tools, instruments, and essentials shared by real community members instead of buying everything new.",
-    src: "/assets/antlers3.jpg",
+    src: ANTLERS_MEDIA.antlers3,
     alt: "Antlers community borrowing",
     depth: "slow",
     aspectClass: "aspect-[4/3]",
@@ -44,7 +45,7 @@ const ANTLERS_FRAMES: StoryFrame[] = [
     title: "Lend with Purpose",
     caption:
       "Give idle items a second life while keeping full ownership and clear handoff visibility.",
-    src: "/assets/antlers4.jpg",
+    src: ANTLERS_MEDIA.antlers4,
     alt: "Antlers community lending",
     depth: "fast",
     aspectClass: "aspect-[4/5]",
@@ -56,7 +57,7 @@ const ANTLERS_FRAMES: StoryFrame[] = [
     title: "Swap Together",
     caption:
       "Join community swap events designed to spark generous exchanges and meaningful local connections.",
-    src: "/assets/background2.jpg",
+    src: ANTLERS_MEDIA.background2,
     alt: "Antlers community swap atmosphere",
     depth: "mid",
     aspectClass: "aspect-[4/3]",
@@ -68,7 +69,7 @@ const ANTLERS_FRAMES: StoryFrame[] = [
     title: "Built for Community",
     caption:
       "Designed around warmth, accountability, and real people—never anonymous transactions.",
-    src: "/assets/background1.jpeg",
+    src: ANTLERS_MEDIA.background1,
     alt: "Antlers warm community culture",
     depth: "slow",
     aspectClass: "aspect-[4/3]",

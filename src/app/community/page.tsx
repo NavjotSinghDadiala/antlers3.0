@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HeartHandshake, MessageCircle, Shield, Users } from "lucide-react";
 import { PublicCtaBand } from "@/components/public/PublicCtaBand";
 import { PublicPageHero } from "@/components/public/PublicPageHero";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 import { RevealSection } from "@/lib/motion/RevealSection";
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ export default function CommunityPage() {
         title="People First,"
         accentWord="Always"
         description="Antlers is built around neighbors and peers who believe useful things are meant to be shared, not left collecting dust."
-        imageSrc="/assets/background1.jpeg"
+        imageSrc={ANTLERS_MEDIA.background1}
         imageAlt="Antlers community atmosphere"
       />
 

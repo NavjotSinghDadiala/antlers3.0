@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/features/authentication/context/AuthContext";
 import { ANTLERS_EASE } from "@/lib/motion/presets";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 
 export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
   const heroRef = useRef<HTMLElement>(null);
@@ -58,10 +59,11 @@ export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
         className="absolute inset-0 will-change-transform"
       >
         <Image
-          src="/assets/antlers1.jpg"
+          src={ANTLERS_MEDIA.antlers1}
           alt="Discover Antlers community sharing"
           fill
           priority
+          fetchPriority="high"
           sizes="(min-width: 1024px) calc(100vw - 76px), 100vw"
           className="object-cover object-center opacity-50"
         />
@@ -84,7 +86,7 @@ export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
         <div className="mx-auto mb-5 flex items-center justify-center gap-3">
           <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#d99b52]/70" />
           <Image
-            src="/assets/Antlers.png"
+            src={ANTLERS_MEDIA.emblemSmall}
             alt="Antlers emblem"
             width={40}
             height={40}

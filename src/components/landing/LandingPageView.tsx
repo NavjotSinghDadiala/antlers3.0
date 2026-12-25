@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,12 +11,32 @@ import {
   useTransform,
 } from "framer-motion";
 import { Instagram, MessageCircle, Newspaper } from "lucide-react";
-import { CommunityHandoffSection } from "@/components/landing/CommunityHandoffSection";
-import { ParallaxCollageGallery } from "@/components/landing/ParallaxCollageGallery";
-import { PortalDoorwaySection } from "@/components/landing/PortalDoorwaySection";
 import { TypedText } from "@/components/landing/TypedText";
-import { ANTLERS_EASE } from "@/lib/motion/presets";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 import "@/styles/landing-page.css";
+
+// Code-split below-the-fold cinematic sections so initial hydration & TBT stay lean
+const PortalDoorwaySection = dynamic(
+  () =>
+    import("@/components/landing/PortalDoorwaySection").then(
+      (m) => m.PortalDoorwaySection
+    ),
+  { ssr: true }
+);
+const ParallaxCollageGallery = dynamic(
+  () =>
+    import("@/components/landing/ParallaxCollageGallery").then(
+      (m) => m.ParallaxCollageGallery
+    ),
+  { ssr: true }
+);
+const CommunityHandoffSection = dynamic(
+  () =>
+    import("@/components/landing/CommunityHandoffSection").then(
+      (m) => m.CommunityHandoffSection
+    ),
+  { ssr: true }
+);
 
 const TYPED_STRINGS = [
   "Borrowing items.",
@@ -64,10 +85,11 @@ export function LandingPageView() {
           className="absolute inset-0 will-change-transform"
         >
           <Image
-            src="/assets/antlers1.jpg"
+            src={ANTLERS_MEDIA.antlers1}
             alt="Antlers community sharing background"
             fill
             priority
+            fetchPriority="high"
             sizes="100vw"
             className="object-cover object-center"
           />
@@ -81,9 +103,6 @@ export function LandingPageView() {
 
         <motion.div
           style={{ y: heroContentY, opacity: heroContentOpacity }}
-          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: ANTLERS_EASE }}
           className="relative z-10 mx-auto max-w-5xl text-center will-change-transform"
         >
           <p className="text-base font-light tracking-wide text-[#e9dfd6]/90 sm:text-xl md:text-2xl">

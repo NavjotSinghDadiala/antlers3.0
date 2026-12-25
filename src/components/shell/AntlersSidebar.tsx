@@ -25,6 +25,7 @@ import {
   ANTLERS_FAST_TRANSITION,
   ANTLERS_SIDEBAR_SPRING,
 } from "@/lib/motion/presets";
+import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
 
 interface AntlersSidebarProps {
   /** Landing mode hides the persistent desktop sidebar and exposes a minimal floating trigger */
@@ -260,7 +261,7 @@ export function AntlersSidebar({
               className="group inline-flex items-center gap-3 text-[#faf6f1] no-underline"
             >
               <Image
-                src="/assets/Antlers_logo.png"
+                src={ANTLERS_MEDIA.logoSmall}
                 alt="Antlers Logo"
                 width={46}
                 height={46}
@@ -339,7 +340,7 @@ export function AntlersSidebar({
                 className="inline-flex min-w-0 items-center gap-2 text-[#faf6f1] no-underline sm:gap-2.5"
               >
                 <Image
-                  src="/assets/Antlers_logo.png"
+                  src={ANTLERS_MEDIA.logoSmall}
                   alt="Antlers Logo"
                   width={34}
                   height={34}
@@ -408,7 +409,7 @@ export function AntlersSidebar({
                 className="inline-flex min-w-0 items-center gap-2.5 text-[#faf6f1] no-underline"
               >
                 <Image
-                  src="/assets/Antlers_logo.png"
+                  src={ANTLERS_MEDIA.logoSmall}
                   alt="Antlers Logo"
                   width={36}
                   height={36}
@@ -523,7 +524,7 @@ export function AntlersSidebar({
                   className="inline-flex items-center gap-2.5 text-[#faf6f1] no-underline"
                 >
                   <Image
-                    src="/assets/Antlers_logo.png"
+                    src={ANTLERS_MEDIA.logoSmall}
                     alt="Antlers Logo"
                     width={36}
                     height={36}
