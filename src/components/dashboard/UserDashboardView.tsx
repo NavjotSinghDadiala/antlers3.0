@@ -90,9 +90,11 @@ export function UserDashboardView({
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-4">
               {data.profile.photoURL ? (
-                <img
+                <Image
                   src={data.profile.photoURL}
                   alt={data.profile.displayName}
+                  width={56}
+                  height={56}
                   className="h-14 w-14 rounded-2xl border border-[#dfd8cc] object-cover shadow-xs"
                 />
               ) : (
@@ -132,8 +134,9 @@ export function UserDashboardView({
 
           {/* Editorial Tab Strip */}
           <nav
+            role="tablist"
             aria-label="User Dashboard Sections"
-            className="mt-7 flex gap-1 overflow-x-auto border-t border-[#efeae1] pt-3"
+            className="no-scrollbar mt-7 flex gap-1 overflow-x-auto border-t border-[#efeae1] pt-3"
           >
             {TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -141,6 +144,8 @@ export function UserDashboardView({
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
                   className={`relative shrink-0 cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                     active

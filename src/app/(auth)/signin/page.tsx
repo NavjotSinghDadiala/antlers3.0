@@ -6,6 +6,7 @@ import { sanitizeReturnTo } from "@/features/authentication/utils/safe-redirect"
 
 export const metadata = {
   title: "Continue with Google",
+  robots: { index: false, follow: false },
 };
 
 export default async function SignInPage({

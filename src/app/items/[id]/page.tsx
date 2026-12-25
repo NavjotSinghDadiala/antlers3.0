@@ -1,12 +1,61 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Clock, MapPin, Tag, User } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, MapPin, Pencil, Tag, User } from "lucide-react";
 import { BorrowRequestForm } from "@/components/items/BorrowRequestForm";
 import { SwapProposalForm } from "@/components/swaps/SwapProposalForm";
 import { getServerSession } from "@/lib/auth/session";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  if (!isFirebaseAdminConfigured()) {
+    return { title: "Listing", robots: { index: false, follow: false } };
+  }
+
+  const { id } = await params;
+  const snap = await getAdminDb()
+    .collection("items")
+    .doc(id)
+    .get()
+    .catch(() => null);
+
+  if (!snap || !snap.exists) {
+    return { title: "Listing Not Found", robots: { index: false, follow: false } };
+  }
+
+  const d = snap.data() ?? {};
+  const status = String(d.status ?? "PENDING").toUpperCase();
+  if (status !== "APPROVED") {
+    return { title: "Private Listing", robots: { index: false, follow: false } };
+  }
+
+  const title = String(d.name ?? "Community Item");
+  const description = String(
+    d.description ?? "Community-shared item on Antlers."
+  ).slice(0, 160);
+  const firstImage = Array.isArray(d.images)
+    ? (d.images as Array<{ secureUrl?: string }>)[0]?.secureUrl
+    : typeof d.imageUrl === "string"
+      ? d.imageUrl
+      : undefined;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title: `${title} | Antlers`,
+      description,
+      images: firstImage ? [{ url: firstImage, alt: title }] : undefined,
+    },
+  };
+}
 
 export default async function ItemDetailPage({
   params,
@@ -78,15 +127,18 @@ export default async function ItemDetailPage({
         <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Image Gallery */}
           <div className="space-y-3 lg:col-span-7">
-            <div className="overflow-hidden rounded-2xl border border-[#e5dfd4] bg-white shadow-xs">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#e5dfd4] bg-white shadow-xs">
               {images[0] ? (
-                <img
+                <Image
                   src={images[0]}
                   alt={String(d.name ?? "Item")}
-                  className="aspect-[4/3] w-full object-cover"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover"
                 />
               ) : (
-                <div className="flex aspect-[4/3] items-center justify-center bg-[#ece6dc] text-sm text-[#8a867e]">
+                <div className="flex h-full w-full items-center justify-center bg-[#ece6dc] text-sm text-[#8a867e]">
                   No photograph uploaded
                 </div>
               )}
@@ -97,12 +149,14 @@ export default async function ItemDetailPage({
                 {images.slice(1).map((url, idx) => (
                   <div
                     key={url}
-                    className="overflow-hidden rounded-xl border border-[#e5dfd4] bg-white"
+                    className="relative aspect-square overflow-hidden rounded-xl border border-[#e5dfd4] bg-white"
                   >
-                    <img
+                    <Image
                       src={url}
                       alt={`${String(d.name ?? "Item")} photo ${idx + 2}`}
-                      className="aspect-square w-full object-cover"
+                      fill
+                      sizes="(max-width: 1024px) 25vw, 14vw"
+                      className="object-cover"
                     />
                   </div>
                 ))}
@@ -162,6 +216,17 @@ export default async function ItemDetailPage({
               </dl>
 
               <div className="mt-6">
+                {isOwner ? (
+                  <div className="mb-3">
+                    <Link
+                      href={`/items/${encodeURIComponent(id)}/edit`}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#dfd8cc] bg-[#faf8f4] px-4 py-2.5 text-xs font-semibold text-[#1a1d1a] transition hover:border-[#b57734]"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Edit This Listing</span>
+                    </Link>
+                  </div>
+                ) : null}
                 <BorrowRequestForm
                   itemId={id}
                   itemName={String(d.name ?? "Item")}

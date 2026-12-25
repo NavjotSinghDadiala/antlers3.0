@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Borrow Transaction",
+  robots: { index: false, follow: false },
 };
 
 export default async function BorrowDetailPage({

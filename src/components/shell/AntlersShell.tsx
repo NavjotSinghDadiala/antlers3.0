@@ -46,6 +46,13 @@ export function AntlersShell({ children }: { children: ReactNode }) {
           : "flex min-h-dvh w-full flex-col bg-[#120f0d] text-[#faf6f1] lg:flex-row"
       }
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-[#d99b52] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#120f0d] focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       <ScrollProgressBar />
 
       <AntlersSidebar
@@ -56,7 +63,7 @@ export function AntlersShell({ children }: { children: ReactNode }) {
         onSetDrawerOpen={setDrawerOpen}
       />
 
-      <main className="min-w-0 flex-1">
+      <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
         <PageTransition>{children}</PageTransition>
       </main>
     </div>

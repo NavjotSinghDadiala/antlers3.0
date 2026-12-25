@@ -97,3 +97,12 @@ body {
   outline: 2px solid #d99b52;
   outline-offset: 2px;
 }
+
+/* Clean horizontal scrolling for mobile tab strips and filter bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

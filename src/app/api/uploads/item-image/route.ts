@@ -1,4 +1,5 @@
 import { assertSameOrigin } from "@/lib/api/origin";
+import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { requireAuth } from "@/lib/auth/rbac";
 import { uploadImageBuffer } from "@/lib/integrations/cloudinary";
@@ -7,6 +8,12 @@ export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
     const session = await requireAuth({ requireVerifiedEmail: true });
+    await enforceRateLimit({
+      scope: "item-upload",
+      identifier: session.uid,
+      limit: 20,
+      windowSeconds: 300,
+    });
 
     const formData = await request.formData();
     const file = formData.get("file");

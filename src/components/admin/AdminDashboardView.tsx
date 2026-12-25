@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -67,6 +67,18 @@ export function AdminDashboardView({
   const [eventDay, setEventDay] = useState("");
   const [eventMax, setEventMax] = useState("50");
   const [creatingEvent, setCreatingEvent] = useState(false);
+
+  // Close confirmation modal with Escape key for keyboard accessibility
+  useEffect(() => {
+    if (!pendingAction) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && busyId === null) {
+        setPendingAction(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [pendingAction, busyId]);
 
   const pendingItems = data.items.filter((i) => i.status === "PENDING");
   const approvedItems = data.items.filter((i) => i.status === "APPROVED");
@@ -209,8 +221,9 @@ export function AdminDashboardView({
 
           {/* Admin Section Tabs */}
           <nav
+            role="tablist"
             aria-label="Admin Console Sections"
-            className="mt-7 flex gap-1 overflow-x-auto border-t border-white/10 pt-3"
+            className="no-scrollbar mt-7 flex gap-1 overflow-x-auto border-t border-white/10 pt-3"
           >
             {ADMIN_TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -218,6 +231,8 @@ export function AdminDashboardView({
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
                   className={`relative shrink-0 cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                     active
@@ -851,8 +866,8 @@ export function AdminDashboardView({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Confirm Administrative Action"
-          onClick={() => setPendingAction(null)}
+          aria-labelledby="admin-confirm-title"
+          onClick={() => busyId === null && setPendingAction(null)}
           className="fixed inset-0 z-[90] flex items-center justify-center bg-[#0f1210]/70 p-4 backdrop-blur-xs"
         >
           <div
@@ -863,7 +878,10 @@ export function AdminDashboardView({
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fcf3e6] text-[#b57734]">
                 <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h3 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#1a1d1a]">
+              <h3
+                id="admin-confirm-title"
+                className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#1a1d1a]"
+              >
                 Confirm Action
               </h3>
             </div>

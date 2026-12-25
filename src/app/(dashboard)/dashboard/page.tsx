@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Dashboard",
+  robots: { index: false, follow: false },
 };
 
 const VALID_INTENTS = new Set([

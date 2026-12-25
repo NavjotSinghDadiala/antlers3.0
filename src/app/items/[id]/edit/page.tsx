@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Edit Listing",
+  robots: { index: false, follow: false },
 };
 
 export default async function EditItemPage({

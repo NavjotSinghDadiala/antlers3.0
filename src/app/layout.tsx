@@ -5,15 +5,43 @@ import { AuthProvider } from "@/features/authentication/context/AuthContext";
 import { getServerSession } from "@/lib/auth/session";
 import "./globals.css";
 
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(APP_URL),
+  applicationName: "Antlers",
   title: {
-    default: "Antlers",
+    default: "Antlers — Where Everything Begins",
     template: "%s | Antlers",
   },
   description:
-    "Antlers is a community-driven resource sharing platform for borrowing, lending, and swapping items. Where Everything Begins.",
+    "Antlers is a community-driven resource sharing platform for borrowing, lending, donating, and swapping items. Where Everything Begins.",
   icons: {
     icon: "/assets/Antlers_logo.png",
+    apple: "/assets/Antlers_logo.png",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Antlers",
+    title: "Antlers — Where Everything Begins",
+    description:
+      "Community-driven borrowing, lending, donating, and item swapping built on trust.",
+    url: "/",
+    images: [
+      {
+        url: "/assets/Antlers_logo.png",
+        width: 512,
+        height: 512,
+        alt: "Antlers Community Resource Sharing",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Antlers — Where Everything Begins",
+    description:
+      "Community-driven borrowing, lending, donating, and item swapping built on trust.",
+    images: ["/assets/Antlers_logo.png"],
   },
   keywords: [
     "Antlers",

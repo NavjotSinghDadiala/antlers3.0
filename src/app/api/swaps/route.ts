@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { assertSameOrigin } from "@/lib/api/origin";
+import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import { requireAuth } from "@/lib/auth/rbac";
@@ -16,6 +17,12 @@ export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
     const session = await requireAuth({ requireVerifiedEmail: true });
+    await enforceRateLimit({
+      scope: "swap-create",
+      identifier: session.uid,
+      limit: 20,
+      windowSeconds: 600,
+    });
     const input = await parseJsonBody(request, createSwapSchema);
 
     if (input.targetItemId === input.offeredItemId) {

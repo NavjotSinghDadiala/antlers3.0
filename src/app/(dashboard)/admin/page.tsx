@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Admin Console",
+  robots: { index: false, follow: false },
 };
 
 const VALID_TABS = new Set([
