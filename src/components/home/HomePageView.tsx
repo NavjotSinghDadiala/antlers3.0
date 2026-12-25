@@ -1,46 +1,118 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { LogIn, PackageOpen, PlusCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence } from "framer-motion";
+import {
+  AlertTriangle,
+  LogIn,
+  PackageOpen,
+  PlusCircle,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  X,
+} from "lucide-react";
 import { CategoryFilter } from "@/components/home/CategoryFilter";
 import { HomeHero } from "@/components/home/HomeHero";
 import { ItemCard } from "@/components/home/ItemCard";
 import { useAuth } from "@/features/authentication/context/AuthContext";
+import type { DiscoveryDataStatus } from "@/lib/items/public-items.server";
 import { RevealSection } from "@/lib/motion/RevealSection";
 import type { Item } from "@/types/item";
 import "@/styles/home-page.css";
 
 interface HomePageViewProps {
-  /** Real items fetched from backend/Firestore when available; never fabricated */
+  /** Real approved items fetched from Firestore when configured; never fabricated */
   initialItems?: Item[];
+  dataStatus?: DiscoveryDataStatus;
+  errorMessage?: string;
 }
 
-export function HomePageView({ initialItems = [] }: HomePageViewProps) {
-  const { isAuthenticated, isAuthenticating, triggerGoogleSignIn } = useAuth();
-  const [activeCategory, setActiveCategory] = useState("all");
+const LISTING_TYPES = [
+  { key: "all", label: "All Types" },
+  { key: "lend", label: "Lend" },
+  { key: "donate", label: "Donate" },
+] as const;
 
-  const items =
-    activeCategory === "all"
-      ? initialItems
-      : initialItems.filter(
-          (item) => item.category.toLowerCase() === activeCategory.toLowerCase()
-        );
+export function HomePageView({
+  initialItems = [],
+  dataStatus = "ready",
+  errorMessage,
+}: HomePageViewProps) {
+  const router = useRouter();
+  const { isAuthenticated, isAuthenticating, triggerGoogleSignIn } = useAuth();
+
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [activeType, setActiveType] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: initialItems.length };
+    for (const item of initialItems) {
+      const key = item.category.toLowerCase();
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return counts;
+  }, [initialItems]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return initialItems.filter((item) => {
+      if (
+        activeCategory !== "all" &&
+        item.category.toLowerCase() !== activeCategory.toLowerCase()
+      ) {
+        return false;
+      }
+      if (
+        activeType !== "all" &&
+        item.type.toLowerCase() !== activeType.toLowerCase()
+      ) {
+        return false;
+      }
+      if (q) {
+        const haystack =
+          `${item.name} ${item.description} ${item.location} ${item.category}`.toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [initialItems, activeCategory, activeType, searchQuery]);
+
+  const hasActiveFilters =
+    activeCategory !== "all" || activeType !== "all" || searchQuery.trim() !== "";
+
+  const resetFilters = () => {
+    setActiveCategory("all");
+    setActiveType("all");
+    setSearchQuery("");
+  };
+
+  const handleRetry = () => {
+    setIsRefreshing(true);
+    router.refresh();
+    window.setTimeout(() => setIsRefreshing(false), 600);
+  };
 
   return (
-    <>
+    <div className="min-h-dvh bg-[#120f0d] text-[#faf6f1]">
       <HomeHero isAuthenticated={isAuthenticated} />
 
       <section
         id="available-items"
-        className="relative overflow-hidden px-4 py-16 sm:px-6 lg:px-10 lg:py-20"
+        aria-label="Community Collection"
+        className="relative -mt-px overflow-hidden px-4 py-16 sm:px-6 lg:px-10 lg:py-20"
       >
         <div className="glass-bg" aria-hidden="true"></div>
 
         <RevealSection className="glass-outer-box mx-auto max-w-6xl">
+          {/* Collection Header */}
           <div className="text-center">
-            <span className="block text-xs font-semibold uppercase tracking-[0.22em] text-[#ecc086]">
+            <span className="block text-xs font-semibold uppercase tracking-[0.24em] text-[#ecc086]">
               Our Collection
             </span>
             <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#faf6f1] sm:text-4xl md:text-5xl">
@@ -52,53 +124,174 @@ export function HomePageView({ initialItems = [] }: HomePageViewProps) {
               <Image
                 src="/assets/Antlers.png"
                 alt="Antlers emblem"
-                width={56}
-                height={56}
-                className="mx-3 h-12 w-auto object-contain"
+                width={52}
+                height={52}
+                className="mx-3 h-11 w-auto object-contain"
               />
               <span></span>
             </div>
 
-            <p className="mx-auto mb-8 max-w-xl text-sm text-[#e9dfd6]/90 sm:text-base">
+            <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#e9dfd6]/90 sm:text-base">
               Browse community-shared items available for borrowing, lending,
-              and swapping
+              and donating
             </p>
           </div>
 
-          <CategoryFilter
-            activeCategory={activeCategory}
-            onChange={setActiveCategory}
-          />
-
-          {items.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {items.map((item) => (
-                <ItemCard key={item.id} item={item} />
-              ))}
+          {/* Search & Listing-Type Toolbar */}
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 sm:max-w-md">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a6988a]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search items, locations, or categories..."
+                aria-label="Search community items"
+                className="w-full rounded-full border border-[#faf6f1]/15 bg-[#16110e]/85 py-2.5 pl-10 pr-9 text-sm text-[#faf6f1] placeholder:text-[#a6988a] transition-colors focus:border-[#d99b52] focus:outline-none"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#a6988a] hover:text-[#faf6f1]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
+
+            <div
+              role="group"
+              aria-label="Filter by listing type"
+              className="inline-flex self-start rounded-full border border-[#faf6f1]/12 bg-[#16110e]/80 p-1 sm:self-auto"
+            >
+              {LISTING_TYPES.map((lt) => {
+                const active = activeType === lt.key;
+                return (
+                  <button
+                    key={lt.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setActiveType(lt.key)}
+                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? "bg-[#d99b52] text-[#120f0d]"
+                        : "text-[#cfc3b6] hover:text-[#faf6f1]"
+                    }`}
+                  >
+                    {lt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Category Filter Bar */}
+          <div className="mt-4 mb-10">
+            <CategoryFilter
+              activeCategory={activeCategory}
+              onChange={setActiveCategory}
+              counts={initialItems.length > 0 ? categoryCounts : undefined}
+            />
+          </div>
+
+          {/* Content States: Error | Real Items Grid | Filtered Empty | Unpopulated Empty */}
+          {dataStatus === "error" ? (
+            <div
+              role="alert"
+              className="mx-auto max-w-lg rounded-2xl border border-[#d99b52]/30 bg-[#16110e]/92 p-10 text-center shadow-xl"
+            >
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#d99b52]/35 bg-[#d99b52]/12 text-[#ecc086]">
+                <AlertTriangle className="h-7 w-7" aria-hidden="true" />
+              </div>
+              <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1]">
+                Unable to Load Listings
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#cfc3b6]">
+                {errorMessage ||
+                  "We could not fetch live community items right now. Please try again shortly."}
+              </p>
+              <div className="mt-6">
+                <button
+                  type="button"
+                  disabled={isRefreshing}
+                  onClick={handleRetry}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#d99b52] px-6 py-2.5 text-sm font-semibold text-[#120f0d] transition-colors hover:bg-[#ecc086] disabled:opacity-60"
+                >
+                  <RefreshCw
+                    className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
+                    aria-hidden="true"
+                  />
+                  <span>{isRefreshing ? "Refreshing..." : "Try Again"}</span>
+                </button>
+              </div>
+            </div>
+          ) : filteredItems.length > 0 ? (
+            <>
+              <div className="mb-5 flex items-center justify-between text-xs font-medium text-[#cfc3b6]">
+                <span>
+                  Showing{" "}
+                  <strong className="text-[#faf6f1]">
+                    {filteredItems.length}
+                  </strong>{" "}
+                  {filteredItems.length === 1 ? "item" : "items"}
+                </span>
+                {hasActiveFilters ? (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-[#ecc086] hover:text-[#faf6f1]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Reset filters</span>
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                <AnimatePresence mode="popLayout">
+                  {filteredItems.map((item) => (
+                    <ItemCard key={item.id} item={item} />
+                  ))}
+                </AnimatePresence>
+              </div>
+            </>
           ) : (
-            <div className="mx-auto max-w-xl rounded-2xl border border-[#faf6f1]/14 bg-[#1a1411]/90 p-10 text-center text-[#faf6f1] shadow-xl">
+            <div className="mx-auto max-w-xl rounded-2xl border border-[#faf6f1]/14 bg-[#16110e]/92 p-10 text-center text-[#faf6f1] shadow-xl">
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#d99b52]/35 bg-[#d99b52]/12 text-[#ecc086]">
                 <PackageOpen className="h-7 w-7" aria-hidden="true" />
               </div>
+
               <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1]">
-                No Community Listings Yet
+                {hasActiveFilters && initialItems.length > 0
+                  ? "No Matching Listings"
+                  : "No Community Listings Yet"}
               </h3>
+
               <p className="mt-3 text-sm leading-relaxed text-[#cfc3b6]">
-                {activeCategory === "all"
-                  ? "Live items shared by Antlers members will appear here once community listings are published."
-                  : "There are currently no published items in this category."}
+                {hasActiveFilters && initialItems.length > 0
+                  ? "No approved items match your current category or search filters."
+                  : dataStatus === "unconfigured"
+                    ? "Live Firestore listings will appear here automatically once server database credentials are connected and members publish approved items."
+                    : "There are no approved community listings published yet. Be the first to share something useful with Antlers."}
               </p>
+
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                {activeCategory !== "all" ? (
+                {hasActiveFilters ? (
                   <button
                     type="button"
-                    onClick={() => setActiveCategory("all")}
-                    className="cursor-pointer rounded-full border border-[#faf6f1]/25 px-5 py-2.5 text-sm font-semibold text-[#faf6f1] transition-colors hover:bg-[#faf6f1]/10"
+                    onClick={resetFilters}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#faf6f1]/25 px-5 py-2.5 text-sm font-semibold text-[#faf6f1] transition-colors hover:bg-[#faf6f1]/10"
                   >
-                    View All Categories
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    <span>Reset Filters</span>
                   </button>
                 ) : null}
+
                 {isAuthenticated ? (
                   <Link
                     href="/dashboard?intent=lend"
@@ -129,6 +322,6 @@ export function HomePageView({ initialItems = [] }: HomePageViewProps) {
           )}
         </RevealSection>
       </section>
-    </>
+    </div>
   );
 }
