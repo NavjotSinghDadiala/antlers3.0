@@ -28,7 +28,10 @@ const variantClasses = {
  * Reusable locked-action trigger:
  * - Authenticated users proceed directly to `href` (or `onAuthorized`).
  * - Unauthenticated users trigger Firebase Google Sign-In while preserving
- *   their intended destination (`href`) and resume automatically after sign-in.
+ *   their intended destination (`href`) and resume at that UI view after sign-in.
+ * - Safety rule: returning from Google Sign-In NEVER auto-executes a sensitive
+ *   mutation; the destination view must revalidate permissions, item availability,
+ *   and transaction state before user confirmation.
  */
 export function ProtectedActionButton({
   href,

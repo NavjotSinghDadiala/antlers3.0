@@ -18,11 +18,14 @@ export function sanitizeReturnTo(
     return fallback;
   }
 
-  // Block protocol-relative URLs (//evil.com), backslashes, or embedded schemes
+  // Block protocol-relative URLs (//evil.com), backslashes, embedded schemes,
+  // or direct API endpoints (never auto-execute mutations on auth return)
   if (
     trimmed.startsWith("//") ||
     trimmed.startsWith("/\\") ||
     trimmed.includes("\\") ||
+    trimmed.startsWith("/api/") ||
+    trimmed === "/api" ||
     /^\/[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)
   ) {
     return fallback;
