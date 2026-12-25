@@ -1,16 +1,49 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #0b100e;
-  --color-surface: #121916;
-  --color-surface-elevated: #19231f;
-  --color-alabaster: #f5f3ee;
-  --color-mist: #a3b0aa;
+  /* Antlers Brand Palette — Warm Dark Charcoal, Espresso, Parchment & Burnished Amber */
+  --color-ink: #120f0d;
+  --color-espresso: #1a1411;
+  --color-walnut: #261d17;
+  --color-walnut-deep: #4a2e1f;
+  --color-bark: #3b261a;
+  --color-parchment: #f5efe9;
+  --color-sand: #e9dfd6;
+  --color-stone: #d8cabd;
+  --color-alabaster: #faf6f1;
+  --color-mist: #cfc3b6;
+  --color-muted-dark: #a6988a;
+  --color-muted-light: #5c493d;
   --color-antler: #d99b52;
+  --color-antler-deep: #a87947;
   --color-antler-light: #ecc086;
+  --color-terracotta: #c96a52;
   --color-sage: #7ea384;
+
+  /* Surface aliases preserved for existing components */
+  --color-surface: #1a1411;
+  --color-surface-elevated: #261d17;
+
+  /* Typography */
   --font-sans: var(--font-poppins), "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-brand: var(--font-montserrat), "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+}
+
+:root {
+  --font-poppins: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-montserrat: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-playfair: "Playfair Display", Georgia, serif;
+  --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Calibrated Scrims & Borders */
+  --antlers-scrim-hero: rgba(14, 11, 9, 0.68);
+  --antlers-scrim-strong: rgba(14, 11, 9, 0.82);
+  --antlers-border-dark: rgba(245, 239, 233, 0.12);
+  --antlers-border-warm: rgba(168, 121, 71, 0.28);
+  --antlers-border-light: rgba(74, 46, 31, 0.16);
 }
 
 html,
@@ -19,31 +52,47 @@ body {
   min-height: 100%;
   margin: 0;
   scroll-behavior: smooth;
-  font-family: "Poppins", var(--font-poppins), sans-serif;
+  background-color: var(--color-ink);
+  color: var(--color-alabaster);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-::selection {
-  background-color: rgba(217, 155, 82, 0.28);
-  color: #f5f3ee;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
+::selection {
+  background-color: rgba(217, 155, 82, 0.32);
+  color: #faf6f1;
+}
+
+/* Subtle architectural grid background for auth & workspace views */
 .antlers-grid-bg {
-  background-color: #0b100e;
-  color: #f5f3ee;
+  background-color: #120f0d;
+  color: #faf6f1;
   background-image:
-    radial-gradient(circle at 20% 20%, rgba(217, 155, 82, 0.12), transparent 42%),
-    radial-gradient(circle at 80% 10%, rgba(126, 163, 132, 0.1), transparent 38%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    radial-gradient(circle at 20% 20%, rgba(217, 155, 82, 0.12), transparent 44%),
+    radial-gradient(circle at 80% 10%, rgba(168, 121, 71, 0.08), transparent 40%),
+    linear-gradient(to right, rgba(245, 239, 233, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 239, 233, 0.03) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
 }
 
+/* Warm restrained surface panel (replaces heavy generic glassmorphism) */
 .glass-panel {
-  background: rgba(18, 25, 22, 0.68);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(245, 243, 238, 0.09);
+  background: rgba(26, 20, 17, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 239, 233, 0.12);
+}
+
+/* Focus visibility for keyboard accessibility */
+:focus-visible {
+  outline: 2px solid #d99b52;
+  outline-offset: 2px;
 }
