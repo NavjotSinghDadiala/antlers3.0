@@ -38,6 +38,7 @@ firestore-debug.log
 service-account*.json
 *-firebase-adminsdk-*.json
 
-# Documentation (local only — push code only)
+# Documentation (local only — push code only, except root README.md)
 *.md
+!README.md
 docs/
