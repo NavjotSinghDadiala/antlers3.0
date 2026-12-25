@@ -12,14 +12,15 @@ export function AntlersShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isLanding = pathname === "/";
 
-  const [collapsed, setCollapsed] = useState(false);
+  // Sidebar starts collapsed by default on desktop; users can expand manually
+  const [collapsed, setCollapsed] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Restore saved desktop sidebar rail preference after mount (avoids SSR hydration mismatch)
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
-      if (saved === "true") setCollapsed(true);
+      if (saved === "false") setCollapsed(false);
     } catch {
       // Ignore storage access errors in restricted contexts
     }

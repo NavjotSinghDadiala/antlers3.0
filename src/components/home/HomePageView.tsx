@@ -1,27 +1,32 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { PackageOpen, PlusCircle } from "lucide-react";
+import { LogIn, PackageOpen, PlusCircle } from "lucide-react";
 import { CategoryFilter } from "@/components/home/CategoryFilter";
 import { HomeHero } from "@/components/home/HomeHero";
 import { ItemCard } from "@/components/home/ItemCard";
-import { demoItems } from "@/data/demo-items";
 import { useAuth } from "@/features/authentication/context/AuthContext";
 import { RevealSection } from "@/lib/motion/RevealSection";
+import type { Item } from "@/types/item";
 import "@/styles/home-page.css";
 
-export function HomePageView() {
-  const { isAuthenticated } = useAuth();
+interface HomePageViewProps {
+  /** Real items fetched from backend/Firestore when available; never fabricated */
+  initialItems?: Item[];
+}
+
+export function HomePageView({ initialItems = [] }: HomePageViewProps) {
+  const { isAuthenticated, isAuthenticating, triggerGoogleSignIn } = useAuth();
   const [activeCategory, setActiveCategory] = useState("all");
 
-  const items = useMemo(() => {
-    if (activeCategory === "all") return demoItems;
-    return demoItems.filter(
-      (item) => item.category.toLowerCase() === activeCategory.toLowerCase()
-    );
-  }, [activeCategory]);
+  const items =
+    activeCategory === "all"
+      ? initialItems
+      : initialItems.filter(
+          (item) => item.category.toLowerCase() === activeCategory.toLowerCase()
+        );
 
   return (
     <>
@@ -55,7 +60,8 @@ export function HomePageView() {
             </div>
 
             <p className="mx-auto mb-8 max-w-xl text-sm text-[#e9dfd6]/90 sm:text-base">
-              Browse our collection of items shared by community members
+              Browse community-shared items available for borrowing, lending,
+              and swapping
             </p>
           </div>
 
@@ -71,28 +77,54 @@ export function HomePageView() {
               ))}
             </div>
           ) : (
-            <div className="mx-auto max-w-lg rounded-2xl border border-[#4a2e1f]/15 bg-[#f5efe9] p-10 text-center text-[#2c1d15] shadow-md">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#e9dfd6] text-[#4a2e1f]">
+            <div className="mx-auto max-w-xl rounded-2xl border border-[#faf6f1]/14 bg-[#1a1411]/90 p-10 text-center text-[#faf6f1] shadow-xl">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#d99b52]/35 bg-[#d99b52]/12 text-[#ecc086]">
                 <PackageOpen className="h-7 w-7" aria-hidden="true" />
               </div>
-              <h3 className="font-[family-name:var(--font-playfair)] text-xl font-bold">
-                No Items Available
+              <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1]">
+                No Community Listings Yet
               </h3>
-              <p className="mt-2 text-sm text-[#5c493d]">
-                Check back later for new items or be the first to list
-                something!
+              <p className="mt-3 text-sm leading-relaxed text-[#cfc3b6]">
+                {activeCategory === "all"
+                  ? "Live items shared by Antlers members will appear here once community listings are published."
+                  : "There are currently no published items in this category."}
               </p>
-              {isAuthenticated ? (
-                <div className="mt-5">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                {activeCategory !== "all" ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveCategory("all")}
+                    className="cursor-pointer rounded-full border border-[#faf6f1]/25 px-5 py-2.5 text-sm font-semibold text-[#faf6f1] transition-colors hover:bg-[#faf6f1]/10"
+                  >
+                    View All Categories
+                  </button>
+                ) : null}
+                {isAuthenticated ? (
                   <Link
                     href="/dashboard?intent=lend"
-                    className="inline-flex items-center gap-2 rounded-full border border-[#4a2e1f] px-5 py-2 text-sm font-semibold text-[#4a2e1f] transition-colors hover:bg-[#4a2e1f] hover:text-[#faf6f1]"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#d99b52] px-5 py-2.5 text-sm font-semibold text-[#120f0d] transition-colors hover:bg-[#ecc086]"
                   >
                     <PlusCircle className="h-4 w-4" aria-hidden="true" />
                     <span>List an Item</span>
                   </Link>
-                </div>
-              ) : null}
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isAuthenticating}
+                    onClick={() =>
+                      void triggerGoogleSignIn("/dashboard?intent=lend")
+                    }
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#d99b52] px-5 py-2.5 text-sm font-semibold text-[#120f0d] transition-colors hover:bg-[#ecc086] disabled:opacity-60"
+                  >
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                    <span>
+                      {isAuthenticating
+                        ? "Signing in..."
+                        : "Login to Share an Item"}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </RevealSection>
