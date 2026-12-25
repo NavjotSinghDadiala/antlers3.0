@@ -723,6 +723,81 @@ export function AdminDashboardView({
                         Capacity: {ev.approvedParticipantCount}/{ev.maxParticipants}
                         {ev.scheduledDay ? ` · ${ev.scheduledDay}` : ""}
                       </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {ev.status !== "REGISTRATION_OPEN" ? (
+                          <button
+                            type="button"
+                            disabled={busyId === ev.id}
+                            onClick={async () => {
+                              setBusyId(ev.id);
+                              try {
+                                const res = await fetch(
+                                  `/api/admin/swap-events/${encodeURIComponent(ev.id)}`,
+                                  {
+                                    method: "PATCH",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ status: "REGISTRATION_OPEN" }),
+                                  }
+                                );
+                                if (res.ok) router.refresh();
+                              } finally {
+                                setBusyId(null);
+                              }
+                            }}
+                            className="cursor-pointer rounded-full bg-[#2f523e] px-3 py-1 text-[11px] font-semibold text-white"
+                          >
+                            Open Registration
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busyId === ev.id}
+                            onClick={async () => {
+                              setBusyId(ev.id);
+                              try {
+                                const res = await fetch(
+                                  `/api/admin/swap-events/${encodeURIComponent(ev.id)}`,
+                                  {
+                                    method: "PATCH",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ status: "REGISTRATION_CLOSED" }),
+                                  }
+                                );
+                                if (res.ok) router.refresh();
+                              } finally {
+                                setBusyId(null);
+                              }
+                            }}
+                            className="cursor-pointer rounded-full border border-[#dfd8cc] px-3 py-1 text-[11px] font-semibold text-[#5d615c]"
+                          >
+                            Close Registration
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={busyId === ev.id}
+                          onClick={async () => {
+                            if (!window.confirm(`Cancel "${ev.name}"?`)) return;
+                            setBusyId(ev.id);
+                            try {
+                              const res = await fetch(
+                                `/api/admin/swap-events/${encodeURIComponent(ev.id)}`,
+                                {
+                                  method: "PATCH",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ status: "CANCELLED" }),
+                                }
+                              );
+                              if (res.ok) router.refresh();
+                            } finally {
+                              setBusyId(null);
+                            }
+                          }}
+                          className="cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-3 py-1 text-[11px] font-semibold text-[#9b3d2a]"
+                        >
+                          Cancel Event
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>

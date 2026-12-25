@@ -5,8 +5,19 @@ export interface UserNotificationItem {
   id: string;
   title: string;
   body: string;
+  href?: string;
   isRead: boolean;
   createdAt: string;
+}
+
+export interface UserSwapProposal {
+  id: string;
+  direction: "incoming" | "outgoing";
+  status: string;
+  offeredItemName: string;
+  targetItemName: string;
+  counterpartyName: string;
+  updatedAt: string;
 }
 
 export interface UserDashboardData {
@@ -23,6 +34,7 @@ export interface UserDashboardData {
   myBorrowings: BorrowRecord[];
   incomingRequests: BorrowRecord[];
   mySwapItems: SwapItem[];
+  mySwapProposals: UserSwapProposal[];
   upcomingSwapEvents: SwapEvent[];
   notifications: UserNotificationItem[];
 }
@@ -51,6 +63,7 @@ export async function getUserDashboardData(params: {
     myBorrowings: [],
     incomingRequests: [],
     mySwapItems: [],
+    mySwapProposals: [],
     upcomingSwapEvents: [],
     notifications: [],
   };
@@ -67,6 +80,8 @@ export async function getUserDashboardData(params: {
     borrowerSnap,
     lenderSnap,
     swapItemsSnap,
+    outgoingSwapsSnap,
+    incomingSwapsSnap,
     swapEventsSnap,
     notificationsSnap,
   ] = await Promise.all([
@@ -75,6 +90,8 @@ export async function getUserDashboardData(params: {
     db.collection("borrows").where("borrowerId", "==", params.uid).limit(50).get().catch(() => null),
     db.collection("borrows").where("lenderId", "==", params.uid).limit(50).get().catch(() => null),
     db.collection("swapItems").where("ownerId", "==", params.uid).limit(30).get().catch(() => null),
+    db.collection("swaps").where("proposerId", "==", params.uid).limit(30).get().catch(() => null),
+    db.collection("swaps").where("recipientId", "==", params.uid).limit(30).get().catch(() => null),
     db.collection("swapEvents").orderBy("createdAt", "desc").limit(6).get().catch(() => null),
     db.collection("notifications").where("userId", "==", params.uid).limit(20).get().catch(() => null),
   ]);
@@ -156,12 +173,40 @@ export async function getUserDashboardData(params: {
     };
   });
 
+  const mySwapProposals: UserSwapProposal[] = [
+    ...(incomingSwapsSnap?.docs ?? []).map((doc) => {
+      const d = doc.data();
+      return {
+        id: doc.id,
+        direction: "incoming" as const,
+        status: safeString(d.status, "PENDING"),
+        offeredItemName: safeString(d.offeredItemName, "Item"),
+        targetItemName: safeString(d.targetItemName, "Item"),
+        counterpartyName: safeString(d.proposerName, "Member"),
+        updatedAt: safeString(d.updatedAt),
+      };
+    }),
+    ...(outgoingSwapsSnap?.docs ?? []).map((doc) => {
+      const d = doc.data();
+      return {
+        id: doc.id,
+        direction: "outgoing" as const,
+        status: safeString(d.status, "PENDING"),
+        offeredItemName: safeString(d.offeredItemName, "Item"),
+        targetItemName: safeString(d.targetItemName, "Item"),
+        counterpartyName: safeString(d.recipientName, "Member"),
+        updatedAt: safeString(d.updatedAt),
+      };
+    }),
+  ];
+
   const notifications: UserNotificationItem[] = (notificationsSnap?.docs ?? []).map((doc) => {
     const d = doc.data();
     return {
       id: doc.id,
       title: safeString(d.title, "Notification"),
       body: safeString(d.body || d.message),
+      href: typeof d.href === "string" ? d.href : undefined,
       isRead: Boolean(d.isRead),
       createdAt: safeString(d.createdAt),
     };
@@ -181,6 +226,7 @@ export async function getUserDashboardData(params: {
     myBorrowings: (borrowerSnap?.docs ?? []).map(mapBorrow),
     incomingRequests: (lenderSnap?.docs ?? []).map(mapBorrow),
     mySwapItems,
+    mySwapProposals,
     upcomingSwapEvents,
     notifications,
   };

@@ -55,10 +55,32 @@ service cloud.firestore {
       }
     }
 
-    // Swap Events: public metadata read; writes are server/admin-only
+    // Swap Events: public metadata read; private registrations readable only by owner or admin
     match /swapEvents/{eventId} {
       allow read: if true;
       allow write: if false;
+
+      match /registrations/{uid} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if false;
+      }
+    }
+
+    // Item-to-item Swaps: participant-only read; all transitions & messages are server-written
+    match /swaps/{swapId} {
+      allow read: if isSignedIn() && (
+        resource.data.proposerId == request.auth.uid ||
+        resource.data.recipientId == request.auth.uid
+      );
+      allow write: if false;
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && (
+          get(/databases/$(database)/documents/swaps/$(swapId)).data.proposerId == request.auth.uid ||
+          get(/databases/$(database)/documents/swaps/$(swapId)).data.recipientId == request.auth.uid
+        );
+        allow write: if false;
+      }
     }
 
     // Swap Items: hidden participation — only owner or admin can read until assigned

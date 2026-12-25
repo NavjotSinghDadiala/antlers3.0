@@ -6,7 +6,6 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  Bell,
   Calendar,
   CheckCircle2,
   Compass,
@@ -20,6 +19,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
+import { NotificationCenter } from "@/components/dashboard/NotificationCenter";
 import { RoleModeSwitcher } from "@/components/shell/RoleModeSwitcher";
 import { SignOutButton } from "@/features/authentication/components/SignOutButton";
 import type { UserDashboardData } from "@/lib/dashboard/user-dashboard.server";
@@ -268,8 +268,8 @@ export function UserDashboardView({
                       tab: "listings" as UserTab,
                     },
                     {
-                      label: "Swap Items",
-                      value: data.mySwapItems.length,
+                      label: "Swap Proposals",
+                      value: data.mySwapProposals.length,
                       tab: "swaps" as UserTab,
                     },
                   ].map((metric) => (
@@ -425,15 +425,17 @@ export function UserDashboardView({
                   {data.myListings.length > 0 ? (
                     <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {data.myListings.map((item) => (
-                        <Link
+                        <div
                           key={item.id}
-                          href={`/items/${item.id}`}
-                          className="block rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4 no-underline transition-colors hover:border-[#2f523e]/40"
+                          className="rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <h3 className="font-semibold text-[#1a1d1a]">
+                            <Link
+                              href={`/items/${item.id}`}
+                              className="font-semibold text-[#1a1d1a] no-underline hover:text-[#2f523e]"
+                            >
                               {item.name}
-                            </h3>
+                            </Link>
                             <span
                               className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(item.status)}`}
                             >
@@ -448,7 +450,21 @@ export function UserDashboardView({
                               Reason: {item.rejectionReason}
                             </p>
                           ) : null}
-                        </Link>
+                          <div className="mt-3 flex items-center gap-3 text-xs font-semibold">
+                            <Link
+                              href={`/items/${item.id}`}
+                              className="text-[#2f523e] hover:underline"
+                            >
+                              View
+                            </Link>
+                            <Link
+                              href={`/items/${item.id}/edit`}
+                              className="text-[#b57734] hover:underline"
+                            >
+                              Edit Listing
+                            </Link>
+                          </div>
+                        </div>
                       ))}
                     </div>
                   ) : (
@@ -513,33 +529,37 @@ export function UserDashboardView({
             {activeTab === "swaps" ? (
               <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs sm:p-7">
                 <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
-                  My Swap Activity
+                  My Swap Proposals
                 </h2>
                 <p className="mt-1 text-sm text-[#5d615c]">
-                  Your private Swap Game submissions and event assignments.
+                  Incoming and outgoing item-to-item swap proposals and private
+                  exchange threads.
                 </p>
 
-                {data.mySwapItems.length > 0 ? (
+                {data.mySwapProposals.length > 0 ? (
                   <div className="mt-5 divide-y divide-[#efeae1]">
-                    {data.mySwapItems.map((si) => (
-                      <div
-                        key={si.id}
-                        className="flex items-center justify-between py-3.5"
+                    {data.mySwapProposals.map((sp) => (
+                      <Link
+                        key={sp.id}
+                        href={`/swaps/${sp.id}`}
+                        className="flex flex-wrap items-center justify-between gap-3 py-4 no-underline hover:bg-[#faf8f4]"
                       >
                         <div>
                           <p className="text-sm font-semibold text-[#1a1d1a]">
-                            {si.name}
+                            {sp.offeredItemName} ↔ {sp.targetItemName}
                           </p>
                           <p className="text-xs text-[#5d615c]">
-                            Condition: {si.condition}
+                            {sp.direction === "incoming"
+                              ? `Proposed by ${sp.counterpartyName}`
+                              : `Sent to ${sp.counterpartyName}`}
                           </p>
                         </div>
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(si.status)}`}
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(sp.status)}`}
                         >
-                          {si.status}
+                          {sp.status}
                         </span>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 ) : (
@@ -549,19 +569,27 @@ export function UserDashboardView({
                       aria-hidden="true"
                     />
                     <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
-                      No Swap Submissions Yet
+                      No Swap Proposals Yet
                     </h3>
                     <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5d615c]">
-                      Check open community Swap Events to see when the next
-                      randomized exchange opens for submissions.
+                      Open any approved item on Discover to propose an
+                      item-to-item swap, or join a scheduled Swap Event.
                     </p>
-                    <Link
-                      href="/swap-events"
-                      className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#2f523e] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#243f30]"
-                    >
-                      <span>View Swap Events</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
+                    <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                      <Link
+                        href="/home"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#2f523e] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#243f30]"
+                      >
+                        <span>Browse Discover</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href="/swap-events"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd8cc] px-5 py-2.5 text-xs font-semibold text-[#1a1d1a] hover:bg-[#f7f4ef]"
+                      >
+                        <span>Swap Events</span>
+                      </Link>
+                    </div>
                   </div>
                 )}
               </section>
@@ -711,34 +739,8 @@ export function UserDashboardView({
               )}
             </div>
 
-            {/* Notifications (Real Firestore Data) */}
-            <div className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
-              <h3 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
-                <Bell className="h-4 w-4 text-[#2f523e]" aria-hidden="true" />
-                <span>Notifications</span>
-              </h3>
-
-              {data.notifications.length > 0 ? (
-                <ul className="mt-4 space-y-2.5">
-                  {data.notifications.slice(0, 4).map((n) => (
-                    <li
-                      key={n.id}
-                      className="rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3 text-xs"
-                    >
-                      <p className="font-semibold text-[#1a1d1a]">{n.title}</p>
-                      {n.body ? (
-                        <p className="mt-0.5 text-[#5d615c]">{n.body}</p>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-xs leading-relaxed text-[#5d615c]">
-                  All caught up. Borrow updates, handover confirmations, and
-                  swap announcements will show here.
-                </p>
-              )}
-            </div>
+            {/* Interactive Notification Centre */}
+            <NotificationCenter initialNotifications={data.notifications} />
           </aside>
         </div>
       </div>

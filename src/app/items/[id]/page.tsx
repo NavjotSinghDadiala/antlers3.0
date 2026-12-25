@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock, MapPin, Tag, User } from "lucide-react";
 import { BorrowRequestForm } from "@/components/items/BorrowRequestForm";
+import { SwapProposalForm } from "@/components/swaps/SwapProposalForm";
 import { getServerSession } from "@/lib/auth/session";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 
@@ -45,6 +46,23 @@ export default async function ItemDetailPage({
       : [];
 
   const isAvailable = typeof d.isAvailable === "boolean" ? d.isAvailable : true;
+
+  // Fetch signed-in non-owner's eligible approved available items for Swap Proposal
+  let eligibleUserItems: Array<{ id: string; name: string }> = [];
+  if (session && !isOwner && status === "APPROVED" && isAvailable) {
+    const mySnap = await getAdminDb()
+      .collection("items")
+      .where("ownerId", "==", session.uid)
+      .limit(30)
+      .get()
+      .catch(() => null);
+    eligibleUserItems = (mySnap?.docs ?? [])
+      .filter((doc) => {
+        const md = doc.data();
+        return md.status === "APPROVED" && md.isAvailable !== false;
+      })
+      .map((doc) => ({ id: doc.id, name: String(doc.data().name ?? "Item") }));
+  }
 
   return (
     <div className="min-h-dvh bg-[#f7f4ef] text-[#1a1d1a]">
@@ -152,6 +170,18 @@ export default async function ItemDetailPage({
                   isApproved={status === "APPROVED"}
                 />
               </div>
+
+              {session && !isOwner && status === "APPROVED" && isAvailable ? (
+                <div className="mt-6 border-t border-[#efeae1] pt-6">
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#b57734]">
+                    Or Propose an Item-to-Item Swap
+                  </p>
+                  <SwapProposalForm
+                    targetItemId={id}
+                    eligibleUserItems={eligibleUserItems}
+                  />
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

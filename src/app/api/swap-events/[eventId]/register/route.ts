@@ -1,0 +1,138 @@
+import { assertSameOrigin } from "@/lib/api/origin";
+import { apiError, apiSuccess, AppError } from "@/lib/api/response";
+import { requireAuth } from "@/lib/auth/rbac";
+import { getAdminDb } from "@/lib/firebase/admin";
+import { createNotification } from "@/lib/notifications/notify.server";
+
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ eventId: string }> }
+) {
+  try {
+    assertSameOrigin(request);
+    const session = await requireAuth({ requireVerifiedEmail: true });
+    const { eventId } = await context.params;
+
+    const db = getAdminDb();
+    const eventRef = db.collection("swapEvents").doc(eventId);
+    const regRef = eventRef.collection("registrations").doc(session.uid);
+    const now = new Date().toISOString();
+
+    const result = await db.runTransaction(async (tx) => {
+      const [eventSnap, regSnap] = await Promise.all([
+        tx.get(eventRef),
+        tx.get(regRef),
+      ]);
+
+      if (!eventSnap.exists) {
+        throw new AppError("Swap event not found.", 404, "EVENT_NOT_FOUND");
+      }
+
+      const ev = eventSnap.data() ?? {};
+      const status = String(ev.status ?? "PENDING").toUpperCase();
+      if (status !== "REGISTRATION_OPEN") {
+        throw new AppError(
+          "Registration is not currently open for this event.",
+          400,
+          "REGISTRATION_CLOSED"
+        );
+      }
+
+      if (regSnap.exists && regSnap.data()?.status === "REGISTERED") {
+        throw new AppError(
+          "You are already registered for this swap event.",
+          409,
+          "ALREADY_REGISTERED"
+        );
+      }
+
+      const maxParticipants = Number(ev.maxParticipants ?? 0);
+      const currentCount = Number(ev.approvedParticipantCount ?? 0);
+      if (maxParticipants > 0 && currentCount >= maxParticipants) {
+        throw new AppError(
+          "This swap event has reached maximum participant capacity.",
+          409,
+          "EVENT_FULL"
+        );
+      }
+
+      tx.set(regRef, {
+        uid: session.uid,
+        displayName: session.displayName,
+        email: session.email,
+        eventId,
+        eventName: String(ev.name ?? "Swap Event"),
+        status: "REGISTERED",
+        registeredAt: now,
+        updatedAt: now,
+      });
+
+      tx.update(eventRef, {
+        approvedParticipantCount: currentCount + 1,
+        updatedAt: now,
+      });
+
+      return {
+        eventId,
+        eventName: String(ev.name ?? "Swap Event"),
+        count: currentCount + 1,
+      };
+    });
+
+    await createNotification({
+      userId: session.uid,
+      title: "Registered for Swap Event",
+      body: `You are registered for "${result.eventName}".`,
+      href: "/swap-events",
+      eventKey: `event_reg:${eventId}:${session.uid}:${now}`,
+    });
+
+    return apiSuccess(result, "Registered for swap event.", 201);
+  } catch (error) {
+    return apiError(error);
+  }
+}
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ eventId: string }> }
+) {
+  try {
+    assertSameOrigin(request);
+    const session = await requireAuth({ requireVerifiedEmail: true });
+    const { eventId } = await context.params;
+
+    const db = getAdminDb();
+    const eventRef = db.collection("swapEvents").doc(eventId);
+    const regRef = eventRef.collection("registrations").doc(session.uid);
+    const now = new Date().toISOString();
+
+    await db.runTransaction(async (tx) => {
+      const [eventSnap, regSnap] = await Promise.all([
+        tx.get(eventRef),
+        tx.get(regRef),
+      ]);
+
+      if (!eventSnap.exists) {
+        throw new AppError("Swap event not found.", 404, "EVENT_NOT_FOUND");
+      }
+
+      if (!regSnap.exists || regSnap.data()?.status !== "REGISTERED") {
+        throw new AppError("You are not registered for this event.", 404, "NOT_REGISTERED");
+      }
+
+      const ev = eventSnap.data() ?? {};
+      const currentCount = Math.max(0, Number(ev.approvedParticipantCount ?? 0) - 1);
+
+      tx.delete(regRef);
+      tx.update(eventRef, {
+        approvedParticipantCount: currentCount,
+        updatedAt: now,
+      });
+    });
+
+    return apiSuccess({ eventId, registered: false }, "Registration cancelled.");
+  } catch (error) {
+    return apiError(error);
+  }
+}

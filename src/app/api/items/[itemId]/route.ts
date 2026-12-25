@@ -4,14 +4,38 @@ import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import { requireAuth } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
-import { deleteCloudinaryAsset } from "@/lib/integrations/cloudinary";
+import {
+  deleteCloudinaryAsset,
+  isTrustedCloudinaryUrl,
+} from "@/lib/integrations/cloudinary";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
+
+const uploadedImageSchema = z.object({
+  secureUrl: z.string().url(),
+  publicId: z.string().min(3).max(240),
+});
 
 const editItemSchema = z.object({
   name: z.string().trim().min(3).max(100).optional(),
   description: z.string().trim().min(10).max(1200).optional(),
+  category: z
+    .enum([
+      "electronics",
+      "books",
+      "tools",
+      "sports_equipment",
+      "musical_instruments",
+      "event_props",
+      "outdoor_gear",
+      "home_essentials",
+      "others",
+    ])
+    .optional(),
   location: z.string().trim().min(2).max(120).optional(),
+  condition: z.string().trim().max(80).optional(),
+  maxDurationDays: z.number().int().min(1).max(90).optional(),
   isAvailable: z.boolean().optional(),
+  images: z.array(uploadedImageSchema).min(1).max(4).optional(),
 });
 
 export async function PATCH(
@@ -41,10 +65,38 @@ export async function PATCH(
       );
     }
 
+    if (input.images) {
+      for (const img of input.images) {
+        if (!isTrustedCloudinaryUrl(img.secureUrl)) {
+          throw new AppError(
+            "Untrusted image URL rejected.",
+            400,
+            "UNTRUSTED_IMAGE_URL"
+          );
+        }
+      }
+    }
+
+    const oldImages: Array<{ publicId?: string }> = Array.isArray(existing.images)
+      ? (existing.images as Array<{ publicId?: string }>)
+      : [];
+    const oldPublicIds = new Set(
+      oldImages.map((i) => i.publicId).filter((p): p is string => Boolean(p))
+    );
+    const newPublicIds = new Set(
+      (input.images ?? []).map((i) => i.publicId)
+    );
+    const imagesChanged =
+      input.images !== undefined &&
+      (oldPublicIds.size !== newPublicIds.size ||
+        Array.from(oldPublicIds).some((p) => !newPublicIds.has(p)));
+
     const substantiveChanged =
       (input.name !== undefined && input.name !== existing.name) ||
       (input.description !== undefined &&
-        input.description !== existing.description);
+        input.description !== existing.description) ||
+      (input.category !== undefined && input.category !== existing.category) ||
+      imagesChanged;
 
     // Editing substantive fields on an approved listing requires re-moderation
     const nextStatus =
@@ -60,10 +112,26 @@ export async function PATCH(
 
     if (input.name !== undefined) updates.name = input.name;
     if (input.description !== undefined) updates.description = input.description;
+    if (input.category !== undefined) updates.category = input.category;
     if (input.location !== undefined) updates.location = input.location;
+    if (input.condition !== undefined) updates.condition = input.condition;
+    if (input.maxDurationDays !== undefined) {
+      updates.maxDurationDays = input.maxDurationDays;
+    }
     if (input.isAvailable !== undefined) updates.isAvailable = input.isAvailable;
+    if (input.images !== undefined) {
+      updates.images = input.images;
+      updates.imageUrl = input.images[0].secureUrl;
+    }
 
     await ref.update(updates);
+
+    // Clean up removed Cloudinary assets safely after Firestore update succeeds
+    if (input.images !== undefined) {
+      const removed = Array.from(oldPublicIds).filter((p) => !newPublicIds.has(p));
+      await Promise.all(removed.map((pid) => deleteCloudinaryAsset(pid)));
+    }
+
     await invalidatePublicCache("antlers3:public:items");
 
     return apiSuccess(

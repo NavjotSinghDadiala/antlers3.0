@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -9,15 +9,14 @@ import {
   Loader2,
   MessageSquare,
   Send,
+  Wifi,
 } from "lucide-react";
+import {
+  useRealtimeMessages,
+  type RealtimeMessage,
+} from "@/lib/chat/useRealtimeMessages";
 
-interface ChatMessage {
-  id: string;
-  senderId: string;
-  senderName: string;
-  text: string;
-  createdAt: string;
-}
+type ChatMessage = RealtimeMessage;
 
 interface BorrowDetail {
   id: string;
@@ -52,11 +51,26 @@ export function BorrowThreadClient({
   const isLender = borrow.lenderId === currentUid;
   const isBorrower = borrow.borrowerId === currentUid;
 
-  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+  const { messages, connectionState, appendLocalMessage } = useRealtimeMessages(
+    "borrows",
+    borrow.id,
+    initialMessages
+  );
+  const scrollBoxRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+
+  // Smart auto-scroll: only scroll to bottom if user is already near the bottom
+  useEffect(() => {
+    const el = scrollBoxRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distanceFromBottom < 140) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [messages.length]);
 
   const runAction = async (
     action:
@@ -115,7 +129,7 @@ export function BorrowThreadClient({
       if (!res.ok || !body.data) {
         throw new Error(body.message || "Could not send message.");
       }
-      setMessages((prev) => [...prev, body.data!]);
+      appendLocalMessage(body.data);
       setDraft("");
     } catch (err) {
       setFeedback({
@@ -297,10 +311,25 @@ export function BorrowThreadClient({
                 <MessageSquare className="h-5 w-5 text-[#2f523e]" />
                 <span>Transaction Conversation</span>
               </h2>
-              <span className="text-xs text-[#5d615c]">Private thread</span>
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#5d615c]">
+                <Wifi
+                  className={`h-3.5 w-3.5 ${
+                    connectionState === "live"
+                      ? "text-[#2f523e]"
+                      : "text-[#b57734]"
+                  }`}
+                />
+                <span>
+                  {connectionState === "live" ? "Live sync" : "Private thread"}
+                </span>
+              </span>
             </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto p-6" style={{ minHeight: "320px", maxHeight: "480px" }}>
+            <div
+              ref={scrollBoxRef}
+              className="flex-1 space-y-3 overflow-y-auto p-6"
+              style={{ minHeight: "320px", maxHeight: "480px" }}
+            >
               {messages.length > 0 ? (
                 messages.map((m) => {
                   const mine = m.senderId === currentUid;

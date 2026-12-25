@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Calendar, CheckCircle2, Gamepad2, Lock, RefreshCw } from "lucide-react";
 import { PublicCtaBand } from "@/components/public/PublicCtaBand";
 import { PublicPageHero } from "@/components/public/PublicPageHero";
+import { SwapEventRegisterButton } from "@/components/swaps/SwapEventRegisterButton";
+import { getServerSession } from "@/lib/auth/session";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { getPublicSwapEvents } from "@/lib/swaps/public-swaps.server";
 import { RevealSection } from "@/lib/motion/RevealSection";
 
@@ -22,7 +24,29 @@ const SWAP_HIGHLIGHTS = [
 ];
 
 export default async function SwapEventsPage() {
-  const { events, status } = await getPublicSwapEvents();
+  const [{ events, status }, session] = await Promise.all([
+    getPublicSwapEvents(),
+    getServerSession(),
+  ]);
+
+  const registeredEventIds = new Set<string>();
+  if (session && isFirebaseAdminConfigured() && events.length > 0) {
+    const db = getAdminDb();
+    await Promise.all(
+      events.map(async (ev) => {
+        const regSnap = await db
+          .collection("swapEvents")
+          .doc(ev.id)
+          .collection("registrations")
+          .doc(session.uid)
+          .get()
+          .catch(() => null);
+        if (regSnap?.exists && regSnap.data()?.status === "REGISTERED") {
+          registeredEventIds.add(ev.id);
+        }
+      })
+    );
+  }
 
   return (
     <div className="min-h-dvh bg-[#120f0d] text-[#faf6f1]">
@@ -113,17 +137,24 @@ export default async function SwapEventsPage() {
                     ) : null}
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-[#faf6f1]/10 pt-4 text-xs text-[#a6988a]">
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#faf6f1]/10 pt-4 text-xs text-[#a6988a]">
                     <span className="inline-flex items-center gap-1.5">
                       <Lock className="h-3.5 w-3.5 text-[#d99b52]" aria-hidden="true" />
-                      <span>Hidden submissions</span>
+                      <span>
+                        {ev.approvedParticipantCount}
+                        {ev.maxParticipants > 0 ? ` / ${ev.maxParticipants}` : ""}{" "}
+                        registered
+                      </span>
                     </span>
-                    <Link
-                      href="/dashboard?intent=swap"
-                      className="font-semibold text-[#ecc086] hover:text-[#faf6f1]"
-                    >
-                      Join via Dashboard →
-                    </Link>
+                    <SwapEventRegisterButton
+                      eventId={ev.id}
+                      eventStatus={ev.status}
+                      isFull={
+                        ev.maxParticipants > 0 &&
+                        ev.approvedParticipantCount >= ev.maxParticipants
+                      }
+                      initialRegistered={registeredEventIds.has(ev.id)}
+                    />
                   </div>
                 </article>
               ))}
