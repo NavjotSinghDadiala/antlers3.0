@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
+import { HomeNavbar } from "@/components/home/HomeNavbar";
 import { getServerSession } from "@/lib/auth/session";
 import { SignOutButton } from "@/features/authentication/components/SignOutButton";
+import "@/styles/home-page.css";
 
 export const metadata = {
   title: "Dashboard",
@@ -30,7 +32,9 @@ export default async function DashboardPage({
   }
 
   return (
-    <section className="mx-auto max-w-5xl px-6 py-16 sm:px-8">
+    <div className="min-h-screen bg-[#0b100e] text-[#f5f3ee]">
+      <HomeNavbar />
+      <section className="mx-auto max-w-5xl px-6 pb-16 pt-36 sm:px-8">
       <div className="glass-panel flex flex-col justify-between gap-6 rounded-3xl p-8 sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
           {session.photoURL ? (
@@ -67,7 +71,9 @@ export default async function DashboardPage({
 
       {intent ? (
         <div className="mt-6 rounded-2xl border border-[#d99b52]/30 bg-[#d99b52]/10 px-5 py-4 text-sm text-[#ecc086]">
-          Resumed your requested action: <strong>{intentLabels[intent]}</strong>.
+          Resumed workspace view for <strong>{intentLabels[intent]}</strong>.
+          No transaction is ever executed automatically—availability and
+          permissions will be revalidated before confirmation.
         </div>
       ) : null}
 
@@ -82,6 +88,7 @@ export default async function DashboardPage({
           verified.
         </p>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

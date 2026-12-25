@@ -1,10 +1,30 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { AppShell } from "@/components/layout/AppShell";
+import { Inter, Montserrat, Playfair_Display, Plus_Jakarta_Sans, Poppins } from "next/font/google";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 import { AuthProvider } from "@/features/authentication/context/AuthContext";
 import { getServerSession } from "@/lib/auth/session";
 import "./globals.css";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  variable: "--font-poppins",
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  variable: "--font-montserrat",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  weight: ["600", "700", "800"],
+  display: "swap",
+});
 
 const inter = Inter({
   subsets: ["latin"],
@@ -21,13 +41,13 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Antlers — Community Sharing Platform",
+    default: "Antlers",
     template: "%s | Antlers",
   },
   description:
-    "Antlers is a community-driven resource sharing platform for borrowing, lending, and swapping items with people you trust. Where Everything Begins.",
+    "Antlers is a community-driven resource sharing platform for borrowing, lending, and swapping items. Where Everything Begins.",
   icons: {
-    icon: "/branding/Antlers_logo.png",
+    icon: "/assets/Antlers_logo.png",
   },
   keywords: [
     "Antlers",
@@ -56,12 +76,31 @@ export default async function RootLayout({
     : null;
 
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen bg-[#0b100e] text-[#f5f3ee] antialiased">
+    <html
+      lang="en"
+      className={`${poppins.variable} ${montserrat.variable} ${playfair.variable} ${inter.variable} ${jakarta.variable}`}
+    >
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.materialdesignicons.com/7.4.47/css/materialdesignicons.min.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        />
+      </head>
+      <body className="antialiased">
         <MotionProvider>
-          <AuthProvider initialUser={initialUser}>
-            <AppShell>{children}</AppShell>
-          </AuthProvider>
+          <AuthProvider initialUser={initialUser}>{children}</AuthProvider>
         </MotionProvider>
       </body>
     </html>
