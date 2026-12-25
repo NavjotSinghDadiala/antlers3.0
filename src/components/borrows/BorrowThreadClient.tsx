@@ -1,0 +1,366 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Loader2,
+  MessageSquare,
+  Send,
+} from "lucide-react";
+
+interface ChatMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  text: string;
+  createdAt: string;
+}
+
+interface BorrowDetail {
+  id: string;
+  itemId: string;
+  itemName: string;
+  status: string;
+  message: string;
+  borrowerId: string;
+  borrowerName: string;
+  lenderId: string;
+  lenderName: string;
+  lenderConfirmedDelivery: boolean;
+  borrowerConfirmedDelivery: boolean;
+  lenderConfirmedReturn: boolean;
+  borrowerConfirmedReturn: boolean;
+  pickupLocation?: string;
+  durationDays?: number;
+}
+
+interface BorrowThreadClientProps {
+  borrow: BorrowDetail;
+  currentUid: string;
+  initialMessages: ChatMessage[];
+}
+
+export function BorrowThreadClient({
+  borrow,
+  currentUid,
+  initialMessages,
+}: BorrowThreadClientProps) {
+  const router = useRouter();
+  const isLender = borrow.lenderId === currentUid;
+  const isBorrower = borrow.borrowerId === currentUid;
+
+  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+
+  const runAction = async (
+    action:
+      | "ACCEPT"
+      | "REJECT"
+      | "CANCEL"
+      | "CONFIRM_HANDOVER"
+      | "REQUEST_RETURN"
+      | "CONFIRM_RETURN"
+  ) => {
+    setFeedback(null);
+    setBusyAction(action);
+    try {
+      const res = await fetch(
+        `/api/borrows/${encodeURIComponent(borrow.id)}/action`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action }),
+        }
+      );
+      const body = (await res.json().catch(() => ({}))) as { message?: string };
+      if (!res.ok) {
+        throw new Error(body.message || "Action failed.");
+      }
+      setFeedback({ tone: "ok", text: body.message || "Status updated." });
+      router.refresh();
+    } catch (err) {
+      setFeedback({
+        tone: "err",
+        text: err instanceof Error ? err.message : "Could not update status.",
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draft.trim()) return;
+    setSending(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(
+        `/api/borrows/${encodeURIComponent(borrow.id)}/messages`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: draft }),
+        }
+      );
+      const body = (await res.json().catch(() => ({}))) as {
+        message?: string;
+        data?: ChatMessage;
+      };
+      if (!res.ok || !body.data) {
+        throw new Error(body.message || "Could not send message.");
+      }
+      setMessages((prev) => [...prev, body.data!]);
+      setDraft("");
+    } catch (err) {
+      setFeedback({
+        tone: "err",
+        text: err instanceof Error ? err.message : "Message failed.",
+      });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="min-h-dvh bg-[#f7f4ef] text-[#1a1d1a]">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5d615c] hover:text-[#1a1d1a]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back to Dashboard</span>
+        </Link>
+
+        {feedback ? (
+          <div
+            role="status"
+            className={`mt-4 rounded-xl border px-4 py-3 text-sm font-medium ${
+              feedback.tone === "ok"
+                ? "border-[#c4d9cb] bg-[#e7f0ea] text-[#264734]"
+                : "border-[#efc9bd] bg-[#fbeee9] text-[#9b3d2a]"
+            }`}
+          >
+            {feedback.text}
+          </div>
+        ) : null}
+
+        <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Left: Transaction Lifecycle & Actions */}
+          <section className="space-y-6 lg:col-span-5">
+            <div className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
+              <span className="inline-flex rounded-full border border-[#c4d9cb] bg-[#e7f0ea] px-3 py-1 text-xs font-semibold text-[#264734]">
+                {borrow.status.replace(/_/g, " ")}
+              </span>
+
+              <h1 className="mt-3 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+                {borrow.itemName}
+              </h1>
+              <p className="mt-1 text-xs text-[#5d615c]">
+                Owner: <strong>{borrow.lenderName}</strong> · Borrower:{" "}
+                <strong>{borrow.borrowerName}</strong>
+              </p>
+
+              <p className="mt-4 rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3.5 text-sm text-[#4a4e49]">
+                &ldquo;{borrow.message}&rdquo;
+              </p>
+
+              {/* Two-sided Confirmation Status */}
+              <div className="mt-5 space-y-2 border-t border-[#efeae1] pt-4 text-xs">
+                <p className="font-semibold uppercase tracking-wider text-[#5d615c]">
+                  Handover Confirmations
+                </p>
+                <div className="flex items-center justify-between">
+                  <span>Owner Handover Confirmed</span>
+                  <span className="font-semibold text-[#2f523e]">
+                    {borrow.lenderConfirmedDelivery ? "Yes" : "Pending"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Borrower Receipt Confirmed</span>
+                  <span className="font-semibold text-[#2f523e]">
+                    {borrow.borrowerConfirmedDelivery ? "Yes" : "Pending"}
+                  </span>
+                </div>
+
+                {borrow.status === "RETURN_REQUESTED" ||
+                borrow.status === "RETURN_INITIATED" ||
+                borrow.status === "RETURNED" ? (
+                  <>
+                    <p className="pt-2 font-semibold uppercase tracking-wider text-[#5d615c]">
+                      Return Confirmations
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <span>Borrower Return Confirmed</span>
+                      <span className="font-semibold text-[#2f523e]">
+                        {borrow.borrowerConfirmedReturn ? "Yes" : "Pending"}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span>Owner Return Confirmed</span>
+                      <span className="font-semibold text-[#2f523e]">
+                        {borrow.lenderConfirmedReturn ? "Yes" : "Pending"}
+                      </span>
+                    </div>
+                  </>
+                ) : null}
+              </div>
+
+              {/* Role-Authorized Actions */}
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                {borrow.status === "PENDING" && isLender ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busyAction !== null}
+                      onClick={() => void runAction("ACCEPT")}
+                      className="cursor-pointer rounded-full bg-[#2f523e] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#243f30] disabled:opacity-50"
+                    >
+                      {busyAction === "ACCEPT" ? "Accepting..." : "Accept Request"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyAction !== null}
+                      onClick={() => void runAction("REJECT")}
+                      className="cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-5 py-2.5 text-xs font-semibold text-[#9b3d2a] disabled:opacity-50"
+                    >
+                      Decline
+                    </button>
+                  </>
+                ) : null}
+
+                {(borrow.status === "PENDING" || borrow.status === "APPROVED") &&
+                isBorrower ? (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => void runAction("CANCEL")}
+                    className="cursor-pointer rounded-full border border-[#dfd8cc] px-4 py-2.5 text-xs font-semibold text-[#5d615c] hover:bg-[#f7f4ef] disabled:opacity-50"
+                  >
+                    Cancel Request
+                  </button>
+                ) : null}
+
+                {borrow.status === "APPROVED" &&
+                ((isLender && !borrow.lenderConfirmedDelivery) ||
+                  (isBorrower && !borrow.borrowerConfirmedDelivery)) ? (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => void runAction("CONFIRM_HANDOVER")}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#2f523e] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#243f30] disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Confirm Physical Handover</span>
+                  </button>
+                ) : null}
+
+                {borrow.status === "ACTIVE" && isBorrower ? (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => void runAction("REQUEST_RETURN")}
+                    className="cursor-pointer rounded-full bg-[#b57734] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#996328] disabled:opacity-50"
+                  >
+                    Initiate Return
+                  </button>
+                ) : null}
+
+                {(borrow.status === "RETURN_REQUESTED" ||
+                  borrow.status === "RETURN_INITIATED") &&
+                ((isLender && !borrow.lenderConfirmedReturn) ||
+                  (isBorrower && !borrow.borrowerConfirmedReturn)) ? (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => void runAction("CONFIRM_RETURN")}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#2f523e] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#243f30] disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Confirm Return Complete</span>
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </section>
+
+          {/* Right: Private Participant-Only Conversation */}
+          <section className="flex flex-col rounded-2xl border border-[#e5dfd4] bg-white shadow-xs lg:col-span-7">
+            <div className="flex items-center justify-between border-b border-[#efeae1] px-6 py-4">
+              <h2 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-xl font-bold text-[#1a1d1a]">
+                <MessageSquare className="h-5 w-5 text-[#2f523e]" />
+                <span>Transaction Conversation</span>
+              </h2>
+              <span className="text-xs text-[#5d615c]">Private thread</span>
+            </div>
+
+            <div className="flex-1 space-y-3 overflow-y-auto p-6" style={{ minHeight: "320px", maxHeight: "480px" }}>
+              {messages.length > 0 ? (
+                messages.map((m) => {
+                  const mine = m.senderId === currentUid;
+                  return (
+                    <div
+                      key={m.id}
+                      className={`flex flex-col ${mine ? "items-end" : "items-start"}`}
+                    >
+                      <span className="mb-1 text-[11px] font-medium text-[#8a867e]">
+                        {mine ? "You" : m.senderName}
+                      </span>
+                      <div
+                        className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                          mine
+                            ? "bg-[#2f523e] text-white"
+                            : "border border-[#e5dfd4] bg-[#faf8f4] text-[#1a1d1a]"
+                        }`}
+                      >
+                        {m.text}
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="flex h-full items-center justify-center py-12 text-center text-sm text-[#8a867e]">
+                  No messages yet. Coordinate pickup time and meeting location
+                  here.
+                </div>
+              )}
+            </div>
+
+            <form
+              onSubmit={handleSendMessage}
+              className="flex gap-2 border-t border-[#efeae1] p-4"
+            >
+              <input
+                type="text"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                maxLength={1000}
+                placeholder="Write a message..."
+                aria-label="Write a message"
+                className="flex-1 rounded-full border border-[#dfd8cc] bg-[#faf8f4] px-4 py-2.5 text-sm focus:border-[#2f523e] focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={sending || !draft.trim()}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1a1d1a] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#2f523e] disabled:opacity-50"
+              >
+                {sending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-3.5 w-3.5" />
+                )}
+                <span>Send</span>
+              </button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

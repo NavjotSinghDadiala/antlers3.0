@@ -15,6 +15,7 @@ import {
   HandHelping,
   Mail,
   PackageOpen,
+  Plus,
   RefreshCw,
   ShieldCheck,
   UserCheck,
@@ -203,8 +204,15 @@ export function UserDashboardView({
 
                       <div className="mt-6 flex flex-wrap gap-2.5">
                         <Link
-                          href="/home"
+                          href="/items/new"
                           className="inline-flex items-center gap-1.5 rounded-full bg-[#2f523e] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#243f30]"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>List an Item</span>
+                        </Link>
+                        <Link
+                          href="/home"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd8cc] bg-[#f7f4ef] px-4 py-2 text-xs font-semibold text-[#1a1d1a] transition-colors hover:border-[#2f523e] hover:bg-[#e7f0ea]"
                         >
                           <PackageOpen className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Browse Items</span>
@@ -295,9 +303,10 @@ export function UserDashboardView({
                   {data.incomingRequests.length > 0 ? (
                     <div className="mt-4 divide-y divide-[#efeae1]">
                       {data.incomingRequests.map((req) => (
-                        <div
+                        <Link
                           key={req.id}
-                          className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+                          href={`/borrows/${req.id}`}
+                          className="flex flex-wrap items-center justify-between gap-3 py-3.5 no-underline hover:bg-[#faf8f4]"
                         >
                           <div>
                             <p className="text-sm font-semibold text-[#1a1d1a]">
@@ -312,7 +321,7 @@ export function UserDashboardView({
                           >
                             {req.status}
                           </span>
-                        </div>
+                        </Link>
                       ))}
                     </div>
                   ) : (
@@ -346,16 +355,17 @@ export function UserDashboardView({
                 {data.myBorrowings.length > 0 ? (
                   <div className="mt-5 divide-y divide-[#efeae1]">
                     {data.myBorrowings.map((b) => (
-                      <div
+                      <Link
                         key={b.id}
-                        className="flex flex-wrap items-center justify-between gap-3 py-4"
+                        href={`/borrows/${b.id}`}
+                        className="flex flex-wrap items-center justify-between gap-3 py-4 no-underline hover:bg-[#faf8f4]"
                       >
                         <div>
                           <p className="text-sm font-semibold text-[#1a1d1a]">
                             {b.itemName}
                           </p>
                           <p className="text-xs text-[#5d615c]">
-                            {b.pickupLocation || "Pickup coordinated in chat"}
+                            {b.pickupLocation || "Open conversation & handover status"}
                           </p>
                         </div>
                         <span
@@ -363,7 +373,7 @@ export function UserDashboardView({
                         >
                           {b.status}
                         </span>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 ) : (
@@ -394,7 +404,7 @@ export function UserDashboardView({
             {activeTab === "listings" ? (
               <div className="space-y-6">
                 <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs sm:p-7">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
                         My Lend Listings
@@ -403,14 +413,22 @@ export function UserDashboardView({
                         Items you have shared for community borrowing.
                       </p>
                     </div>
+                    <Link
+                      href="/items/new"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#2f523e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243f30]"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>List New Item</span>
+                    </Link>
                   </div>
 
                   {data.myListings.length > 0 ? (
                     <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {data.myListings.map((item) => (
-                        <div
+                        <Link
                           key={item.id}
-                          className="rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4"
+                          href={`/items/${item.id}`}
+                          className="block rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4 no-underline transition-colors hover:border-[#2f523e]/40"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <h3 className="font-semibold text-[#1a1d1a]">
@@ -425,7 +443,12 @@ export function UserDashboardView({
                           <p className="mt-1 text-xs text-[#5d615c]">
                             {item.location} · {item.category.replace(/_/g, " ")}
                           </p>
-                        </div>
+                          {item.status === "REJECTED" && item.rejectionReason ? (
+                            <p className="mt-2 rounded-lg bg-[#fbeee9] px-2.5 py-1.5 text-xs text-[#9b3d2a]">
+                              Reason: {item.rejectionReason}
+                            </p>
+                          ) : null}
+                        </Link>
                       ))}
                     </div>
                   ) : (
@@ -438,10 +461,16 @@ export function UserDashboardView({
                         No Lend Listings Published
                       </h3>
                       <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5d615c]">
-                        Item submission forms with Cloudinary photo uploads will
-                        be connected in Stage 5.2. Once published, your listings
-                        and moderation status will appear here.
+                        Share an item with photographs and details to submit it
+                        for community moderation.
                       </p>
+                      <Link
+                        href="/items/new"
+                        className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#2f523e] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#243f30]"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>List Your First Item</span>
+                      </Link>
                     </div>
                   )}
                 </section>

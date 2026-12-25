@@ -440,14 +440,26 @@ export function AdminDashboardView({
                     key={item.id}
                     className="flex flex-wrap items-center justify-between gap-4 py-4"
                   >
-                    <div>
-                      <p className="text-sm font-semibold text-[#1a1d1a]">
-                        {item.name}
-                      </p>
-                      <p className="text-xs text-[#5d615c]">
-                        {item.ownerUsername} · {item.category.replace(/_/g, " ")} ·{" "}
-                        {item.location} · <strong>{item.status}</strong>
-                      </p>
+                    <div className="flex items-center gap-3.5">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="h-14 w-14 shrink-0 rounded-xl border border-[#e5dfd4] object-cover"
+                        />
+                      ) : null}
+                      <div>
+                        <a
+                          href={`/items/${item.id}`}
+                          className="text-sm font-semibold text-[#1a1d1a] hover:text-[#2f523e] hover:underline"
+                        >
+                          {item.name}
+                        </a>
+                        <p className="text-xs text-[#5d615c]">
+                          {item.ownerUsername} · {item.category.replace(/_/g, " ")} ·{" "}
+                          {item.location} · <strong>{item.status}</strong>
+                        </p>
+                      </div>
                     </div>
                     <div className="flex items-center gap-2">
                       {item.status !== "APPROVED" ? (

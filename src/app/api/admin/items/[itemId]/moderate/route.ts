@@ -4,6 +4,7 @@ import { parseJsonBody } from "@/lib/api/validation";
 import { requireAdmin } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
+import { createNotification } from "@/lib/notifications/notify.server";
 
 const moderateItemSchema = z.object({
   decision: z.enum(["APPROVE", "REJECT"]),
@@ -45,6 +46,7 @@ export async function POST(
       throw new AppError("Listing not found.", 404, "ITEM_NOT_FOUND");
     }
 
+    const existing = snap.data() ?? {};
     const now = new Date().toISOString();
     const nextStatus = decision === "APPROVE" ? "APPROVED" : "REJECTED";
 
@@ -58,6 +60,31 @@ export async function POST(
     });
 
     await invalidatePublicCache("antlers3:public:items");
+
+    if (typeof existing.ownerId === "string" && existing.ownerId) {
+      const ownerSnap = await db.collection("users").doc(existing.ownerId).get().catch(() => null);
+      const ownerEmail =
+        ownerSnap?.exists && typeof ownerSnap.data()?.email === "string"
+          ? String(ownerSnap.data()?.email)
+          : undefined;
+      const itemName = String(existing.name ?? "your listing");
+
+      await createNotification({
+        userId: existing.ownerId,
+        title: decision === "APPROVE" ? "Listing Approved" : "Listing Rejected",
+        body:
+          decision === "APPROVE"
+            ? `"${itemName}" is now live on Antlers Discover.`
+            : `"${itemName}" was rejected: ${rejectionReason || "Does not meet listing guidelines."}`,
+        href: decision === "APPROVE" ? `/items/${itemId}` : "/dashboard?intent=lend",
+        eventKey: `item_moderated:${itemId}:${nextStatus}:${now}`,
+        emailTo: ownerEmail,
+        emailSubject:
+          decision === "APPROVE"
+            ? `Antlers — "${itemName}" is now live!`
+            : `Antlers — Update on "${itemName}"`,
+      });
+    }
 
     return apiSuccess(
       { itemId, status: nextStatus, updatedAt: now },

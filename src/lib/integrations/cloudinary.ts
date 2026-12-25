@@ -120,3 +120,22 @@ export async function uploadImageBuffer(params: {
     publicId: result.public_id,
   };
 }
+
+export function isTrustedCloudinaryUrl(url: string): boolean {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  if (!cloudName || !url) return false;
+  return url.startsWith(`https://res.cloudinary.com/${cloudName}/image/upload/`);
+}
+
+export async function deleteCloudinaryAsset(publicId: string): Promise<void> {
+  if (!publicId || !isCloudinaryConfigured()) return;
+  try {
+    configureCloudinary();
+    await cloudinary.uploader.destroy(publicId, {
+      resource_type: "image",
+      invalidate: true,
+    });
+  } catch {
+    // Best-effort cleanup so primary DB flows never crash on orphan deletion
+  }
+}

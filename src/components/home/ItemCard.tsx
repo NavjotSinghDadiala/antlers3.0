@@ -115,7 +115,12 @@ export function ItemCard({ item }: ItemCardProps) {
       {/* Card Body */}
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-[family-name:var(--font-playfair)] text-xl font-bold leading-snug text-[#2c1d15]">
-          {item.name}
+          <Link
+            href={`/items/${item.id}`}
+            className="text-[#2c1d15] no-underline hover:text-[#a87947]"
+          >
+            {item.name}
+          </Link>
         </h3>
 
         <p className="mt-2 line-clamp-2 min-h-[2.75rem] flex-1 text-sm leading-relaxed text-[#5c493d]">
@@ -143,11 +148,11 @@ export function ItemCard({ item }: ItemCardProps) {
         <div className="mt-4">
           {isAuthenticated ? (
             <Link
-              href={`/dashboard?intent=borrow&item=${encodeURIComponent(item.id)}`}
+              href={`/items/${item.id}`}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#4a2e1f] px-4 py-2.5 text-sm font-semibold text-[#faf6f1] transition-colors hover:bg-[#3b261a]"
             >
               <HandHelping className="h-4 w-4" aria-hidden="true" />
-              <span>Request to Borrow</span>
+              <span>View &amp; Request</span>
             </Link>
           ) : (
             <div className="flex items-center justify-center gap-1.5 rounded-xl border border-[#4a2e1f]/15 bg-[#e9dfd6]/85 px-3 py-2.5 text-center text-xs font-medium text-[#4a2e1f]">
@@ -155,17 +160,21 @@ export function ItemCard({ item }: ItemCardProps) {
                 className="h-3.5 w-3.5 shrink-0 text-[#a87947]"
                 aria-hidden="true"
               />
+              <Link
+                href={`/items/${item.id}`}
+                className="font-bold text-[#4a2e1f] underline underline-offset-2 hover:text-[#a87947]"
+              >
+                View details
+              </Link>
+              <span>or</span>
               <button
                 type="button"
                 disabled={isAuthenticating}
-                onClick={() =>
-                  void triggerGoogleSignIn("/dashboard?intent=borrow")
-                }
+                onClick={() => void triggerGoogleSignIn(`/items/${item.id}`)}
                 className="cursor-pointer border-0 bg-transparent p-0 font-bold text-[#4a2e1f] underline underline-offset-2 hover:text-[#a87947]"
               >
                 Login
               </button>
-              <span>to request this item</span>
             </div>
           )}
         </div>
