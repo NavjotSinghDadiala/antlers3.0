@@ -48,7 +48,7 @@ const ANTLERS_FRAMES: StoryFrame[] = [
     alt: "Antlers community lending",
     depth: "fast",
     aspectClass: "aspect-[4/5]",
-    offsetClass: "md:mt-16",
+    offsetClass: "md:mt-14",
   },
   {
     id: "swap-circle",
@@ -60,7 +60,7 @@ const ANTLERS_FRAMES: StoryFrame[] = [
     alt: "Antlers community swap atmosphere",
     depth: "mid",
     aspectClass: "aspect-[4/3]",
-    offsetClass: "md:-mt-8",
+    offsetClass: "md:-mt-6",
   },
   {
     id: "community-roots",
@@ -72,7 +72,7 @@ const ANTLERS_FRAMES: StoryFrame[] = [
     alt: "Antlers warm community culture",
     depth: "slow",
     aspectClass: "aspect-[4/3]",
-    offsetClass: "md:mt-12",
+    offsetClass: "md:mt-10",
   },
 ];
 
@@ -85,21 +85,20 @@ export function ParallaxCollageGallery() {
     offset: ["start end", "end start"],
   });
 
-  // Three restrained GPU-only depth planes (active on md+ via wrapper classes; static under reduced motion)
   const ySlow = useTransform(
     scrollYProgress,
     [0, 1],
-    prefersReducedMotion ? [0, 0] : [20, -20]
+    prefersReducedMotion ? [0, 0] : [18, -18]
   );
   const yMid = useTransform(
     scrollYProgress,
     [0, 1],
-    prefersReducedMotion ? [0, 0] : [36, -36]
+    prefersReducedMotion ? [0, 0] : [32, -32]
   );
   const yFast = useTransform(
     scrollYProgress,
     [0, 1],
-    prefersReducedMotion ? [0, 0] : [54, -54]
+    prefersReducedMotion ? [0, 0] : [48, -48]
   );
 
   const depthMap = {
@@ -113,7 +112,7 @@ export function ParallaxCollageGallery() {
       id="antlers-story"
       ref={sectionRef}
       aria-label="Antlers Community Photography"
-      className="relative overflow-hidden bg-gradient-to-b from-[#120f0d] via-[#1a1411] to-[#120f0d] px-4 py-24 text-[#faf6f1] sm:px-6 lg:px-10 lg:py-32"
+      className="relative -mt-px overflow-hidden bg-gradient-to-b from-[#16110e] via-[#1c1511] to-[#120f0d] px-4 pb-24 pt-16 text-[#faf6f1] sm:px-6 lg:px-10 lg:pb-28 lg:pt-20"
     >
       {/* Subtle warm ambient radial wash */}
       <div
@@ -135,19 +134,21 @@ export function ParallaxCollageGallery() {
           </p>
         </RevealSection>
 
-        <div className="mt-14 grid grid-cols-1 gap-8 md:mt-20 md:grid-cols-2 md:gap-12">
-          {ANTLERS_FRAMES.map((frame) => (
+        <div className="mt-12 grid grid-cols-1 gap-8 md:mt-16 md:grid-cols-2 md:gap-12">
+          {ANTLERS_FRAMES.map((frame, idx) => (
             <motion.article
               key={frame.id}
               style={{ y: depthMap[frame.depth] }}
               className={`group relative overflow-hidden rounded-2xl border border-[#faf6f1]/12 bg-[#16110e] shadow-2xl will-change-transform ${frame.offsetClass}`}
             >
-              <div className={`relative w-full overflow-hidden ${frame.aspectClass}`}>
+              <div
+                className={`relative w-full overflow-hidden ${frame.aspectClass}`}
+              >
                 <Image
                   src={frame.src}
                   alt={frame.alt}
                   fill
-                  loading="lazy"
+                  loading={idx < 2 ? "eager" : "lazy"}
                   sizes="(min-width: 768px) 46vw, 94vw"
                   className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                 />

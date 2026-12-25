@@ -12,71 +12,78 @@ import {
 } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-function DoorLeafDetails({ side }: { side: "left" | "right" }) {
+function ArchitecturalDoorLeaf({ side }: { side: "left" | "right" }) {
   const isLeft = side === "left";
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#2f1d14] via-[#25160f] to-[#1c100b] p-4 sm:p-7 md:p-9">
-      {/* Subtle vertical timber grain sheen */}
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#352116] via-[#281810] to-[#1c100a] p-4 sm:p-8 md:p-11">
+      {/* Subtle walnut vertical grain texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-25"
+        className="pointer-events-none absolute inset-0 opacity-30"
         style={{
           backgroundImage:
-            "repeating-linear-gradient(90deg, rgba(250,246,241,0.03) 0px, rgba(250,246,241,0.03) 2px, transparent 2px, transparent 14px)",
+            "repeating-linear-gradient(90deg, rgba(250,246,241,0.035) 0px, rgba(250,246,241,0.035) 2px, transparent 2px, transparent 16px)",
         }}
       />
 
-      {/* Forged brass strap hinges along outer edge */}
+      {/* Soft warm edge highlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#d99b52]/[0.07] via-transparent to-black/35"
+      />
+
+      {/* Forged burnished-brass strap hinges */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute top-[18%] h-3 w-7 rounded-sm bg-gradient-to-r from-[#8f6638] via-[#d99b52] to-[#8f6638] opacity-80 sm:w-10 ${
+        className={`pointer-events-none absolute top-[16%] z-20 h-3.5 w-9 rounded-sm border border-[#ecc086]/40 bg-gradient-to-r from-[#7c562c] via-[#d99b52] to-[#7c562c] shadow-md sm:h-4 sm:w-14 ${
           isLeft ? "left-0 rounded-l-none" : "right-0 rounded-r-none"
         }`}
       />
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-[18%] h-3 w-7 rounded-sm bg-gradient-to-r from-[#8f6638] via-[#d99b52] to-[#8f6638] opacity-80 sm:w-10 ${
+        className={`pointer-events-none absolute bottom-[16%] z-20 h-3.5 w-9 rounded-sm border border-[#ecc086]/40 bg-gradient-to-r from-[#7c562c] via-[#d99b52] to-[#7c562c] shadow-md sm:h-4 sm:w-14 ${
           isLeft ? "left-0 rounded-l-none" : "right-0 rounded-r-none"
         }`}
       />
 
-      {/* Upper Coffered Panel */}
-      <div className="relative z-10 flex flex-1 items-center justify-center rounded-lg border border-[#d99b52]/25 bg-[#1a0f0a]/65 p-3 shadow-inner sm:p-5">
-        <div className="flex h-full w-full items-center justify-center rounded border border-[#a87947]/25 bg-[#291810]/70">
-          <span
-            aria-hidden="true"
-            className="h-5 w-5 rotate-45 border border-[#d99b52]/50 bg-[#d99b52]/15 sm:h-7 sm:w-7"
-          />
+      {/* Upper Coffered Architectural Panel */}
+      <div className="relative z-10 flex flex-[1.08] items-center justify-center rounded-md border border-[#d99b52]/30 bg-[#1a0f0a]/75 p-3 shadow-[inset_0_2px_16px_rgba(0,0,0,0.65)] sm:p-6">
+        <div className="flex h-full w-full items-center justify-center rounded-sm border border-[#a87947]/30 bg-gradient-to-b from-[#2f1d13]/85 to-[#22140c]/85">
+          <div className="flex h-10 w-10 rotate-45 items-center justify-center border border-[#d99b52]/55 bg-[#d99b52]/12 sm:h-14 sm:w-14">
+            <span className="h-4 w-4 border border-[#ecc086]/50 bg-[#1a0f0a]/80 sm:h-6 sm:w-6" />
+          </div>
         </div>
       </div>
 
-      {/* Middle Horizontal Brass Rail */}
+      {/* Middle Horizontal Brass Lock Rail */}
       <div
         aria-hidden="true"
-        className="relative z-10 my-3 h-[2px] w-full bg-gradient-to-r from-transparent via-[#d99b52]/55 to-transparent sm:my-4"
-      />
-
-      {/* Lower Coffered Panel */}
-      <div className="relative z-10 flex flex-[0.82] items-center justify-center rounded-lg border border-[#d99b52]/25 bg-[#1a0f0a]/65 p-3 shadow-inner sm:p-5">
-        <div className="h-full w-full rounded border border-[#a87947]/25 bg-[#291810]/70" />
+        className="relative z-10 my-3.5 flex items-center gap-2 sm:my-5"
+      >
+        <span className="h-[2px] flex-1 bg-gradient-to-r from-transparent via-[#d99b52]/65 to-transparent" />
       </div>
 
-      {/* Burnished Brass Ring Pull near center meeting stile */}
+      {/* Lower Coffered Architectural Panel */}
+      <div className="relative z-10 flex flex-[0.86] items-center justify-center rounded-md border border-[#d99b52]/30 bg-[#1a0f0a]/75 p-3 shadow-[inset_0_2px_16px_rgba(0,0,0,0.65)] sm:p-6">
+        <div className="h-full w-full rounded-sm border border-[#a87947]/30 bg-gradient-to-b from-[#2c1a11]/85 to-[#1f120b]/85" />
+      </div>
+
+      {/* Ornate Burnished-Brass Escutcheon & Ring Pull Handle */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute top-1/2 z-20 flex -translate-y-1/2 flex-col items-center ${
-          isLeft ? "right-3 sm:right-5" : "left-3 sm:left-5"
+          isLeft ? "right-3.5 sm:right-6" : "left-3.5 sm:left-6"
         }`}
       >
-        <span className="h-10 w-2.5 rounded-full border border-[#ecc086]/60 bg-gradient-to-b from-[#d99b52] to-[#7c552c] shadow-md sm:h-14 sm:w-3" />
-        <span className="-mt-3 h-5 w-5 rounded-full border-2 border-[#ecc086]/80 shadow-sm sm:h-6 sm:w-6" />
+        <span className="h-12 w-3 rounded-full border border-[#ecc086]/70 bg-gradient-to-b from-[#ecc086] via-[#c78a42] to-[#6e4a23] shadow-lg sm:h-16 sm:w-3.5" />
+        <span className="-mt-4 h-6 w-6 rounded-full border-2 border-[#ecc086]/90 shadow-md sm:h-7 sm:w-7" />
       </div>
 
-      {/* Warm inner-seam amber light line */}
+      {/* Warm Amber Inner-Seam Highlight */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 w-[2px] bg-gradient-to-b from-transparent via-[#ecc086]/65 to-transparent ${
+        className={`pointer-events-none absolute inset-y-0 w-[2px] bg-gradient-to-b from-transparent via-[#ecc086]/80 to-transparent ${
           isLeft ? "right-0" : "left-0"
         }`}
       />
@@ -93,58 +100,71 @@ export function PortalDoorwaySection() {
     offset: ["start start", "end end"],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 150,
-    damping: 30,
-    mass: 0.3,
+  // Crisp, responsive spring so scroll never lags behind or overshoots
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 32,
+    mass: 0.25,
   });
 
-  // 1. Central Antlers emblem unlocks (0.06 -> 0.28) then fades out as wings part
-  const latchRotate = useTransform(smoothProgress, [0.06, 0.28], [0, 90]);
-  const latchScale = useTransform(smoothProgress, [0.06, 0.28, 0.36], [1, 1.08, 0.85]);
-  const latchOpacity = useTransform(smoothProgress, [0.22, 0.35], [1, 0]);
+  // 1. Central Antlers medallion unlocks (0.04 -> 0.24) then smoothly clears before doors swing wide
+  const latchRotate = useTransform(progress, [0.04, 0.24], [0, 90]);
+  const latchScale = useTransform(progress, [0.04, 0.22, 0.34], [1, 1.08, 0.8]);
+  const latchOpacity = useTransform(progress, [0.2, 0.32], [1, 0]);
 
-  // 2. Seam warm light intensifies right before doors swing open
+  // 2. Warm golden seam glow intensifies during unlock
   const seamGlowOpacity = useTransform(
-    smoothProgress,
-    [0.08, 0.28, 0.58],
-    [0.18, 0.85, 0]
+    progress,
+    [0.02, 0.24, 0.56],
+    [0.28, 0.95, 0]
   );
 
-  // 3. Double walnut doors swing open cleanly in 3D perspective (0.24 -> 0.72)
-  const leftDoorRotateY = useTransform(smoothProgress, [0.24, 0.72], [0, -86]);
-  const rightDoorRotateY = useTransform(smoothProgress, [0.24, 0.72], [0, 86]);
+  // 3. Full-viewport walnut double doors swing smoothly open in 3D perspective (0.20 -> 0.72)
+  const leftDoorRotateY = useTransform(progress, [0.2, 0.72], [0, -88]);
+  const rightDoorRotateY = useTransform(progress, [0.2, 0.72], [0, 88]);
 
-  // 4. Outer architectural frame gently moves past the viewer (0.64 -> 0.92)
-  const frameScale = useTransform(smoothProgress, [0.24, 0.9], [1, 1.16]);
-  const frameOpacity = useTransform(smoothProgress, [0.68, 0.92], [1, 0]);
+  // 4. Surrounding architectural timber frame moves smoothly past the viewer (0.35 -> 0.95)
+  // Stays opaque until doors are fully open (>0.72), then fades cleanly so interior is 100% unobstructed
+  const portalScale = useTransform(progress, [0.2, 0.96], [1, 1.22]);
+  const portalOpacity = useTransform(progress, [0.74, 0.94], [1, 0]);
 
-  // 5. Interior Antlers world emerges from behind the doors
-  const interiorScale = useTransform(smoothProgress, [0.2, 0.85], [0.92, 1.04]);
-  const interiorOpacity = useTransform(smoothProgress, [0.22, 0.56], [0.22, 1]);
-  const copyY = useTransform(smoothProgress, [0.38, 0.72], [28, 0]);
-  const copyOpacity = useTransform(smoothProgress, [0.4, 0.68], [0, 1]);
+  // 5. Interior Antlers Photography is ALWAYS rendered (never black/empty!) and glides forward cleanly
+  const interiorScale = useTransform(progress, [0.0, 1.0], [0.94, 1.05]);
+  const interiorBrightnessOpacity = useTransform(
+    progress,
+    [0.18, 0.55],
+    [0.55, 1]
+  );
 
-  // Reduced-motion fallback: static open doorway showcase, zero scroll-pinning
+  // 6. Floating depth preview photographs beyond the threshold (smoothly bridge into Section C)
+  const leftPreviewY = useTransform(progress, [0.28, 1.0], [56, -24]);
+  const rightPreviewY = useTransform(progress, [0.28, 1.0], [72, -32]);
+  const previewOpacity = useTransform(progress, [0.34, 0.62], [0, 0.92]);
+
+  // 7. Editorial threshold message rises cleanly once doors part
+  const copyY = useTransform(progress, [0.32, 0.68], [24, 0]);
+  const copyOpacity = useTransform(progress, [0.34, 0.6], [0, 1]);
+
   if (prefersReducedMotion) {
     return (
       <section
         id="portal-doorway"
         aria-label="Step Inside Antlers"
-        className="relative flex min-h-[75dvh] w-full items-center justify-center overflow-hidden bg-[#120f0d] px-4 py-24 text-[#faf6f1]"
+        className="relative flex min-h-[78dvh] w-full items-center justify-center overflow-hidden bg-[#16110e] px-4 py-24 text-[#faf6f1]"
       >
         <Image
           src="/assets/antlers2.jpg"
-          alt="Antlers community sharing atmosphere"
+          alt="Inside the Antlers community"
           fill
+          priority
           sizes="100vw"
-          className="object-cover object-center opacity-40"
+          className="object-cover object-center opacity-50"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#120f0d]/85 via-[#120f0d]/65 to-[#120f0d]/90"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#120f0d]/80 via-[#16110e]/60 to-[#16110e]"
         />
-        <div className="relative z-10 mx-auto max-w-2xl rounded-3xl border border-[#d99b52]/30 bg-[#1a1411]/85 p-10 text-center shadow-2xl">
+        <div className="relative z-10 mx-auto max-w-2xl rounded-3xl border border-[#d99b52]/35 bg-[#1a1411]/88 p-10 text-center shadow-2xl">
           <Image
             src="/assets/Antlers.png"
             alt="Antlers Emblem"
@@ -181,29 +201,61 @@ export function PortalDoorwaySection() {
       id="portal-doorway"
       ref={trackRef}
       aria-label="Antlers Doorway Transition"
-      className="relative h-[185vh] w-full bg-[#120f0d] md:h-[235vh]"
+      className="relative h-[180vh] w-full bg-[#16110e] md:h-[215vh]"
     >
-      {/* Sticky full-viewport cinematic doorway stage */}
-      <div className="sticky top-0 flex h-dvh w-full items-center justify-center overflow-hidden bg-[#120f0d]">
-        {/* Layer 1: Revealed Antlers Interior Photography */}
+      {/* Sticky full-viewport architectural stage (works reliably with html/body overflow-x: clip) */}
+      <div className="sticky top-0 flex h-dvh w-full items-center justify-center overflow-hidden bg-[#16110e]">
+        {/* LAYER 1: Continuous Interior Antlers Photography (preloaded eagerly — never black) */}
         <motion.div
-          style={{ scale: interiorScale, opacity: interiorOpacity }}
+          style={{ scale: interiorScale, opacity: interiorBrightnessOpacity }}
           className="absolute inset-0 will-change-transform"
         >
           <Image
             src="/assets/antlers2.jpg"
             alt="Inside the Antlers community"
             fill
+            priority
             sizes="100vw"
             className="object-cover object-center"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-[#120f0d]/70 via-[#1a1411]/55 to-[#120f0d]/85"
+            className="absolute inset-0 bg-gradient-to-b from-[#120f0d]/65 via-[#1a1411]/45 to-[#16110e]/92"
           />
         </motion.div>
 
-        {/* Layer 2: Editorial Invitation Emerging Through the Open Threshold */}
+        {/* LAYER 2: Flanking Depth Photographs Already Emerging Beyond the Threshold (Desktop) */}
+        <motion.div
+          aria-hidden="true"
+          style={{ y: leftPreviewY, opacity: previewOpacity }}
+          className="pointer-events-none absolute left-[4%] top-[18%] z-10 hidden h-56 w-44 overflow-hidden rounded-xl border border-[#ecc086]/25 shadow-2xl will-change-transform lg:block xl:h-64 xl:w-52"
+        >
+          <Image
+            src="/assets/antlers3.jpg"
+            alt=""
+            fill
+            sizes="220px"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#120f0d]/65 to-transparent" />
+        </motion.div>
+
+        <motion.div
+          aria-hidden="true"
+          style={{ y: rightPreviewY, opacity: previewOpacity }}
+          className="pointer-events-none absolute bottom-[14%] right-[4%] z-10 hidden h-56 w-44 overflow-hidden rounded-xl border border-[#ecc086]/25 shadow-2xl will-change-transform lg:block xl:h-64 xl:w-52"
+        >
+          <Image
+            src="/assets/antlers4.jpg"
+            alt=""
+            fill
+            sizes="220px"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#120f0d]/65 to-transparent" />
+        </motion.div>
+
+        {/* LAYER 3: Editorial Invitation Centered Inside the Open Doorway */}
         <motion.div
           style={{ y: copyY, opacity: copyOpacity }}
           className="relative z-10 mx-auto max-w-2xl px-6 text-center will-change-transform"
@@ -211,17 +263,17 @@ export function PortalDoorwaySection() {
           <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#ecc086]">
             Where Everything Begins
           </p>
-          <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold leading-tight text-[#faf6f1] drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)] sm:text-5xl md:text-6xl">
+          <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold leading-tight text-[#faf6f1] drop-shadow-[0_4px_20px_rgba(0,0,0,0.7)] sm:text-5xl md:text-6xl">
             Step Inside the Sharing Circle
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#f5efe9]/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#f5efe9]/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] sm:text-base">
             Every shared item starts a conversation. Borrow with trust, lend
             with purpose, and keep useful things in motion.
           </p>
           <div className="mt-7">
             <Link
               href="/home"
-              className="inline-flex items-center gap-2 rounded-full border border-[#ecc086]/60 bg-[#d99b52] px-7 py-3 text-sm font-semibold text-[#120f0d] shadow-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ecc086]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#ecc086]/70 bg-[#d99b52] px-7 py-3 text-sm font-semibold text-[#120f0d] shadow-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ecc086]"
             >
               <span>Explore Antlers</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -229,77 +281,95 @@ export function PortalDoorwaySection() {
           </div>
         </motion.div>
 
-        {/* Layer 3: Architectural Walnut Double Doors with 3D Perspective */}
+        {/* LAYER 4: FULL-VIEWPORT ARCHITECTURAL WALL & MONUMENTAL DOUBLE DOORS */}
         <motion.div
           style={{
-            scale: frameScale,
-            opacity: frameOpacity,
-            perspective: "1400px",
+            scale: portalScale,
+            opacity: portalOpacity,
+            perspective: "1600px",
           }}
-          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4 sm:p-8 md:p-12 will-change-transform"
+          className="pointer-events-none absolute inset-0 z-20 flex flex-col will-change-transform"
         >
-          {/* Architectural Outer Jambs & Lintel */}
-          <div
-            className="relative flex h-[76dvh] w-full max-w-4xl overflow-hidden rounded-t-2xl border-[10px] border-[#3b2417] bg-transparent shadow-[0_24px_80px_rgba(0,0,0,0.85)] sm:h-[82dvh] sm:border-[14px]"
-            style={{ transformStyle: "preserve-3d" }}
-          >
-            {/* Subtle Inner Burnished Brass Frame Trim */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-30 rounded-t-md border border-[#d99b52]/40"
-            />
-
-            {/* Warm Golden Seam Glow */}
-            <motion.div
-              aria-hidden="true"
-              style={{ opacity: seamGlowOpacity }}
-              className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-24 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#ecc086]/45 to-transparent blur-md"
-            />
-
-            {/* Left Walnut Door Wing */}
-            <motion.div
-              style={{
-                rotateY: leftDoorRotateY,
-                transformOrigin: "left center",
-                backfaceVisibility: "hidden",
-              }}
-              className="relative z-20 h-full w-1/2 border-r border-[#120f0d] will-change-transform"
-            >
-              <DoorLeafDetails side="left" />
-            </motion.div>
-
-            {/* Right Walnut Door Wing */}
-            <motion.div
-              style={{
-                rotateY: rightDoorRotateY,
-                transformOrigin: "right center",
-                backfaceVisibility: "hidden",
-              }}
-              className="relative z-20 h-full w-1/2 border-l border-[#120f0d] will-change-transform"
-            >
-              <DoorLeafDetails side="right" />
-            </motion.div>
-
-            {/* Central Antlers Emblem Medallion Latch */}
-            <motion.div
-              style={{
-                rotate: latchRotate,
-                scale: latchScale,
-                opacity: latchOpacity,
-              }}
-              className="absolute left-1/2 top-1/2 z-30 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#ecc086]/80 bg-[#1a110c] shadow-[0_0_32px_rgba(217,155,82,0.4)] will-change-transform sm:h-28 sm:w-28"
-            >
-              <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d99b52]/45 bg-[#261810] sm:h-24 sm:w-24">
-                <Image
-                  src="/assets/Antlers.png"
-                  alt="Antlers Medallion"
-                  width={54}
-                  height={54}
-                  className="h-12 w-auto object-contain sm:h-14"
-                />
-              </div>
-            </motion.div>
+          {/* Carved Architectural Top Lintel / Entablature */}
+          <div className="relative flex h-[9dvh] w-full shrink-0 items-center justify-center border-b-2 border-[#d99b52]/40 bg-gradient-to-b from-[#1a100b] via-[#26170f] to-[#1e120c] shadow-lg sm:h-[10dvh]">
+            <div className="flex items-center gap-4">
+              <span className="h-[1px] w-12 bg-gradient-to-r from-transparent to-[#d99b52]/70 sm:w-24" />
+              <span className="font-[family-name:var(--font-montserrat)] text-[10px] font-semibold uppercase tracking-[0.34em] text-[#ecc086]/85 sm:text-xs">
+                ANTLERS
+              </span>
+              <span className="h-[1px] w-12 bg-gradient-to-l from-transparent to-[#d99b52]/70 sm:w-24" />
+            </div>
           </div>
+
+          {/* Middle Band: Flanking Architectural Walnut Pilasters + Full-Scale Double Doors */}
+          <div className="relative flex min-h-0 flex-1 w-full">
+            {/* Left Architectural Wall Pilaster */}
+            <div className="hidden h-full flex-1 border-r-2 border-[#d99b52]/35 bg-gradient-to-r from-[#140c08] via-[#22150e] to-[#2c1a11] sm:block" />
+
+            {/* Monumental Double-Door Opening (fills viewport width on mobile, substantial 80% / max-w-6xl on desktop) */}
+            <div
+              className="relative flex h-full w-full max-w-[1160px] shrink-0 overflow-hidden border-x-[6px] border-[#3d2518] shadow-[inset_0_0_40px_rgba(0,0,0,0.75)] sm:w-[82vw] sm:border-x-[10px]"
+              style={{ transformStyle: "preserve-3d" }}
+            >
+              {/* Warm Golden Seam Glow */}
+              <motion.div
+                aria-hidden="true"
+                style={{ opacity: seamGlowOpacity }}
+                className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-28 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#ecc086]/55 to-transparent blur-md"
+              />
+
+              {/* Left Walnut Door Wing */}
+              <motion.div
+                style={{
+                  rotateY: leftDoorRotateY,
+                  transformOrigin: "left center",
+                  backfaceVisibility: "hidden",
+                }}
+                className="relative z-20 h-full w-1/2 border-r border-[#120f0d] will-change-transform"
+              >
+                <ArchitecturalDoorLeaf side="left" />
+              </motion.div>
+
+              {/* Right Walnut Door Wing */}
+              <motion.div
+                style={{
+                  rotateY: rightDoorRotateY,
+                  transformOrigin: "right center",
+                  backfaceVisibility: "hidden",
+                }}
+                className="relative z-20 h-full w-1/2 border-l border-[#120f0d] will-change-transform"
+              >
+                <ArchitecturalDoorLeaf side="right" />
+              </motion.div>
+
+              {/* Central Antlers Emblem Medallion Latch */}
+              <motion.div
+                style={{
+                  rotate: latchRotate,
+                  scale: latchScale,
+                  opacity: latchOpacity,
+                }}
+                className="absolute left-1/2 top-1/2 z-30 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#ecc086]/85 bg-[#1a110c] shadow-[0_0_36px_rgba(217,155,82,0.45)] will-change-transform sm:h-32 sm:w-32"
+              >
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d99b52]/50 bg-[#281810] sm:h-26 sm:w-26">
+                  <Image
+                    src="/assets/Antlers.png"
+                    alt="Antlers Medallion"
+                    width={64}
+                    height={64}
+                    priority
+                    className="h-12 w-auto object-contain sm:h-16"
+                  />
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Right Architectural Wall Pilaster */}
+            <div className="hidden h-full flex-1 border-l-2 border-[#d99b52]/35 bg-gradient-to-l from-[#140c08] via-[#22150e] to-[#2c1a11] sm:block" />
+          </div>
+
+          {/* Bottom Architectural Threshold Sill */}
+          <div className="h-[4dvh] w-full shrink-0 border-t-2 border-[#d99b52]/35 bg-gradient-to-t from-[#120b08] to-[#23150e]" />
         </motion.div>
       </div>
     </section>

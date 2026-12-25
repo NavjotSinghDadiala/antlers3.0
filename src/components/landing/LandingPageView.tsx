@@ -32,23 +32,23 @@ export function LandingPageView() {
     offset: ["start start", "end start"],
   });
 
-  // Subtle GPU-only hero depth & fade as viewer scrolls into the doorway
+  // Subtle GPU-only hero depth as the doorway rises seamlessly from below
   const heroBgScale = useTransform(
     heroScroll,
     [0, 1],
-    prefersReducedMotion ? [1, 1] : [1, 1.08]
+    prefersReducedMotion ? [1, 1] : [1, 1.07]
   );
   const heroBgY = useTransform(
     heroScroll,
     [0, 1],
-    prefersReducedMotion ? [0, 0] : [0, 56]
+    prefersReducedMotion ? [0, 0] : [0, 48]
   );
   const heroContentY = useTransform(
     heroScroll,
     [0, 1],
-    prefersReducedMotion ? [0, 0] : [0, -32]
+    prefersReducedMotion ? [0, 0] : [0, -24]
   );
-  const heroContentOpacity = useTransform(heroScroll, [0, 0.85], [1, 0.15]);
+  const heroContentOpacity = useTransform(heroScroll, [0, 0.92], [1, 0.4]);
 
   return (
     <div className="w-full bg-[#120f0d] text-[#faf6f1]">
@@ -76,14 +76,14 @@ export function LandingPageView() {
         {/* Calibrated warm charcoal scrim for crisp WCAG AA+ readability */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0e0b09]/76 via-[#120f0d]/70 to-[#120f0d]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0e0b09]/76 via-[#120f0d]/68 to-[#1a100b]"
         />
 
         <motion.div
           style={{ y: heroContentY, opacity: heroContentOpacity }}
           initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: ANTLERS_EASE }}
+          transition={{ duration: 0.6, ease: ANTLERS_EASE }}
           className="relative z-10 mx-auto max-w-5xl text-center will-change-transform"
         >
           <p className="text-base font-light tracking-wide text-[#e9dfd6]/90 sm:text-xl md:text-2xl">
@@ -162,7 +162,7 @@ export function LandingPageView() {
         </div>
       </section>
 
-      {/* SECTION B — Boundless-Inspired Architectural Double-Door Transition */}
+      {/* SECTION B — Full-Viewport Architectural Double-Door Transition */}
       <PortalDoorwaySection />
 
       {/* SECTION C — Layered Original Antlers Photographic Parallax */}
