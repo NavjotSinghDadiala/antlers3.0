@@ -103,13 +103,13 @@ export function UserDashboardView({
                 </div>
               )}
 
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full border border-[#c4d9cb] bg-[#e7f0ea] px-2.5 py-0.5 text-[11px] font-semibold text-[#264734]">
                     <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                     <span>{isAdmin ? "User Mode (Admin Account)" : role}</span>
                   </span>
-                  <span className="text-xs text-[#636059]">
+                  <span className="break-all text-xs text-[#636059]">
                     {data.profile.email}
                   </span>
                 </div>

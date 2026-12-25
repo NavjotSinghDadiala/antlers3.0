@@ -67,9 +67,9 @@ export function NotificationCenter({
             type="button"
             disabled={busy}
             onClick={() => void markAllRead()}
-            className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#2f523e] hover:underline disabled:opacity-50"
+            className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-[#2f523e] hover:bg-[#e7f0ea] disabled:opacity-50"
           >
-            <CheckCheck className="h-3.5 w-3.5" />
+            <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Mark all read</span>
           </button>
         ) : null}
@@ -92,7 +92,7 @@ export function NotificationCenter({
                   onClick={() => {
                     if (!n.isRead) void markRead(n.id);
                   }}
-                  className="flex-1 no-underline"
+                  className="min-w-0 flex-1 break-words no-underline"
                 >
                   <p className="font-semibold text-[#1a1d1a]">{n.title}</p>
                   {n.body ? (
@@ -104,9 +104,9 @@ export function NotificationCenter({
                     type="button"
                     aria-label="Mark as read"
                     onClick={() => void markRead(n.id)}
-                    className="mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#c4d9cb] bg-white text-[#2f523e] hover:bg-[#e7f0ea]"
+                    className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#c4d9cb] bg-white text-[#2f523e] hover:bg-[#e7f0ea]"
                   >
-                    <Check className="h-3 w-3" />
+                    <Check className="h-4 w-4" aria-hidden="true" />
                   </button>
                 ) : null}
               </div>

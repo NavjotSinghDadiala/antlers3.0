@@ -58,14 +58,19 @@ export function AntlersSidebar({
     onSetDrawerOpen(false);
   }, [pathname, onSetDrawerOpen]);
 
-  // Close drawer on Escape key
+  // Close drawer on Escape key & lock background scroll while open on mobile
   useEffect(() => {
     if (!drawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onSetDrawerOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [drawerOpen, onSetDrawerOpen]);
 
   const isAdminRoute = pathname.startsWith("/admin");
@@ -88,7 +93,7 @@ export function AntlersSidebar({
     const Icon = item.icon;
     const active = isActive(item);
 
-    const baseClasses = `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
+    const baseClasses = `group relative flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
       compact ? "justify-center px-2" : ""
     } ${
       active
@@ -179,7 +184,7 @@ export function AntlersSidebar({
   const renderAuthFooter = (compact: boolean) => {
     if (isAuthenticated && user) {
       return (
-        <div className="border-t border-[#faf6f1]/10 p-3">
+        <div className="border-t border-[#faf6f1]/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div
             className={`flex items-center gap-2.5 rounded-xl bg-[#faf6f1]/[0.04] p-2 ${
               compact ? "justify-center" : ""
@@ -227,7 +232,7 @@ export function AntlersSidebar({
     }
 
     return (
-      <div className="border-t border-[#faf6f1]/10 p-3">
+      <div className="border-t border-[#faf6f1]/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           disabled={isAuthenticating}
@@ -248,7 +253,7 @@ export function AntlersSidebar({
     <>
       {/* 1. LANDING PAGE (/): Minimal Floating Antlers-Branded Navigation + Drawer Trigger */}
       {isLanding ? (
-        <header className="fixed inset-x-0 top-0 z-50 px-4 py-4 sm:px-6 lg:px-8">
+        <header className="fixed inset-x-0 top-0 z-50 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-7xl items-center justify-between">
             <Link
               href="/"
@@ -308,7 +313,7 @@ export function AntlersSidebar({
                 aria-label="Open navigation menu"
                 aria-expanded={drawerOpen}
                 onClick={() => onSetDrawerOpen(true)}
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#faf6f1]/20 bg-[#120f0d]/65 text-[#faf6f1] backdrop-blur-md transition-colors hover:border-[#d99b52]/60 hover:bg-[#1a1411]"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#faf6f1]/20 bg-[#120f0d]/65 text-[#faf6f1] backdrop-blur-md transition-colors hover:border-[#d99b52]/60 hover:bg-[#1a1411]"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -318,29 +323,29 @@ export function AntlersSidebar({
       ) : (
         <>
           {/* 2. APP PAGES (Mobile): Compact Sticky Top Bar */}
-          <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-[#faf6f1]/10 bg-[#16110e]/95 px-4 backdrop-blur-md lg:hidden">
-            <div className="flex items-center gap-3">
+          <header className="sticky top-0 z-40 flex min-h-16 items-center justify-between gap-2 border-b border-[#faf6f1]/10 bg-[#16110e]/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:px-4 lg:hidden">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 aria-label="Open sidebar navigation"
                 aria-expanded={drawerOpen}
                 onClick={() => onSetDrawerOpen(true)}
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[#faf6f1]/12 bg-[#faf6f1]/[0.04] text-[#faf6f1] transition-colors hover:bg-[#faf6f1]/10"
+                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#faf6f1]/12 bg-[#faf6f1]/[0.04] text-[#faf6f1] transition-colors hover:bg-[#faf6f1]/10"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
               <Link
                 href="/home"
-                className="inline-flex items-center gap-2.5 text-[#faf6f1] no-underline"
+                className="inline-flex min-w-0 items-center gap-2 text-[#faf6f1] no-underline sm:gap-2.5"
               >
                 <Image
                   src="/assets/Antlers_logo.png"
                   alt="Antlers Logo"
                   width={34}
                   height={34}
-                  className="h-8 w-auto object-contain"
+                  className="h-8 w-auto shrink-0 object-contain"
                 />
-                <span className="font-[family-name:var(--font-playfair)] text-lg font-bold tracking-[0.14em] text-[#f5efe9]">
+                <span className="truncate font-[family-name:var(--font-playfair)] text-base font-bold tracking-[0.12em] text-[#f5efe9] sm:text-lg sm:tracking-[0.14em]">
                   ANTLERS
                 </span>
               </Link>
@@ -349,14 +354,15 @@ export function AntlersSidebar({
             {isAuthenticated && user ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-[#d99b52]/30 bg-[#faf6f1]/[0.05] px-2.5 py-1 text-xs font-semibold text-[#faf6f1]"
+                aria-label={`Open dashboard for ${user.displayName}`}
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border border-[#d99b52]/30 bg-[#faf6f1]/[0.05] px-2 py-1 text-xs font-semibold text-[#faf6f1] sm:px-2.5"
               >
                 {user.photoURL ? (
                   <Image
                     src={user.photoURL}
                     alt={user.displayName}
-                    width={24}
-                    height={24}
+                    width={26}
+                    height={26}
                     className="h-6 w-6 rounded-full object-cover"
                   />
                 ) : (
@@ -364,14 +370,16 @@ export function AntlersSidebar({
                     {(user.displayName || "U").charAt(0).toUpperCase()}
                   </span>
                 )}
-                <span className="max-w-[92px] truncate">{user.displayName}</span>
+                <span className="hidden max-w-[92px] truncate min-[380px]:inline">
+                  {user.displayName}
+                </span>
               </Link>
             ) : (
               <button
                 type="button"
                 disabled={isAuthenticating}
                 onClick={() => void triggerGoogleSignIn(pathname || "/home")}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#d99b52]/50 bg-[#d99b52]/15 px-3.5 py-1.5 text-xs font-semibold text-[#faf6f1] transition-colors hover:bg-[#d99b52] hover:text-[#120f0d]"
+                className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#d99b52]/50 bg-[#d99b52]/15 px-3.5 py-1.5 text-xs font-semibold text-[#faf6f1] transition-colors hover:bg-[#d99b52] hover:text-[#120f0d]"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isAuthenticating ? "..." : "Login"}</span>
@@ -530,7 +538,7 @@ export function AntlersSidebar({
                   type="button"
                   aria-label="Close navigation menu"
                   onClick={() => onSetDrawerOpen(false)}
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-[#a6988a] transition-colors hover:bg-[#faf6f1]/10 hover:text-[#faf6f1]"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-[#a6988a] transition-colors hover:bg-[#faf6f1]/10 hover:text-[#faf6f1]"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>

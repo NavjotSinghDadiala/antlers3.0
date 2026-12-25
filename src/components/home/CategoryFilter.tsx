@@ -52,7 +52,7 @@ export function CategoryFilter({
     <div
       role="group"
       aria-label="Filter items by category"
-      className="flex flex-wrap justify-center gap-2 rounded-2xl border border-[#faf6f1]/12 bg-[#16110e]/75 p-2 backdrop-blur-md"
+      className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto rounded-2xl border border-[#faf6f1]/12 bg-[#16110e]/75 p-2 backdrop-blur-md sm:flex-wrap sm:justify-center sm:overflow-visible"
     >
       {DISCOVERY_CATEGORIES.map((category) => {
         const Icon = category.icon;
@@ -66,7 +66,7 @@ export function CategoryFilter({
             data-category={category.key}
             aria-pressed={isActive}
             onClick={() => onChange(category.key)}
-            className={`relative inline-flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors duration-200 sm:px-4 sm:text-sm ${
+            className={`relative inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors duration-200 sm:px-4 sm:text-sm ${
               isActive
                 ? "text-[#120f0d]"
                 : "text-[#e9dfd6] hover:bg-[#faf6f1]/[0.07] hover:text-[#faf6f1]"

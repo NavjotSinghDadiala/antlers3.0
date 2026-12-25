@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 import { AntlersShell } from "@/components/shell/AntlersShell";
 import { AuthProvider } from "@/features/authentication/context/AuthContext";
@@ -6,6 +6,13 @@ import { getServerSession } from "@/lib/auth/session";
 import "./globals.css";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#120f0d",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),

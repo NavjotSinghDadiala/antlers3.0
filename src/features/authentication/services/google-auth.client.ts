@@ -65,7 +65,7 @@ export async function signInWithGoogle(): Promise<GoogleAuthResult> {
     return {
       success: false,
       error:
-        "Firebase Google Sign-In is not configured yet. Add NEXT_PUBLIC_FIREBASE_* values in .env.local.",
+        "Firebase Google Sign-In is not configured yet. Add NEXT_PUBLIC_FIREBASE_* values in .env.",
     };
   }
 

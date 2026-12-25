@@ -327,8 +327,7 @@ export function BorrowThreadClient({
 
             <div
               ref={scrollBoxRef}
-              className="flex-1 space-y-3 overflow-y-auto p-6"
-              style={{ minHeight: "320px", maxHeight: "480px" }}
+              className="h-[48dvh] min-h-[260px] max-h-[480px] flex-1 space-y-3 overflow-y-auto p-4 sm:p-6"
             >
               {messages.length > 0 ? (
                 messages.map((m) => {
@@ -342,7 +341,7 @@ export function BorrowThreadClient({
                         {mine ? "You" : m.senderName}
                       </span>
                       <div
-                        className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                        className={`max-w-[86%] break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed sm:max-w-[82%] ${
                           mine
                             ? "bg-[#2f523e] text-white"
                             : "border border-[#e5dfd4] bg-[#faf8f4] text-[#1a1d1a]"
@@ -363,7 +362,7 @@ export function BorrowThreadClient({
 
             <form
               onSubmit={handleSendMessage}
-              className="flex gap-2 border-t border-[#efeae1] p-4"
+              className="flex items-center gap-2 border-t border-[#efeae1] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4"
             >
               <input
                 type="text"
@@ -372,12 +371,12 @@ export function BorrowThreadClient({
                 maxLength={1000}
                 placeholder="Write a message..."
                 aria-label="Write a message"
-                className="flex-1 rounded-full border border-[#dfd8cc] bg-[#faf8f4] px-4 py-2.5 text-sm focus:border-[#2f523e] focus:outline-none"
+                className="min-h-[44px] min-w-0 flex-1 rounded-full border border-[#dfd8cc] bg-[#faf8f4] px-4 py-2.5 text-base focus:border-[#2f523e] focus:outline-none sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={sending || !draft.trim()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1a1d1a] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#2f523e] disabled:opacity-50"
+                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#1a1d1a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#2f523e] disabled:opacity-50 sm:px-5"
               >
                 {sending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

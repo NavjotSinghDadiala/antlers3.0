@@ -476,7 +476,7 @@ export function AdminDashboardView({
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {item.status !== "APPROVED" ? (
                         <button
                           type="button"
@@ -484,7 +484,7 @@ export function AdminDashboardView({
                           onClick={() =>
                             setPendingAction({ type: "moderate", item, decision: "APPROVE" })
                           }
-                          className="cursor-pointer rounded-full bg-[#2f523e] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#243f30] disabled:opacity-50"
+                          className="min-h-[40px] cursor-pointer rounded-full bg-[#2f523e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243f30] disabled:opacity-50"
                         >
                           Approve
                         </button>
@@ -496,7 +496,7 @@ export function AdminDashboardView({
                           onClick={() =>
                             setPendingAction({ type: "moderate", item, decision: "REJECT" })
                           }
-                          className="cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-3.5 py-1.5 text-xs font-semibold text-[#9b3d2a] hover:bg-[#f6dfd6] disabled:opacity-50"
+                          className="min-h-[40px] cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-4 py-2 text-xs font-semibold text-[#9b3d2a] hover:bg-[#f6dfd6] disabled:opacity-50"
                         >
                           Reject
                         </button>
@@ -525,8 +525,100 @@ export function AdminDashboardView({
             </p>
 
             {data.users.length > 0 ? (
-              <div className="mt-5 overflow-x-auto">
-                <table className="w-full min-w-[620px] text-left text-sm">
+              <>
+                {/* Mobile Member Cards (< 768px — avoids cramped horizontal table scrolling) */}
+                <div className="mt-5 space-y-3 md:hidden">
+                  {data.users.map((u) => (
+                    <div
+                      key={u.uid}
+                      className="rounded-xl border border-[#efeae1] bg-[#faf8f4] p-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-[#1a1d1a]">
+                            {u.displayName}
+                          </p>
+                          <p className="break-all text-xs text-[#5d615c]">
+                            {u.email}
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-full border border-[#e5dfd4] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#1a1d1a]">
+                          {u.status}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#efeae1] pt-3">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            u.isAllowlistedAdmin
+                              ? "bg-[#e7f0ea] text-[#264734]"
+                              : "bg-[#f1ede6] text-[#5d615c]"
+                          }`}
+                        >
+                          {u.isAllowlistedAdmin ? "ADMIN (Allowlisted)" : u.role}
+                        </span>
+
+                        {u.isAllowlistedAdmin ? (
+                          <span className="text-xs text-[#8a867e]">Protected</span>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-2">
+                            {u.status !== "ACTIVE" ? (
+                              <button
+                                type="button"
+                                disabled={busyId === u.uid}
+                                onClick={() =>
+                                  setPendingAction({
+                                    type: "userStatus",
+                                    user: u,
+                                    status: "ACTIVE",
+                                  })
+                                }
+                                className="min-h-[40px] cursor-pointer rounded-full bg-[#2f523e] px-4 py-1.5 text-xs font-semibold text-white"
+                              >
+                                Activate
+                              </button>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={busyId === u.uid}
+                                  onClick={() =>
+                                    setPendingAction({
+                                      type: "userStatus",
+                                      user: u,
+                                      status: "SUSPENDED",
+                                    })
+                                  }
+                                  className="min-h-[40px] cursor-pointer rounded-full border border-[#edd3ad] bg-[#fcf3e6] px-4 py-1.5 text-xs font-semibold text-[#8f5b20]"
+                                >
+                                  Suspend
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busyId === u.uid}
+                                  onClick={() =>
+                                    setPendingAction({
+                                      type: "userStatus",
+                                      user: u,
+                                      status: "BANNED",
+                                    })
+                                  }
+                                  className="min-h-[40px] cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-4 py-1.5 text-xs font-semibold text-[#9b3d2a]"
+                                >
+                                  Ban
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop & Tablet Member Table (>= 768px) */}
+                <div className="mt-5 hidden overflow-x-auto md:block">
+                  <table className="w-full min-w-[620px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#e5dfd4] text-xs uppercase tracking-wider text-[#5d615c]">
                       <th className="py-3 pr-4">Member</th>
@@ -620,6 +712,7 @@ export function AdminDashboardView({
                   </tbody>
                 </table>
               </div>
+              </>
             ) : (
               <div className="mt-6 rounded-xl border border-dashed border-[#dfd8cc] bg-[#f9f7f3] p-8 text-center">
                 <Users className="mx-auto h-7 w-7 text-[#8a867e]" aria-hidden="true" />
@@ -872,7 +965,7 @@ export function AdminDashboardView({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-2xl"
+            className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-2xl"
           >
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fcf3e6] text-[#b57734]">
