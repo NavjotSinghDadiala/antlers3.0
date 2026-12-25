@@ -1,4 +1,5 @@
 import type { DecodedIdToken } from "firebase-admin/auth";
+import { isAllowlistedAdminEmail } from "@/lib/auth/admin-allowlist.server";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { AppError } from "@/lib/api/response";
 import { logger } from "@/lib/logger";
@@ -153,12 +154,17 @@ export async function syncAuthenticatedUserProfile(
         lateLegacyContact = linked.legacyContact;
       }
 
-      // Role is strictly server-controlled (custom claims take precedence over stored role)
-      const role = normalizeRole(decoded.role ?? existing.role);
+      // Role is strictly server-controlled via the central admin allowlist
+      const role: UserRole = isAllowlistedAdminEmail(email)
+        ? "ADMIN"
+        : normalizeRole(decoded.role ?? existing.role) === "MODERATOR"
+          ? "MODERATOR"
+          : "USER";
       tx.set(
         userRef,
         {
           email,
+          role,
           displayName: existing.displayName || displayName,
           photoURL: photoURL ?? existing.photoURL ?? null,
           ...(resolvedLegacyId && !existing.legacyUserId
@@ -190,8 +196,10 @@ export async function syncAuthenticatedUserProfile(
     // New user: link historical account if verified Google email matches
     const linked = await tryLinkLegacyAccount();
 
-    // Never auto-promote roles from legacy CSV; only Firebase custom claims can grant elevated roles
-    const initialRole: UserRole = normalizeRole(decoded.role);
+    // Role is strictly controlled by the server-side admin allowlist
+    const initialRole: UserRole = isAllowlistedAdminEmail(email)
+      ? "ADMIN"
+      : "USER";
     const initialDisplayName = displayName || linked.legacyUsername || "Antlers Member";
 
     tx.set(userRef, {

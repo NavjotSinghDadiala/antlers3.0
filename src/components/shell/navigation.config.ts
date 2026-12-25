@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen,
+  Calendar,
+  CheckSquare,
   Compass,
   Gamepad2,
   HandHelping,
@@ -9,6 +11,7 @@ import {
   LayoutDashboard,
   PackageOpen,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react";
@@ -123,3 +126,39 @@ export const ANTLERS_NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+export const ANTLERS_ADMIN_NAV_GROUP: NavGroup = {
+  id: "admin-console",
+  label: "Admin Console",
+  items: [
+    {
+      id: "admin-overview",
+      label: "Admin Overview",
+      href: "/admin",
+      icon: ShieldCheck,
+      requiresAuth: true,
+      matchExact: true,
+    },
+    {
+      id: "admin-moderation",
+      label: "Moderation",
+      href: "/admin?tab=moderation",
+      icon: CheckSquare,
+      requiresAuth: true,
+    },
+    {
+      id: "admin-users",
+      label: "Members",
+      href: "/admin?tab=users",
+      icon: Users,
+      requiresAuth: true,
+    },
+    {
+      id: "admin-swaps",
+      label: "Swap Events",
+      href: "/admin?tab=swaps",
+      icon: Calendar,
+      requiresAuth: true,
+    },
+  ],
+};

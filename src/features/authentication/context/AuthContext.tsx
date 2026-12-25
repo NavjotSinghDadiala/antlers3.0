@@ -28,6 +28,7 @@ export interface SessionUserView {
   displayName: string;
   photoURL: string | null;
   role: UserRole;
+  isAdmin: boolean;
 }
 
 interface AuthContextValue {

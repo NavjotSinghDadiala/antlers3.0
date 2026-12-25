@@ -15,9 +15,11 @@ import {
   X,
 } from "lucide-react";
 import {
+  ANTLERS_ADMIN_NAV_GROUP,
   ANTLERS_NAV_GROUPS,
   type NavItem,
 } from "@/components/shell/navigation.config";
+import { RoleModeSwitcher } from "@/components/shell/RoleModeSwitcher";
 import { useAuth } from "@/features/authentication/context/AuthContext";
 import {
   ANTLERS_FAST_TRANSITION,
@@ -65,6 +67,14 @@ export function AntlersSidebar({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [drawerOpen, onSetDrawerOpen]);
+
+  const isAdminRoute = pathname.startsWith("/admin");
+  const activeNavGroups =
+    user?.isAdmin && isAdminRoute
+      ? [ANTLERS_ADMIN_NAV_GROUP, ...ANTLERS_NAV_GROUPS]
+      : user?.isAdmin
+        ? [...ANTLERS_NAV_GROUPS, ANTLERS_ADMIN_NAV_GROUP]
+        : ANTLERS_NAV_GROUPS;
 
   const isActive = (item: NavItem) => {
     if (item.external || item.href.includes("#") || item.href.includes("?")) {
@@ -432,12 +442,23 @@ export function AntlersSidebar({
               </div>
             ) : null}
 
+            {/* Mode Switcher (Allowlisted Admins Only) */}
+            {user?.isAdmin ? (
+              <div
+                className={`border-b border-[#faf6f1]/10 px-2.5 py-2.5 ${
+                  collapsed ? "flex justify-center" : ""
+                }`}
+              >
+                <RoleModeSwitcher compact={collapsed} tone="dark" />
+              </div>
+            ) : null}
+
             {/* Navigation Groups */}
             <nav
               aria-label="Antlers Sections"
               className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4"
             >
-              {ANTLERS_NAV_GROUPS.map((group) => (
+              {activeNavGroups.map((group) => (
                 <div key={group.id}>
                   {!collapsed ? (
                     <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a6988a]/80">
@@ -515,11 +536,20 @@ export function AntlersSidebar({
                 </button>
               </div>
 
+              {user?.isAdmin ? (
+                <div className="border-b border-[#faf6f1]/10 px-3 py-3">
+                  <RoleModeSwitcher
+                    tone="dark"
+                    onSwitch={() => onSetDrawerOpen(false)}
+                  />
+                </div>
+              ) : null}
+
               <nav
                 aria-label="Mobile Navigation"
                 className="flex-1 space-y-5 overflow-y-auto px-3 py-4"
               >
-                {ANTLERS_NAV_GROUPS.map((group) => (
+                {activeNavGroups.map((group) => (
                   <div key={group.id}>
                     <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a6988a]/80">
                       {group.label}

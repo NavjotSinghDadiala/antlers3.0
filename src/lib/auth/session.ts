@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { isAllowlistedAdminEmail } from "@/lib/auth/admin-allowlist.server";
 import { getAdminAuth, getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { UserRole } from "@/types/domain";
 
@@ -15,6 +16,7 @@ export interface AuthenticatedSession {
   photoURL: string | null;
   emailVerified: boolean;
   role: UserRole;
+  isAdmin: boolean;
 }
 
 function normalizeRole(raw: unknown): UserRole {
@@ -98,11 +100,14 @@ export async function getServerSession(): Promise<AuthenticatedSession | null> {
       return null;
     }
 
-    const role = normalizeRole(decoded.role ?? userData?.role);
+    const email = (decoded.email ?? "").trim().toLowerCase();
+    const emailVerified = Boolean(decoded.email_verified);
+    const isAdmin = emailVerified && isAllowlistedAdminEmail(email);
+    const role: UserRole = isAdmin ? "ADMIN" : normalizeRole(decoded.role ?? userData?.role) === "MODERATOR" ? "MODERATOR" : "USER";
     const displayName =
       (typeof userData?.displayName === "string" && userData.displayName) ||
       (typeof decoded.name === "string" && decoded.name) ||
-      (decoded.email?.split("@")[0] ?? "Antlers Member");
+      (email.split("@")[0] || "Antlers Member");
     const photoURL =
       (typeof userData?.photoURL === "string" && userData.photoURL) ||
       (typeof decoded.picture === "string" && decoded.picture) ||
@@ -110,11 +115,12 @@ export async function getServerSession(): Promise<AuthenticatedSession | null> {
 
     return {
       uid: decoded.uid,
-      email: decoded.email ?? "",
+      email,
       displayName,
       photoURL,
-      emailVerified: Boolean(decoded.email_verified),
+      emailVerified,
       role,
+      isAdmin,
     };
   } catch {
     return null;

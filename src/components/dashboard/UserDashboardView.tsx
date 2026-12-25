@@ -1,0 +1,718 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowRight,
+  Bell,
+  Calendar,
+  CheckCircle2,
+  Compass,
+  Gamepad2,
+  Gift,
+  HandHelping,
+  Mail,
+  PackageOpen,
+  RefreshCw,
+  ShieldCheck,
+  UserCheck,
+} from "lucide-react";
+import { RoleModeSwitcher } from "@/components/shell/RoleModeSwitcher";
+import { SignOutButton } from "@/features/authentication/components/SignOutButton";
+import type { UserDashboardData } from "@/lib/dashboard/user-dashboard.server";
+import { ANTLERS_SIDEBAR_SPRING } from "@/lib/motion/presets";
+
+type UserTab = "overview" | "borrowings" | "listings" | "swaps" | "account";
+
+interface UserDashboardViewProps {
+  data: UserDashboardData;
+  isAdmin: boolean;
+  role: string;
+  initialIntent: string | null;
+}
+
+const TABS: Array<{ id: UserTab; label: string }> = [
+  { id: "overview", label: "Overview" },
+  { id: "borrowings", label: "My Borrowings" },
+  { id: "listings", label: "Listings & Donations" },
+  { id: "swaps", label: "Swap Activity" },
+  { id: "account", label: "Account" },
+];
+
+const INTENT_TO_TAB: Record<string, UserTab> = {
+  borrow: "borrowings",
+  lend: "listings",
+  swap: "swaps",
+  chat: "overview",
+  notifications: "overview",
+};
+
+function statusBadgeClass(status: string): string {
+  const s = status.toUpperCase();
+  if (s === "APPROVED" || s === "ACTIVE" || s === "COMPLETED" || s === "RETURNED") {
+    return "bg-[#e7f0ea] text-[#264734] border-[#c4d9cb]";
+  }
+  if (s === "REJECTED" || s === "BANNED") {
+    return "bg-[#fbeee9] text-[#9b3d2a] border-[#efc9bd]";
+  }
+  return "bg-[#fcf3e6] text-[#8f5b20] border-[#edd3ad]";
+}
+
+export function UserDashboardView({
+  data,
+  isAdmin,
+  role,
+  initialIntent,
+}: UserDashboardViewProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const [activeTab, setActiveTab] = useState<UserTab>(
+    (initialIntent && INTENT_TO_TAB[initialIntent]) || "overview"
+  );
+
+  // Real profile readiness computed strictly from actual Firestore profile fields
+  const profileChecks = [
+    { label: "Verified Google Account", done: true },
+    { label: "Display Name", done: Boolean(data.profile.displayName) },
+    { label: "Profile Photo", done: Boolean(data.profile.photoURL) },
+    { label: "Contact Number", done: Boolean(data.profile.contactNumber) },
+  ];
+  const completedCount = profileChecks.filter((c) => c.done).length;
+  const completionPct = Math.round((completedCount / profileChecks.length) * 100);
+
+  return (
+    <div className="min-h-dvh bg-[#f7f4ef] text-[#1a1d1a]">
+      {/* Editorial Top Header Band */}
+      <header className="border-b border-[#e5dfd4] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-10">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-4">
+              {data.profile.photoURL ? (
+                <img
+                  src={data.profile.photoURL}
+                  alt={data.profile.displayName}
+                  className="h-14 w-14 rounded-2xl border border-[#dfd8cc] object-cover shadow-xs"
+                />
+              ) : (
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#24382c] font-[family-name:var(--font-playfair)] text-xl font-bold text-[#f8f6f2]">
+                  {data.profile.displayName.charAt(0).toUpperCase()}
+                </div>
+              )}
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#c4d9cb] bg-[#e7f0ea] px-2.5 py-0.5 text-[11px] font-semibold text-[#264734]">
+                    <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                    <span>{isAdmin ? "User Mode (Admin Account)" : role}</span>
+                  </span>
+                  <span className="text-xs text-[#636059]">
+                    {data.profile.email}
+                  </span>
+                </div>
+                <h1 className="mt-1 font-[family-name:var(--font-playfair)] text-2xl font-bold tracking-tight text-[#1a1d1a] sm:text-3xl">
+                  Welcome back, {data.profile.displayName.split(" ")[0]}
+                </h1>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {isAdmin ? <RoleModeSwitcher tone="light" /> : null}
+              <Link
+                href="/home"
+                className="inline-flex items-center gap-2 rounded-full bg-[#1a1d1a] px-4 py-2 text-xs font-semibold text-[#f8f6f2] transition-colors hover:bg-[#2f523e]"
+              >
+                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Explore Collection</span>
+              </Link>
+              <SignOutButton className="border-[#dfd8cc] bg-[#f7f4ef] text-[#1a1d1a] hover:bg-[#efebe3]" />
+            </div>
+          </div>
+
+          {/* Editorial Tab Strip */}
+          <nav
+            aria-label="User Dashboard Sections"
+            className="mt-7 flex gap-1 overflow-x-auto border-t border-[#efeae1] pt-3"
+          >
+            {TABS.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative shrink-0 cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? "text-[#1a1d1a]"
+                      : "text-[#636059] hover:bg-[#f7f4ef] hover:text-[#1a1d1a]"
+                  }`}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="antlers-user-tab"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0.1 }
+                          : ANTLERS_SIDEBAR_SPRING
+                      }
+                      className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#2f523e]"
+                    />
+                  ) : null}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Asymmetric Editorial Layout */}
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-10">
+        {initialIntent ? (
+          <div className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-[#e3d2b8] bg-[#fcf6ec] px-5 py-3.5 text-sm text-[#6d481d]">
+            <span>
+              Resumed workspace for{" "}
+              <strong className="capitalize">{initialIntent}</strong>. All
+              transactions are revalidated before confirmation.
+            </span>
+          </div>
+        ) : null}
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* LEFT 8 COLUMNS: Primary Editorial Workspace */}
+          <div className="space-y-8 lg:col-span-8">
+            {activeTab === "overview" ? (
+              <>
+                {/* Editorial Quick-Discovery Banner with Original Antlers Photography */}
+                <section className="overflow-hidden rounded-2xl border border-[#e5dfd4] bg-white shadow-xs">
+                  <div className="grid grid-cols-1 md:grid-cols-12">
+                    <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-7">
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#2f523e]">
+                          Personal Workspace
+                        </p>
+                        <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+                          Your Community Sharing Hub
+                        </h2>
+                        <p className="mt-2.5 text-sm leading-relaxed text-[#5d615c]">
+                          Track your borrowings, manage items you lend or
+                          donate, and follow scheduled Swap Events—all backed by
+                          live Firestore records.
+                        </p>
+                      </div>
+
+                      <div className="mt-6 flex flex-wrap gap-2.5">
+                        <Link
+                          href="/home"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#2f523e] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#243f30]"
+                        >
+                          <PackageOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Browse Items</span>
+                        </Link>
+                        <Link
+                          href="/swap-events"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd8cc] bg-[#f7f4ef] px-4 py-2 text-xs font-semibold text-[#1a1d1a] transition-colors hover:border-[#b57734] hover:bg-[#fcf3e6]"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Swap Events</span>
+                        </Link>
+                        <Link
+                          href="/games"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd8cc] bg-[#f7f4ef] px-4 py-2 text-xs font-semibold text-[#1a1d1a] transition-colors hover:border-[#2f523e] hover:bg-[#e7f0ea]"
+                        >
+                          <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Games Center</span>
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="relative min-h-[200px] md:col-span-5">
+                      <Image
+                        src="/assets/antlers3.jpg"
+                        alt="Antlers community sharing"
+                        fill
+                        sizes="(min-width: 768px) 320px, 100vw"
+                        className="object-cover object-center"
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                {/* Live Activity Summary Strip (Real Firestore Counts Only) */}
+                <section
+                  aria-label="Your Live Counts"
+                  className="grid grid-cols-2 gap-4 sm:grid-cols-4"
+                >
+                  {[
+                    {
+                      label: "My Borrowings",
+                      value: data.myBorrowings.length,
+                      tab: "borrowings" as UserTab,
+                    },
+                    {
+                      label: "My Listings",
+                      value: data.myListings.length,
+                      tab: "listings" as UserTab,
+                    },
+                    {
+                      label: "My Donations",
+                      value: data.myDonations.length,
+                      tab: "listings" as UserTab,
+                    },
+                    {
+                      label: "Swap Items",
+                      value: data.mySwapItems.length,
+                      tab: "swaps" as UserTab,
+                    },
+                  ].map((metric) => (
+                    <button
+                      key={metric.label}
+                      type="button"
+                      onClick={() => setActiveTab(metric.tab)}
+                      className="cursor-pointer rounded-2xl border border-[#e5dfd4] bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#2f523e]/40 hover:shadow-sm"
+                    >
+                      <p className="font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#1a1d1a]">
+                        {metric.value}
+                      </p>
+                      <p className="mt-1 text-xs font-medium text-[#5d615c]">
+                        {metric.label}
+                      </p>
+                    </button>
+                  ))}
+                </section>
+
+                {/* Incoming Lend Requests (Real Data) */}
+                <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#1a1d1a]">
+                      Incoming Lend Requests
+                    </h3>
+                    <span className="text-xs font-medium text-[#5d615c]">
+                      {data.incomingRequests.length} total
+                    </span>
+                  </div>
+
+                  {data.incomingRequests.length > 0 ? (
+                    <div className="mt-4 divide-y divide-[#efeae1]">
+                      {data.incomingRequests.map((req) => (
+                        <div
+                          key={req.id}
+                          className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+                        >
+                          <div>
+                            <p className="text-sm font-semibold text-[#1a1d1a]">
+                              {req.itemName}
+                            </p>
+                            <p className="text-xs text-[#5d615c]">
+                              {req.message || "Borrow request"}
+                            </p>
+                          </div>
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(req.status)}`}
+                          >
+                            {req.status}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-4 rounded-xl border border-dashed border-[#dfd8cc] bg-[#f9f7f3] p-6 text-center">
+                      <HandHelping
+                        className="mx-auto h-6 w-6 text-[#8a867e]"
+                        aria-hidden="true"
+                      />
+                      <p className="mt-2 text-sm font-medium text-[#1a1d1a]">
+                        No incoming borrow requests yet
+                      </p>
+                      <p className="mt-1 text-xs text-[#5d615c]">
+                        When members request to borrow items you list, they will
+                        appear here for your approval.
+                      </p>
+                    </div>
+                  )}
+                </section>
+              </>
+            ) : null}
+
+            {activeTab === "borrowings" ? (
+              <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs sm:p-7">
+                <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+                  My Borrowings
+                </h2>
+                <p className="mt-1 text-sm text-[#5d615c]">
+                  Active requests, approved pickups, and completed returns.
+                </p>
+
+                {data.myBorrowings.length > 0 ? (
+                  <div className="mt-5 divide-y divide-[#efeae1]">
+                    {data.myBorrowings.map((b) => (
+                      <div
+                        key={b.id}
+                        className="flex flex-wrap items-center justify-between gap-3 py-4"
+                      >
+                        <div>
+                          <p className="text-sm font-semibold text-[#1a1d1a]">
+                            {b.itemName}
+                          </p>
+                          <p className="text-xs text-[#5d615c]">
+                            {b.pickupLocation || "Pickup coordinated in chat"}
+                          </p>
+                        </div>
+                        <span
+                          className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusBadgeClass(b.status)}`}
+                        >
+                          {b.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-6 rounded-2xl border border-dashed border-[#dfd8cc] bg-[#f9f7f3] p-8 text-center">
+                    <PackageOpen
+                      className="mx-auto h-8 w-8 text-[#8a867e]"
+                      aria-hidden="true"
+                    />
+                    <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
+                      No Borrowings Yet
+                    </h3>
+                    <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5d615c]">
+                      You have not borrowed any items yet. Browse the community
+                      collection to see what members are sharing.
+                    </p>
+                    <Link
+                      href="/home"
+                      className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#2f523e] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#243f30]"
+                    >
+                      <span>Browse Discover</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
+              </section>
+            ) : null}
+
+            {activeTab === "listings" ? (
+              <div className="space-y-6">
+                <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs sm:p-7">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+                        My Lend Listings
+                      </h2>
+                      <p className="mt-1 text-sm text-[#5d615c]">
+                        Items you have shared for community borrowing.
+                      </p>
+                    </div>
+                  </div>
+
+                  {data.myListings.length > 0 ? (
+                    <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {data.myListings.map((item) => (
+                        <div
+                          key={item.id}
+                          className="rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="font-semibold text-[#1a1d1a]">
+                              {item.name}
+                            </h3>
+                            <span
+                              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(item.status)}`}
+                            >
+                              {item.status}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-[#5d615c]">
+                            {item.location} · {item.category.replace(/_/g, " ")}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-6 rounded-2xl border border-dashed border-[#dfd8cc] bg-[#f9f7f3] p-8 text-center">
+                      <HandHelping
+                        className="mx-auto h-8 w-8 text-[#8a867e]"
+                        aria-hidden="true"
+                      />
+                      <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
+                        No Lend Listings Published
+                      </h3>
+                      <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5d615c]">
+                        Item submission forms with Cloudinary photo uploads will
+                        be connected in Stage 5.2. Once published, your listings
+                        and moderation status will appear here.
+                      </p>
+                    </div>
+                  )}
+                </section>
+
+                <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs sm:p-7">
+                  <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+                    My Donations
+                  </h2>
+                  {data.myDonations.length > 0 ? (
+                    <div className="mt-4 space-y-3">
+                      {data.myDonations.map((d) => (
+                        <div
+                          key={d.id}
+                          className="flex items-center justify-between rounded-xl border border-[#e5dfd4] bg-[#faf8f4] px-4 py-3"
+                        >
+                          <span className="text-sm font-semibold text-[#1a1d1a]">
+                            {d.name}
+                          </span>
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(d.status)}`}
+                          >
+                            {d.status}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-[#dfd8cc] bg-[#f9f7f3] p-5 text-sm text-[#5d615c]">
+                      <Gift className="h-5 w-5 shrink-0 text-[#b57734]" aria-hidden="true" />
+                      <span>
+                        No donated items recorded yet. Donations you publish
+                        will appear here with their moderation status.
+                      </span>
+                    </div>
+                  )}
+                </section>
+              </div>
+            ) : null}
+
+            {activeTab === "swaps" ? (
+              <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs sm:p-7">
+                <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+                  My Swap Activity
+                </h2>
+                <p className="mt-1 text-sm text-[#5d615c]">
+                  Your private Swap Game submissions and event assignments.
+                </p>
+
+                {data.mySwapItems.length > 0 ? (
+                  <div className="mt-5 divide-y divide-[#efeae1]">
+                    {data.mySwapItems.map((si) => (
+                      <div
+                        key={si.id}
+                        className="flex items-center justify-between py-3.5"
+                      >
+                        <div>
+                          <p className="text-sm font-semibold text-[#1a1d1a]">
+                            {si.name}
+                          </p>
+                          <p className="text-xs text-[#5d615c]">
+                            Condition: {si.condition}
+                          </p>
+                        </div>
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(si.status)}`}
+                        >
+                          {si.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-6 rounded-2xl border border-dashed border-[#dfd8cc] bg-[#f9f7f3] p-8 text-center">
+                    <RefreshCw
+                      className="mx-auto h-8 w-8 text-[#8a867e]"
+                      aria-hidden="true"
+                    />
+                    <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
+                      No Swap Submissions Yet
+                    </h3>
+                    <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5d615c]">
+                      Check open community Swap Events to see when the next
+                      randomized exchange opens for submissions.
+                    </p>
+                    <Link
+                      href="/swap-events"
+                      className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#2f523e] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#243f30]"
+                    >
+                      <span>View Swap Events</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
+              </section>
+            ) : null}
+
+            {activeTab === "account" ? (
+              <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs sm:p-7">
+                <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+                  Account &amp; Security
+                </h2>
+                <p className="mt-1 text-sm text-[#5d615c]">
+                  Managed securely via Firebase Google Sign-In and HTTP-only
+                  server sessions.
+                </p>
+
+                <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4">
+                    <dt className="text-xs font-medium text-[#5d615c]">
+                      Display Name
+                    </dt>
+                    <dd className="mt-1 text-sm font-semibold text-[#1a1d1a]">
+                      {data.profile.displayName}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4">
+                    <dt className="text-xs font-medium text-[#5d615c]">
+                      Verified Google Email
+                    </dt>
+                    <dd className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#1a1d1a]">
+                      <Mail className="h-3.5 w-3.5 text-[#2f523e]" aria-hidden="true" />
+                      <span className="truncate">{data.profile.email}</span>
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4">
+                    <dt className="text-xs font-medium text-[#5d615c]">
+                      Access Level
+                    </dt>
+                    <dd className="mt-1 text-sm font-semibold text-[#2f523e]">
+                      {isAdmin ? "Administrator (User & Admin Modes)" : role}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4">
+                    <dt className="text-xs font-medium text-[#5d615c]">
+                      Contact Number
+                    </dt>
+                    <dd className="mt-1 text-sm font-semibold text-[#1a1d1a]">
+                      {data.profile.contactNumber || "Not added yet"}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+            ) : null}
+          </div>
+
+          {/* RIGHT 4 COLUMNS: Curated Editorial Sidebar Cards */}
+          <aside className="space-y-6 lg:col-span-4">
+            {/* Profile Readiness */}
+            <div className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
+              <div className="flex items-center justify-between">
+                <h3 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
+                  <UserCheck className="h-4 w-4 text-[#2f523e]" aria-hidden="true" />
+                  <span>Profile Readiness</span>
+                </h3>
+                <span className="text-xs font-bold text-[#2f523e]">
+                  {completionPct}%
+                </span>
+              </div>
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#efeae1]">
+                <div
+                  className="h-full rounded-full bg-[#2f523e] transition-all duration-300"
+                  style={{ width: `${completionPct}%` }}
+                />
+              </div>
+              <ul className="mt-4 space-y-2">
+                {profileChecks.map((check) => (
+                  <li
+                    key={check.label}
+                    className="flex items-center justify-between text-xs"
+                  >
+                    <span className="text-[#5d615c]">{check.label}</span>
+                    <span
+                      className={
+                        check.done
+                          ? "inline-flex items-center gap-1 font-semibold text-[#2f523e]"
+                          : "font-medium text-[#8a867e]"
+                      }
+                    >
+                      {check.done ? (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Done
+                        </>
+                      ) : (
+                        "Optional"
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Upcoming Swap Events (Real Firestore Data) */}
+            <div className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
+              <div className="flex items-center justify-between">
+                <h3 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
+                  <Calendar className="h-4 w-4 text-[#b57734]" aria-hidden="true" />
+                  <span>Swap Events</span>
+                </h3>
+                <Link
+                  href="/swap-events"
+                  className="text-xs font-semibold text-[#2f523e] hover:underline"
+                >
+                  View all
+                </Link>
+              </div>
+
+              {data.upcomingSwapEvents.length > 0 ? (
+                <ul className="mt-4 space-y-3">
+                  {data.upcomingSwapEvents.slice(0, 3).map((ev) => (
+                    <li
+                      key={ev.id}
+                      className="rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-[#1a1d1a]">
+                          {ev.name}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusBadgeClass(ev.status)}`}
+                        >
+                          {ev.status.replace(/_/g, " ")}
+                        </span>
+                      </div>
+                      {ev.scheduledDay ? (
+                        <p className="mt-1 text-xs text-[#5d615c]">
+                          {ev.scheduledDay}
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-xs leading-relaxed text-[#5d615c]">
+                  No active Swap Events scheduled yet. Live events will appear
+                  here automatically once announced.
+                </p>
+              )}
+            </div>
+
+            {/* Notifications (Real Firestore Data) */}
+            <div className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
+              <h3 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
+                <Bell className="h-4 w-4 text-[#2f523e]" aria-hidden="true" />
+                <span>Notifications</span>
+              </h3>
+
+              {data.notifications.length > 0 ? (
+                <ul className="mt-4 space-y-2.5">
+                  {data.notifications.slice(0, 4).map((n) => (
+                    <li
+                      key={n.id}
+                      className="rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3 text-xs"
+                    >
+                      <p className="font-semibold text-[#1a1d1a]">{n.title}</p>
+                      {n.body ? (
+                        <p className="mt-0.5 text-[#5d615c]">{n.body}</p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-xs leading-relaxed text-[#5d615c]">
+                  All caught up. Borrow updates, handover confirmations, and
+                  swap announcements will show here.
+                </p>
+              )}
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}

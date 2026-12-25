@@ -38,6 +38,7 @@ export default async function RootLayout({
         displayName: session.displayName,
         photoURL: session.photoURL,
         role: session.role,
+        isAdmin: session.isAdmin,
       }
     : null;
 
