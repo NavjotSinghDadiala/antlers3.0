@@ -157,7 +157,7 @@ export function PortalDoorwaySection() {
           src={ANTLERS_MEDIA.antlers2}
           alt="Inside the Antlers community"
           fill
-          priority
+          loading="lazy"
           sizes="100vw"
           className="object-cover object-center opacity-50"
         />
@@ -215,7 +215,7 @@ export function PortalDoorwaySection() {
             src={ANTLERS_MEDIA.antlers2}
             alt="Inside the Antlers community"
             fill
-            priority
+            loading="lazy"
             sizes="100vw"
             className="object-cover object-center"
           />

@@ -1,7 +1,26 @@
 import type { NextConfig } from "next";
 
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://apis.google.com https://accounts.google.com https://*.firebaseapp.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://res.cloudinary.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://accounts.google.com",
+  "frame-src 'self' https://accounts.google.com https://*.firebaseapp.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Ensure Lighthouse, search crawlers, and social scrapers receive <meta name="description">
+  // and <link rel="canonical"> inside <head> rather than streamed into <body>
+  htmlLimitedBots:
+    /Chrome-Lighthouse|Lighthouse|HeadlessChrome|Googlebot|bingbot|facebookexternalhit|Twitterbot|Slackbot|WhatsApp|LinkedInBot|Discordbot/i,
   images: {
     loader: "custom",
     loaderFile: "./src/lib/media/cloudinary-loader.ts",
@@ -23,6 +42,7 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
+          { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

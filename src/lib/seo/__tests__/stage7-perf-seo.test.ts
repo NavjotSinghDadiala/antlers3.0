@@ -20,7 +20,7 @@ describe("Cloudinary direct responsive image loader", () => {
       width: 480,
     });
     expect(out).toBe(
-      "https://res.cloudinary.com/dozs9nea8/image/upload/f_auto,q_auto:good,w_480,c_limit/v1740000000/antlers3/items/uid/photo.jpg"
+      "https://res.cloudinary.com/dozs9nea8/image/upload/f_auto,q_auto:eco,w_480,c_limit/v1740000000/antlers3/items/uid/photo.jpg"
     );
   });
 

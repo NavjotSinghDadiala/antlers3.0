@@ -13,7 +13,7 @@ export default function cloudinaryImageLoader({
   quality,
 }: ImageLoaderProps): string {
   if (src.includes("res.cloudinary.com/") && src.includes("/image/upload/")) {
-    const q = quality ? `q_${quality}` : "q_auto:good";
+    const q = quality ? `q_${quality}` : "q_auto:eco";
     // Replace any existing transform segment (not starting with v<digits>/) before the asset path
     return src.replace(
       /\/image\/upload\/(?:(?!v\d+\/|antlers3\/)[^/]+\/)?/,

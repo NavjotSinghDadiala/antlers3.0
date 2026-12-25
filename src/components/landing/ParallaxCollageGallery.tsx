@@ -136,7 +136,7 @@ export function ParallaxCollageGallery() {
         </RevealSection>
 
         <div className="mt-12 grid grid-cols-1 gap-8 md:mt-16 md:grid-cols-2 md:gap-12">
-          {ANTLERS_FRAMES.map((frame, idx) => (
+          {ANTLERS_FRAMES.map((frame) => (
             <motion.article
               key={frame.id}
               style={{ y: depthMap[frame.depth] }}
@@ -149,7 +149,7 @@ export function ParallaxCollageGallery() {
                   src={frame.src}
                   alt={frame.alt}
                   fill
-                  loading={idx < 2 ? "eager" : "lazy"}
+                  loading="lazy"
                   sizes="(min-width: 768px) 46vw, 94vw"
                   className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                 />
