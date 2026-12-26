@@ -10,6 +10,11 @@ export interface PublicCacheRedisLike {
   ): Promise<TData>;
 }
 
+export interface InvalidationResult {
+  ok: boolean;
+  attempts: number;
+}
+
 /**
  * Atomically reads the cached value and its generation token.
  * If `${key}:gen` is absent (first access OR after Redis eviction/flush), initializes it
@@ -82,29 +87,53 @@ function newGenerationNonce(): string {
   return randomBytes(16).toString("hex");
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /**
  * Creates an isolated per-instance public cache coordinator backed by shared Redis L2
- * with atomic Lua cryptographic generation nonces.
+ * with atomic Lua cryptographic generation nonces and failed-invalidation self-healing.
  *
  * Guarantees (when Redis coordination is reachable):
  * 1. Cross-instance immediate invalidation: NO local L1 cache; `LUA_INVALIDATE`
  *    atomically rotates `${key}:gen` to a fresh 128-bit nonce and deletes `${key}`.
  * 2. Eviction-proof & race-proof conditional publish: `LUA_CONDITIONAL_SET` requires
- *    `${key}:gen` to EXIST and match the exact pre-load nonce. Even if `${key}:gen` is
- *    evicted, flushed, or re-initialized while a loader is paused, the stale write is
- *    atomically discarded (never resets to '0').
- * 3. Per-instance single-flight coalescing (`inFlight`): 100 concurrent cold misses
- *    on one instance execute `loader()` once.
- * 4. Strict fail-open: Redis read/write/delete/Lua/timeout/malformed-response errors
- *    never crash requests or leave stuck promises; unversioned writes are skipped.
+ *    `${key}:gen` to EXIST and match the exact pre-load nonce.
+ * 3. Failed-invalidation fail-safe & automatic self-healing:
+ *    - `invalidatePublicCache` retries once on transient failure and returns `{ ok, attempts }`.
+ *    - If Redis invalidation still fails, the key is marked in `pendingInvalidations`.
+ *    - Subsequent reads on that instance NEVER serve the potentially stale Redis value;
+ *      they first retry `LUA_INVALIDATE` to purge Redis for ALL instances, and once
+ *      purged, repopulate Redis with fresh origin data and resume normal caching.
+ * 4. Per-instance single-flight coalescing (`inFlight`) + strict fail-open on Redis errors.
  *
  * NEVER use for auth sessions, RBAC roles, or private user data.
  */
 export function createPublicCacheManager(
-  getClient: () => PublicCacheRedisLike | null
+  getClient: () => PublicCacheRedisLike | null,
+  options?: { retryDelayMs?: number }
 ) {
+  const retryDelayMs = options?.retryDelayMs ?? 25;
   const inFlight = new Map<string, Promise<unknown>>();
   const localEpoch = new Map<string, number>();
+  const pendingInvalidations = new Set<string>();
+
+  async function tryRedisInvalidate(
+    client: PublicCacheRedisLike,
+    key: string
+  ): Promise<boolean> {
+    try {
+      await client.eval<string>(
+        LUA_INVALIDATE,
+        [key, genKeyFor(key)],
+        [newGenerationNonce()]
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   async function getOrSetPublicCache<T>(
     key: string,
@@ -123,6 +152,25 @@ export function createPublicCacheManager(
     const work = (async (): Promise<T> => {
       const client = getClient();
       let distributedStartGen: string | null = null;
+
+      // Fail-safe: if a prior invalidation failed on this key, NEVER trust cached Redis
+      // data. Attempt to self-heal Redis first; if Redis is still failing, bypass Redis
+      // completely and serve fresh origin data without publishing unversioned state.
+      if (pendingInvalidations.has(key)) {
+        if (!client) {
+          pendingInvalidations.delete(key);
+          return loader();
+        }
+        const healed = await tryRedisInvalidate(client, key);
+        if (!healed) {
+          logger.warn(
+            "Bypassing Redis public cache while pending invalidation awaits recovery",
+            { key }
+          );
+          return loader();
+        }
+        pendingInvalidations.delete(key);
+      }
 
       if (client) {
         try {
@@ -161,11 +209,12 @@ export function createPublicCacheManager(
 
       const fresh = await loader();
 
-      // Publish ONLY if Redis generation nonce was observed cleanly AND neither local
-      // nor distributed generation changed (or was evicted) while loader() was running.
+      // Publish ONLY if Redis generation nonce was observed cleanly, no pending
+      // invalidation is active, and neither local nor distributed generation changed.
       if (
         client &&
         distributedStartGen !== null &&
+        !pendingInvalidations.has(key) &&
         (localEpoch.get(key) ?? 0) === startLocalEpoch
       ) {
         try {
@@ -196,31 +245,43 @@ export function createPublicCacheManager(
     }
   }
 
-  async function invalidatePublicCache(key: string): Promise<void> {
+  async function invalidatePublicCache(key: string): Promise<InvalidationResult> {
     localEpoch.set(key, (localEpoch.get(key) ?? 0) + 1);
     inFlight.delete(key);
 
     const client = getClient();
-    if (!client) return;
-
-    try {
-      await client.eval<string>(
-        LUA_INVALIDATE,
-        [key, genKeyFor(key)],
-        [newGenerationNonce()]
-      );
-    } catch (error) {
-      logger.warn("Redis cache invalidation failed", {
-        key,
-        error: error instanceof Error ? error.message : String(error),
-      });
+    if (!client) {
+      pendingInvalidations.delete(key);
+      return { ok: true, attempts: 0 };
     }
+
+    const maxAttempts = 2;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const ok = await tryRedisInvalidate(client, key);
+      if (ok) {
+        pendingInvalidations.delete(key);
+        return { ok: true, attempts: attempt };
+      }
+      if (attempt < maxAttempts && retryDelayMs > 0) {
+        await sleep(retryDelayMs);
+      }
+    }
+
+    // Both attempts failed: mark key for local bypass + automatic self-healing purge
+    // on the next read once Redis recovers.
+    pendingInvalidations.add(key);
+    logger.error(
+      "Redis cache invalidation failed after retry; key marked for bypass and self-healing",
+      { key }
+    );
+    return { ok: false, attempts: maxAttempts };
   }
 
   return {
     getOrSetPublicCache,
     invalidatePublicCache,
     _getInFlightSize: () => inFlight.size,
+    _hasPendingInvalidation: (key: string) => pendingInvalidations.has(key),
   };
 }
 

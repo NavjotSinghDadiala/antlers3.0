@@ -228,8 +228,105 @@ describe("Eviction-Proof Distributed Cache Consistency, Lua Correctness & Failur
 
     sharedRedis.setFailWrite(false);
     sharedRedis.setFailInvalidate(true);
-    await expect(instance.invalidatePublicCache("key:invfail")).resolves.toBeUndefined();
+    const invResult = await instance.invalidatePublicCache("key:invfail");
+    expect(invResult.ok).toBe(false);
+    expect(invResult.attempts).toBe(2);
+    expect(instance._hasPendingInvalidation("key:invfail")).toBe(true);
     expect(instance._getInFlightSize()).toBe(0);
+  });
+
+  it("FAILED INVALIDATION FAIL-SAFE & SELF-HEALING: Redis invalidation fails while reads work -> bypasses stale v1 -> recovers & purges Redis for ALL instances when Redis recovers", async () => {
+    const sharedRedis = makeSharedMockRedis();
+    const instanceA = createPublicCacheManager(() => sharedRedis.client, { retryDelayMs: 0 });
+    const instanceB = createPublicCacheManager(() => sharedRedis.client, { retryDelayMs: 0 });
+
+    let dbVersion = 1;
+    const loadFromDb = vi.fn(async () => ({ version: dbVersion }));
+
+    // 1-2. Firestore has v1 and Redis caches v1
+    expect(
+      await instanceA.getOrSetPublicCache("antlers3:public:items", 300, loadFromDb)
+    ).toEqual({ version: 1 });
+    expect(JSON.parse(sharedRedis.map.get("antlers3:public:items")!)).toEqual({ version: 1 });
+
+    // 3-4. Mutation commits v2 to Firestore, but Redis invalidation FAILS while Redis reads still work!
+    dbVersion = 2;
+    sharedRedis.setFailInvalidate(true);
+    const invRes = await instanceA.invalidatePublicCache("antlers3:public:items");
+    expect(invRes.ok).toBe(false);
+    expect(instanceA._hasPendingInvalidation("antlers3:public:items")).toBe(true);
+    // Stale v1 is still physically in Redis because invalidation failed
+    expect(JSON.parse(sharedRedis.map.get("antlers3:public:items")!)).toEqual({ version: 1 });
+
+    // While Redis invalidation is STILL failing, Instance A MUST bypass stale v1 and return fresh v2
+    const duringOutage = await instanceA.getOrSetPublicCache(
+      "antlers3:public:items",
+      300,
+      loadFromDb
+    );
+    expect(duringOutage).toEqual({ version: 2 });
+    expect(instanceA._hasPendingInvalidation("antlers3:public:items")).toBe(true);
+
+    // 5-6. Redis recovers -> Instance A's next read self-heals Redis (purges stale v1, repopulates v2)
+    sharedRedis.setFailInvalidate(false);
+    const afterRecoveryA = await instanceA.getOrSetPublicCache(
+      "antlers3:public:items",
+      300,
+      loadFromDb
+    );
+    expect(afterRecoveryA).toEqual({ version: 2 });
+    expect(instanceA._hasPendingInvalidation("antlers3:public:items")).toBe(false);
+    expect(JSON.parse(sharedRedis.map.get("antlers3:public:items")!)).toEqual({ version: 2 });
+
+    // Independent Instance B now reads fresh v2 directly from Redis (0 extra DB reads!)
+    const callsBeforeB = loadFromDb.mock.calls.length;
+    const afterRecoveryB = await instanceB.getOrSetPublicCache(
+      "antlers3:public:items",
+      300,
+      loadFromDb
+    );
+    expect(afterRecoveryB).toEqual({ version: 2 });
+    expect(loadFromDb.mock.calls.length).toBe(callsBeforeB);
+  });
+
+  it("TRANSIENT INVALIDATION TIMEOUT: automatic single retry heals a 1-shot Redis timeout immediately", async () => {
+    const sharedRedis = makeSharedMockRedis();
+    let failCount = 0;
+    const flakyClient: PublicCacheRedisLike = {
+      eval: async <TData = unknown>(
+        script: string,
+        keys: string[],
+        args: (string | number)[]
+      ): Promise<TData> => {
+        if (script.includes("DEL") && failCount === 0) {
+          failCount++;
+          throw new Error("Transient Redis timeout");
+        }
+        return sharedRedis.client.eval<TData>(script, keys, args);
+      },
+    };
+
+    const instanceA = createPublicCacheManager(() => flakyClient, { retryDelayMs: 0 });
+    const instanceB = createPublicCacheManager(() => sharedRedis.client, { retryDelayMs: 0 });
+
+    let dbVersion = 1;
+    await instanceA.getOrSetPublicCache("antlers3:public:swap-events", 300, async () => ({
+      version: dbVersion,
+    }));
+
+    dbVersion = 2;
+    const inv = await instanceA.invalidatePublicCache("antlers3:public:swap-events");
+    expect(inv.ok).toBe(true);
+    expect(inv.attempts).toBe(2);
+    expect(instanceA._hasPendingInvalidation("antlers3:public:swap-events")).toBe(false);
+
+    // Instance B immediately sees fresh v2!
+    const resB = await instanceB.getOrSetPublicCache(
+      "antlers3:public:swap-events",
+      300,
+      async () => ({ version: dbVersion })
+    );
+    expect(resB).toEqual({ version: 2 });
   });
 
   it("Handles concurrent invalidations and cache repopulation cleanly without stuck promises", async () => {
