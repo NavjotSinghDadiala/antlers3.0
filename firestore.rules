@@ -115,6 +115,29 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Mystery Box: public round metadata readable; all participant, contribution,
+    // allocation, exchange, and audit collections are strictly server-only (Admin SDK)
+    // so contributor identity can never leak through client Firestore queries.
+    match /mysteryBoxRounds/{roundId} {
+      allow read: if resource.data.status != 'DRAFT' || isAdmin();
+      allow write: if false;
+    }
+    match /mysteryBoxParticipants/{docId} {
+      allow read, write: if false;
+    }
+    match /mysteryBoxContributions/{docId} {
+      allow read, write: if false;
+    }
+    match /mysteryBoxAllocations/{docId} {
+      allow read, write: if false;
+    }
+    match /mysteryBoxExchanges/{docId} {
+      allow read, write: if false;
+    }
+    match /mysteryBoxAuditLogs/{docId} {
+      allow read, write: if false;
+    }
+
     // Default deny
     match /{document=**} {
       allow read, write: if false;

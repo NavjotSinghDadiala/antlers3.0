@@ -69,7 +69,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/api/(auth|admin|borrows|swaps|notifications|uploads|items)/:path*",
+        source: "/api/(auth|admin|borrows|swaps|notifications|uploads|items|mystery-box)/:path*",
         headers: [
           {
             key: "Cache-Control",

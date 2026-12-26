@@ -16,7 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/how-it-works", changeFrequency: "monthly", priority: 0.8 },
     { path: "/swap-events", changeFrequency: "weekly", priority: 0.8 },
     { path: "/community", changeFrequency: "weekly", priority: 0.7 },
-    { path: "/games", changeFrequency: "monthly", priority: 0.6 },
+    { path: "/games", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/games/mystery-box", changeFrequency: "weekly", priority: 0.85 },
     { path: "/blog", changeFrequency: "weekly", priority: 0.6 },
   ];
 
