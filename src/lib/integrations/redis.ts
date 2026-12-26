@@ -1,5 +1,9 @@
 import { randomBytes } from "crypto";
 import { Redis } from "@upstash/redis";
+import {
+  createFirestoreCacheOutbox,
+  type PublicCacheOutbox,
+} from "@/lib/integrations/cache-outbox.server";
 import { logger } from "@/lib/logger";
 
 export interface PublicCacheRedisLike {
@@ -13,14 +17,9 @@ export interface PublicCacheRedisLike {
 export interface InvalidationResult {
   ok: boolean;
   attempts: number;
+  outboxRecorded?: boolean;
 }
 
-/**
- * Atomically reads the cached value and its generation token.
- * If `${key}:gen` is absent (first access OR after Redis eviction/flush), initializes it
- * with a fresh 128-bit cryptographic nonce (`ARGV[1]`) so no stale pre-eviction loader
- * can ever match the new generation token.
- */
 const LUA_READ_WITH_GEN = `
 local val = redis.call('GET', KEYS[1])
 local gen = redis.call('GET', KEYS[2])
@@ -31,12 +30,6 @@ end
 return { val, tostring(gen) }
 `;
 
-/**
- * Atomically publishes the loader result ONLY if `${key}:gen` STILL EXISTS and equals
- * the exact generation nonce observed before `loader()` ran.
- * If `${key}:gen` was invalidated, evicted, flushed, or re-initialized to a new nonce,
- * this script returns 0 and discards the stale write.
- */
 const LUA_CONDITIONAL_SET = `
 local cur = redis.call('GET', KEYS[2])
 if cur and tostring(cur) == tostring(ARGV[1]) then
@@ -46,10 +39,6 @@ end
 return 0
 `;
 
-/**
- * Atomically rotates `${key}:gen` to a brand-new 128-bit cryptographic nonce (`ARGV[1]`)
- * and deletes the cached value (`KEYS[1]`).
- */
 const LUA_INVALIDATE = `
 redis.call('SET', KEYS[2], ARGV[1])
 redis.call('DEL', KEYS[1])
@@ -91,33 +80,51 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export interface PublicCacheManagerOptions {
+  retryDelayMs?: number;
+  /** Durable shared outbox for cross-instance failed-invalidation recovery */
+  outbox?: PublicCacheOutbox | null;
+  /**
+   * Minimum interval (ms) between periodic outbox checks per key on ordinary warm
+   * cache hits so Firestore is NOT queried on every cache hit. Default: 5000 ms.
+   */
+  outboxPollIntervalMs?: number;
+}
+
 /**
  * Creates an isolated per-instance public cache coordinator backed by shared Redis L2
- * with atomic Lua cryptographic generation nonces and failed-invalidation self-healing.
+ * with atomic Lua 128-bit generation nonces and a durable cross-instance outbox.
  *
- * Guarantees (when Redis coordination is reachable):
+ * Guarantees (when Redis + Firestore outbox are reachable):
  * 1. Cross-instance immediate invalidation: NO local L1 cache; `LUA_INVALIDATE`
  *    atomically rotates `${key}:gen` to a fresh 128-bit nonce and deletes `${key}`.
  * 2. Eviction-proof & race-proof conditional publish: `LUA_CONDITIONAL_SET` requires
  *    `${key}:gen` to EXIST and match the exact pre-load nonce.
- * 3. Failed-invalidation fail-safe & automatic self-healing:
- *    - `invalidatePublicCache` retries once on transient failure and returns `{ ok, attempts }`.
- *    - If Redis invalidation still fails, the key is marked in `pendingInvalidations`.
- *    - Subsequent reads on that instance NEVER serve the potentially stale Redis value;
- *      they first retry `LUA_INVALIDATE` to purge Redis for ALL instances, and once
- *      purged, repopulate Redis with fresh origin data and resume normal caching.
- * 4. Per-instance single-flight coalescing (`inFlight`) + strict fail-open on Redis errors.
+ * 3. Cross-instance durable failed-invalidation recovery:
+ *    - `invalidatePublicCache` retries once on transient Redis failure.
+ *    - If Redis invalidation still fails, records a durable `PENDING` intent in the
+ *      shared outbox (`_cacheInvalidationOutbox`) with a monotonic `intentVersion`.
+ *    - Any independent instance (Instance B) discovering the pending intent purges
+ *      Redis via `LUA_INVALIDATE` and marks the outbox complete ONLY if `intentVersion`
+ *      has not been superseded by a newer concurrent mutation.
+ *    - Ordinary warm cache hits throttle outbox checks (`outboxPollIntervalMs`) so
+ *      Firestore is not queried on every single cache hit.
+ * 4. Per-instance single-flight coalescing (`inFlight`) + strict fail-open on errors.
  *
  * NEVER use for auth sessions, RBAC roles, or private user data.
  */
 export function createPublicCacheManager(
   getClient: () => PublicCacheRedisLike | null,
-  options?: { retryDelayMs?: number }
+  options?: PublicCacheManagerOptions
 ) {
   const retryDelayMs = options?.retryDelayMs ?? 25;
+  const outbox = options?.outbox ?? null;
+  const outboxPollIntervalMs = options?.outboxPollIntervalMs ?? 5000;
+
   const inFlight = new Map<string, Promise<unknown>>();
   const localEpoch = new Map<string, number>();
   const pendingInvalidations = new Set<string>();
+  const lastOutboxCheckMs = new Map<string, number>();
 
   async function tryRedisInvalidate(
     client: PublicCacheRedisLike,
@@ -133,6 +140,52 @@ export function createPublicCacheManager(
     } catch {
       return false;
     }
+  }
+
+  /**
+   * Attempts to process a durable outbox pending invalidation for `key`.
+   * Returns `true` if Redis is clean/healed (safe to use Redis), or `false` if
+   * Redis invalidation failed (caller MUST bypass Redis and load from origin).
+   */
+  async function reconcilePendingInvalidation(
+    client: PublicCacheRedisLike,
+    key: string
+  ): Promise<boolean> {
+    const hasLocalPending = pendingInvalidations.has(key);
+    const now = Date.now();
+    const lastCheck = lastOutboxCheckMs.get(key) ?? 0;
+    const shouldCheckOutbox =
+      Boolean(outbox) &&
+      (hasLocalPending || now - lastCheck >= outboxPollIntervalMs);
+
+    let outboxIntent: { intentVersion: number } | null = null;
+    if (shouldCheckOutbox && outbox) {
+      lastOutboxCheckMs.set(key, now);
+      try {
+        outboxIntent = await outbox.getPending(key);
+      } catch {
+        outboxIntent = null;
+      }
+    }
+
+    if (!hasLocalPending && !outboxIntent) {
+      return true;
+    }
+
+    const healed = await tryRedisInvalidate(client, key);
+    if (!healed) {
+      logger.warn(
+        "Bypassing Redis public cache while pending invalidation awaits recovery",
+        { key }
+      );
+      return false;
+    }
+
+    pendingInvalidations.delete(key);
+    if (outbox && outboxIntent) {
+      await outbox.markCompleted(key, outboxIntent.intentVersion);
+    }
+    return true;
   }
 
   async function getOrSetPublicCache<T>(
@@ -153,26 +206,12 @@ export function createPublicCacheManager(
       const client = getClient();
       let distributedStartGen: string | null = null;
 
-      // Fail-safe: if a prior invalidation failed on this key, NEVER trust cached Redis
-      // data. Attempt to self-heal Redis first; if Redis is still failing, bypass Redis
-      // completely and serve fresh origin data without publishing unversioned state.
-      if (pendingInvalidations.has(key)) {
-        if (!client) {
-          pendingInvalidations.delete(key);
-          return loader();
-        }
-        const healed = await tryRedisInvalidate(client, key);
-        if (!healed) {
-          logger.warn(
-            "Bypassing Redis public cache while pending invalidation awaits recovery",
-            { key }
-          );
-          return loader();
-        }
-        pendingInvalidations.delete(key);
-      }
-
       if (client) {
+        const redisClean = await reconcilePendingInvalidation(client, key);
+        if (!redisClean) {
+          return loader();
+        }
+
         try {
           const initNonce = newGenerationNonce();
           const result = await client.eval<[unknown, unknown]>(
@@ -205,12 +244,12 @@ export function createPublicCacheManager(
           });
           distributedStartGen = null;
         }
+      } else {
+        pendingInvalidations.delete(key);
       }
 
       const fresh = await loader();
 
-      // Publish ONLY if Redis generation nonce was observed cleanly, no pending
-      // invalidation is active, and neither local nor distributed generation changed.
       if (
         client &&
         distributedStartGen !== null &&
@@ -252,7 +291,7 @@ export function createPublicCacheManager(
     const client = getClient();
     if (!client) {
       pendingInvalidations.delete(key);
-      return { ok: true, attempts: 0 };
+      return { ok: true, attempts: 0, outboxRecorded: false };
     }
 
     const maxAttempts = 2;
@@ -260,32 +299,58 @@ export function createPublicCacheManager(
       const ok = await tryRedisInvalidate(client, key);
       if (ok) {
         pendingInvalidations.delete(key);
-        return { ok: true, attempts: attempt };
+        return { ok: true, attempts: attempt, outboxRecorded: false };
       }
       if (attempt < maxAttempts && retryDelayMs > 0) {
         await sleep(retryDelayMs);
       }
     }
 
-    // Both attempts failed: mark key for local bypass + automatic self-healing purge
-    // on the next read once Redis recovers.
     pendingInvalidations.add(key);
+    let outboxRecorded = false;
+    if (outbox) {
+      const version = await outbox.recordPending(key);
+      outboxRecorded = version !== null;
+    }
+
     logger.error(
-      "Redis cache invalidation failed after retry; key marked for bypass and self-healing",
-      { key }
+      "Redis cache invalidation failed after retry; durable outbox intent recorded",
+      { key, outboxRecorded }
     );
-    return { ok: false, attempts: maxAttempts };
+    return { ok: false, attempts: maxAttempts, outboxRecorded };
+  }
+
+  async function drainPendingOutbox(keys: string[]): Promise<number> {
+    const client = getClient();
+    if (!client || !outbox) return 0;
+    let drained = 0;
+    for (const key of keys) {
+      const pending = await outbox.getPending(key);
+      if (!pending) continue;
+      const healed = await tryRedisInvalidate(client, key);
+      if (healed) {
+        pendingInvalidations.delete(key);
+        const completed = await outbox.markCompleted(key, pending.intentVersion);
+        if (completed) drained++;
+      }
+    }
+    return drained;
   }
 
   return {
     getOrSetPublicCache,
     invalidatePublicCache,
+    drainPendingOutbox,
     _getInFlightSize: () => inFlight.size,
     _hasPendingInvalidation: (key: string) => pendingInvalidations.has(key),
   };
 }
 
-const defaultManager = createPublicCacheManager(getDefaultRedisClient);
+const defaultManager = createPublicCacheManager(getDefaultRedisClient, {
+  outbox: createFirestoreCacheOutbox(),
+  outboxPollIntervalMs: 5000,
+});
 
 export const getOrSetPublicCache = defaultManager.getOrSetPublicCache;
 export const invalidatePublicCache = defaultManager.invalidatePublicCache;
+export const drainPendingOutbox = defaultManager.drainPendingOutbox;

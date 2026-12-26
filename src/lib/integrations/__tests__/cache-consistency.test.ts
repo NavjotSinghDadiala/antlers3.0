@@ -1,8 +1,55 @@
 import { describe, expect, it, vi } from "vitest";
+import type { PublicCacheOutbox } from "@/lib/integrations/cache-outbox.server";
 import {
   createPublicCacheManager,
   type PublicCacheRedisLike,
 } from "@/lib/integrations/redis";
+
+function makeSharedMockOutbox() {
+  const docs = new Map<
+    string,
+    { intentVersion: number; completedVersion: number; status: "PENDING" | "COMPLETED" }
+  >();
+  let getPendingCalls = 0;
+
+  const outbox: PublicCacheOutbox = {
+    async recordPending(key: string) {
+      const prev = docs.get(key);
+      const nextVersion = (prev?.intentVersion ?? 0) + 1;
+      docs.set(key, {
+        intentVersion: nextVersion,
+        completedVersion: prev?.completedVersion ?? 0,
+        status: "PENDING",
+      });
+      return nextVersion;
+    },
+    async getPending(key: string) {
+      getPendingCalls++;
+      const d = docs.get(key);
+      if (!d || d.status !== "PENDING" || d.intentVersion <= d.completedVersion) {
+        return null;
+      }
+      return { intentVersion: d.intentVersion };
+    },
+    async markCompleted(key: string, expectedVersion: number) {
+      const d = docs.get(key);
+      if (!d) return true;
+      if (d.intentVersion !== expectedVersion) return false;
+      docs.set(key, {
+        intentVersion: d.intentVersion,
+        completedVersion: expectedVersion,
+        status: "COMPLETED",
+      });
+      return true;
+    },
+  };
+
+  return {
+    outbox,
+    docs,
+    getReadCount: () => getPendingCalls,
+  };
+}
 
 /**
  * Faithful in-memory atomic Redis Lua simulator implementing the exact 3 Lua scripts
@@ -348,5 +395,98 @@ describe("Eviction-Proof Distributed Cache Consistency, Lua Correctness & Failur
     expect(finalRead.v).toBe(2);
     expect(instanceA._getInFlightSize()).toBe(0);
     expect(instanceB._getInFlightSize()).toBe(0);
+  });
+
+  it("CROSS-INSTANCE FAILED INVALIDATION (FIXED VIA DURABLE OUTBOX): Instance A fails invalidation twice -> Redis recovers -> Instance B reads FIRST -> receives v2 and heals Redis", async () => {
+    const sharedRedis = makeSharedMockRedis();
+    const sharedOutbox = makeSharedMockOutbox();
+    const instanceA = createPublicCacheManager(() => sharedRedis.client, {
+      retryDelayMs: 0,
+      outbox: sharedOutbox.outbox,
+      outboxPollIntervalMs: 5000,
+    });
+    const instanceB = createPublicCacheManager(() => sharedRedis.client, {
+      retryDelayMs: 0,
+      outbox: sharedOutbox.outbox,
+      outboxPollIntervalMs: 5000,
+    });
+
+    let dbVersion = 1;
+    // 1. Redis contains cached v1
+    await instanceA.getOrSetPublicCache("antlers3:public:items", 300, async () => ({
+      version: dbVersion,
+    }));
+
+    // 2-4. Instance A commits v2, Redis invalidation fails twice -> durable outbox intent recorded
+    dbVersion = 2;
+    sharedRedis.setFailInvalidate(true);
+    const inv = await instanceA.invalidatePublicCache("antlers3:public:items");
+    expect(inv.ok).toBe(false);
+    expect(inv.outboxRecorded).toBe(true);
+    expect(sharedOutbox.docs.get("antlers3:public:items")?.status).toBe("PENDING");
+
+    // 5. Redis recovers
+    sharedRedis.setFailInvalidate(false);
+
+    // 6-7. Independent Instance B reads FIRST (before Instance A ever gets another request!)
+    const resB = await instanceB.getOrSetPublicCache("antlers3:public:items", 300, async () => ({
+      version: dbVersion,
+    }));
+    expect(resB).toEqual({ version: 2 });
+    expect(sharedOutbox.docs.get("antlers3:public:items")?.status).toBe("COMPLETED");
+    expect(JSON.parse(sharedRedis.map.get("antlers3:public:items")!)).toEqual({ version: 2 });
+
+    // Ordinary warm cache hits within outboxPollIntervalMs do NOT query outbox/Firestore again!
+    const readsBefore = sharedOutbox.getReadCount();
+    const warm1 = await instanceB.getOrSetPublicCache("antlers3:public:items", 300, async () => ({
+      version: 999,
+    }));
+    const warm2 = await instanceB.getOrSetPublicCache("antlers3:public:items", 300, async () => ({
+      version: 999,
+    }));
+    expect(warm1).toEqual({ version: 2 });
+    expect(warm2).toEqual({ version: 2 });
+    expect(sharedOutbox.getReadCount()).toBe(readsBefore);
+  });
+
+  it("CRASH RECOVERY & CONCURRENT MUTATIONS: Instance A crashes after durable outbox write, concurrent v3 mutation prevents stale v2 worker from marking outbox complete", async () => {
+    const sharedRedis = makeSharedMockRedis();
+    const sharedOutbox = makeSharedMockOutbox();
+    const instanceB = createPublicCacheManager(() => sharedRedis.client, {
+      retryDelayMs: 0,
+      outbox: sharedOutbox.outbox,
+      outboxPollIntervalMs: 0,
+    });
+
+    // Seed v1 in Redis
+    await instanceB.getOrSetPublicCache("antlers3:public:items", 300, async () => ({ version: 1 }));
+
+    // Instance A commits v2 + durable outbox intentVersion=1 and CRASHES before ever calling Redis!
+    const v2Intent = await sharedOutbox.outbox.recordPending("antlers3:public:items");
+    expect(v2Intent).toBe(1);
+
+    // Meanwhile, concurrent mutation commits v3 -> bumps intentVersion=2
+    const v3Intent = await sharedOutbox.outbox.recordPending("antlers3:public:items");
+    expect(v3Intent).toBe(2);
+
+    // An older worker trying to mark intentVersion=1 complete MUST fail CAS (keeps status=PENDING for v3!)
+    expect(await sharedOutbox.outbox.markCompleted("antlers3:public:items", 1)).toBe(false);
+    expect(sharedOutbox.docs.get("antlers3:public:items")?.status).toBe("PENDING");
+
+    // Duplicate/failing outbox processing while Redis is down MUST NOT lose the intent
+    sharedRedis.setFailInvalidate(true);
+    expect(await instanceB.drainPendingOutbox(["antlers3:public:items"])).toBe(0);
+    expect(sharedOutbox.docs.get("antlers3:public:items")?.status).toBe("PENDING");
+
+    // Redis recovers -> Instance B drains outbox (idempotent) & serves fresh v3
+    sharedRedis.setFailInvalidate(false);
+    expect(await instanceB.drainPendingOutbox(["antlers3:public:items"])).toBe(1);
+    expect(await instanceB.drainPendingOutbox(["antlers3:public:items"])).toBe(0); // duplicate drain is idempotent no-op
+    expect(sharedOutbox.docs.get("antlers3:public:items")?.status).toBe("COMPLETED");
+
+    const resB = await instanceB.getOrSetPublicCache("antlers3:public:items", 300, async () => ({
+      version: 3,
+    }));
+    expect(resB).toEqual({ version: 3 });
   });
 });
