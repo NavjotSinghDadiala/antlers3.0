@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { assertSameOrigin } from "@/lib/api/origin";
+import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import {
@@ -25,27 +27,24 @@ export async function GET() {
   }
 }
 
-function assertSameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin) return;
-
-  const host = request.headers.get("host");
-  if (!host) return;
-
-  try {
-    const originHost = new URL(origin).host;
-    if (originHost !== host) {
-      throw new AppError("Cross-origin request rejected.", 403, "CSRF_ORIGIN_MISMATCH");
-    }
-  } catch (err) {
-    if (err instanceof AppError) throw err;
-    throw new AppError("Invalid request origin.", 403, "INVALID_ORIGIN");
+function getClientIdentifier(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
   }
+  return request.headers.get("x-real-ip")?.trim() || "unknown";
 }
 
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
+    await enforceRateLimit({
+      scope: "auth-session",
+      identifier: getClientIdentifier(request),
+      limit: 30,
+      windowSeconds: 600,
+    });
 
     if (!isFirebaseAdminConfigured()) {
       throw new AppError(

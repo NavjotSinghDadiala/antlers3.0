@@ -1,4 +1,5 @@
 import { assertSameOrigin } from "@/lib/api/origin";
+import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { requireAuth } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
@@ -16,6 +17,12 @@ export async function POST(
   try {
     assertSameOrigin(request);
     const session = await requireAuth({ requireVerifiedEmail: true });
+    await enforceRateLimit({
+      scope: "mb-confirm-receipt",
+      identifier: session.uid,
+      limit: 15,
+      windowSeconds: 600,
+    });
     const { roundId } = await context.params;
 
     const db = getAdminDb();

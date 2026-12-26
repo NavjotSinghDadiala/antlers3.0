@@ -17,6 +17,8 @@ const CONTENT_SECURITY_POLICY = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  productionBrowserSourceMaps: false,
   // Always render <meta name="description">, <link rel="canonical">, and OG tags inside <head>
   // for all user agents (including Chrome DevTools Lighthouse whose mobile UA omits "Chrome-Lighthouse")
   htmlLimitedBots: /.*/,
