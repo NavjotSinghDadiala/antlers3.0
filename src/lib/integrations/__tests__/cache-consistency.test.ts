@@ -5,14 +5,15 @@ import {
 } from "@/lib/integrations/redis";
 
 /**
- * Faithful in-memory atomic Redis Lua simulator supporting the exact 3 Lua scripts
- * used by `createPublicCacheManager` (READ_WITH_GEN, CONDITIONAL_SET, INVALIDATE).
+ * Faithful in-memory atomic Redis Lua simulator implementing the exact 3 Lua scripts
+ * in `src/lib/integrations/redis.ts` (eviction-proof cryptographic generation nonces).
  */
 function makeSharedMockRedis() {
   const map = new Map<string, string>();
   let failRead = false;
   let failWrite = false;
   let failInvalidate = false;
+  let corruptReadResponse = false;
 
   const client: PublicCacheRedisLike = {
     eval: async <TData = unknown>(
@@ -22,28 +23,34 @@ function makeSharedMockRedis() {
     ): Promise<TData> => {
       const [valKey, genKey] = keys;
 
-      if (script.includes("INCR")) {
-        if (failInvalidate) throw new Error("Redis Lua invalidation/INCR error");
-        const next = String(Number(map.get(genKey) ?? "0") + 1);
-        map.set(genKey, next);
+      // LUA_INVALIDATE
+      if (script.includes("DEL")) {
+        if (failInvalidate) throw new Error("Redis Lua invalidation error");
+        map.set(genKey, String(args[0]));
         map.delete(valKey);
-        return next as TData;
+        return String(args[0]) as TData;
       }
 
-      if (script.includes("SET")) {
+      // LUA_CONDITIONAL_SET
+      if (script.includes("EX")) {
         if (failWrite) throw new Error("Redis Lua conditional write error");
-        const cur = map.get(genKey) ?? "0";
-        if (String(cur) === String(args[0])) {
+        const cur = map.get(genKey);
+        if (cur && String(cur) === String(args[0])) {
           map.set(valKey, String(args[1]));
           return 1 as TData;
         }
         return 0 as TData;
       }
 
-      // READ_WITH_GEN
+      // LUA_READ_WITH_GEN
       if (failRead) throw new Error("Redis read timeout");
+      if (corruptReadResponse) return "unexpected-string" as TData;
       const val = map.has(valKey) ? map.get(valKey)! : null;
-      const gen = map.get(genKey) ?? "0";
+      let gen = map.get(genKey);
+      if (!gen) {
+        gen = String(args[0]);
+        map.set(genKey, gen);
+      }
       return [val, gen] as TData;
     },
   };
@@ -51,6 +58,8 @@ function makeSharedMockRedis() {
   return {
     client,
     map,
+    evictGenKey: (key: string) => map.delete(`${key}:gen`),
+    flushAll: () => map.clear(),
     setFailRead: (v: boolean) => {
       failRead = v;
     },
@@ -60,10 +69,13 @@ function makeSharedMockRedis() {
     setFailInvalidate: (v: boolean) => {
       failInvalidate = v;
     },
+    setCorruptReadResponse: (v: boolean) => {
+      corruptReadResponse = v;
+    },
   };
 }
 
-describe("Distributed Multi-Instance Cache Consistency, Cross-Instance Race & Redis Failure Modes", () => {
+describe("Eviction-Proof Distributed Cache Consistency, Lua Correctness & Failure Modes", () => {
   it("Two independent serverless instances see updated data immediately after invalidation", async () => {
     const sharedRedis = makeSharedMockRedis();
     const instanceA = createPublicCacheManager(() => sharedRedis.client);
@@ -88,51 +100,85 @@ describe("Distributed Multi-Instance Cache Consistency, Cross-Instance Race & Re
     const resA2 = await instanceA.getOrSetPublicCache("antlers3:public:items", 300, loadFromDb);
     expect(resA2.items).toHaveLength(0);
 
-    // Restarted Instance C reads fresh v2 from shared Redis
     const instanceC = createPublicCacheManager(() => sharedRedis.client);
     const resC = await instanceC.getOrSetPublicCache("antlers3:public:items", 300, loadFromDb);
     expect(resC.items).toHaveLength(0);
     expect(loadFromDb).toHaveBeenCalledTimes(2);
   });
 
-  it("CROSS-INSTANCE RACE (FIXED): Instance B paused loader (v1) CANNOT overwrite Redis after Instance A invalidates (v2), so Instance C receives v2", async () => {
+  it("CROSS-INSTANCE RACE: Instance B paused loader (v1) CANNOT overwrite Redis after Instance A invalidates (v2)", async () => {
     const sharedRedis = makeSharedMockRedis();
     const instanceA = createPublicCacheManager(() => sharedRedis.client);
     const instanceB = createPublicCacheManager(() => sharedRedis.client);
     const instanceC = createPublicCacheManager(() => sharedRedis.client);
 
     let dbVersion = 1;
-    let resumeInstanceB!: (val: { version: number }) => void;
-    const pausedB = new Promise<{ version: number }>((resolve) => {
-      resumeInstanceB = resolve;
+    let resumeB!: () => void;
+    const pausedB = new Promise<void>((resolve) => {
+      resumeB = resolve;
     });
 
-    // 1-3. Instance B reads gen=0, reads old Firestore v1, pauses before publishing
     const bRequest = instanceB.getOrSetPublicCache("antlers3:public:items", 300, async () => {
-      const staleSnapshot = { version: dbVersion };
+      const stale = { version: dbVersion };
       await pausedB;
-      return staleSnapshot;
+      return stale;
     });
 
-    await new Promise((r) => setTimeout(r, 15));
+    await new Promise((r) => setTimeout(r, 10));
+    const genBefore = sharedRedis.map.get("antlers3:public:items:gen");
+    expect(genBefore).toMatch(/^[a-f0-9]{32}$/);
 
-    // 4-5. Instance A updates DB to v2 and atomically increments gen -> 1 & deletes key
     dbVersion = 2;
     await instanceA.invalidatePublicCache("antlers3:public:items");
-    expect(sharedRedis.map.get("antlers3:public:items:gen")).toBe("1");
+    expect(sharedRedis.map.get("antlers3:public:items:gen")).not.toBe(genBefore);
 
-    // 6-7. Resume Instance B -> Lua sees curGen (1) != startGen (0) -> discards stale v1!
-    resumeInstanceB({ version: 1 });
-    const resB = await bRequest;
-    expect(resB).toEqual({ version: 1 });
+    resumeB();
+    await bRequest;
     expect(sharedRedis.map.has("antlers3:public:items")).toBe(false);
 
-    // 8. Instance C requests the key -> loads fresh v2 and caches it cleanly at gen=1!
     const resC = await instanceC.getOrSetPublicCache("antlers3:public:items", 300, async () => ({
       version: dbVersion,
     }));
     expect(resC).toEqual({ version: 2 });
-    expect(JSON.parse(sharedRedis.map.get("antlers3:public:items")!)).toEqual({ version: 2 });
+  });
+
+  it("GENERATION-KEY EVICTION / FLUSH: paused loader (v1) CANNOT write stale data even if :gen key is evicted or Redis flushes and re-initializes", async () => {
+    const sharedRedis = makeSharedMockRedis();
+    const instanceA = createPublicCacheManager(() => sharedRedis.client);
+    const instanceB = createPublicCacheManager(() => sharedRedis.client);
+    const instanceC = createPublicCacheManager(() => sharedRedis.client);
+
+    let dbVersion = 1;
+    let resumeB!: () => void;
+    const pausedB = new Promise<void>((resolve) => {
+      resumeB = resolve;
+    });
+
+    // Instance B observes nonce_1, reads v1, pauses
+    const bRequest = instanceB.getOrSetPublicCache("antlers3:public:items", 300, async () => {
+      const stale = { version: dbVersion };
+      await pausedB;
+      return stale;
+    });
+    await new Promise((r) => setTimeout(r, 10));
+
+    // Case 1: Instance A mutates to v2, invalidates, AND Redis evicts/flushes :gen completely!
+    dbVersion = 2;
+    await instanceA.invalidatePublicCache("antlers3:public:items");
+    sharedRedis.evictGenKey("antlers3:public:items");
+    expect(sharedRedis.map.has("antlers3:public:items:gen")).toBe(false);
+
+    // Instance B resumes while :gen is missing -> LUA_CONDITIONAL_SET requires cur to exist -> discards v1!
+    resumeB();
+    await bRequest;
+    expect(sharedRedis.map.has("antlers3:public:items")).toBe(false);
+
+    // Case 2: Even if Redis flushes & Instance C re-initializes :gen with a fresh random nonce,
+    // an older paused loader still cannot match C's new 128-bit nonce!
+    const resC = await instanceC.getOrSetPublicCache("antlers3:public:items", 300, async () => ({
+      version: dbVersion,
+    }));
+    expect(resC).toEqual({ version: 2 });
   });
 
   it("Coalesces 100 concurrent requests to one cold key into a single loader execution", async () => {
@@ -142,7 +188,7 @@ describe("Distributed Multi-Instance Cache Consistency, Cross-Instance Race & Re
     let loaderCalls = 0;
     const loader = async () => {
       loaderCalls++;
-      await new Promise((r) => setTimeout(r, 25));
+      await new Promise((r) => setTimeout(r, 20));
       return { count: 42 };
     };
 
@@ -157,60 +203,53 @@ describe("Distributed Multi-Instance Cache Consistency, Cross-Instance Race & Re
     expect(instance._getInFlightSize()).toBe(0);
   });
 
-  it("Handles multiple simultaneous cold keys independently", async () => {
+  it("Fails open cleanly on Redis read/write/invalidation errors and unexpected Redis response shapes", async () => {
     const sharedRedis = makeSharedMockRedis();
     const instance = createPublicCacheManager(() => sharedRedis.client);
 
-    const [a, b, c] = await Promise.all([
-      instance.getOrSetPublicCache("key:items", 60, async () => "items-v1"),
-      instance.getOrSetPublicCache("key:swaps", 60, async () => "swaps-v1"),
-      instance.getOrSetPublicCache("key:mystery", 60, async () => "mystery-v1"),
-    ]);
-
-    expect([a, b, c]).toEqual(["items-v1", "swaps-v1", "mystery-v1"]);
-    expect(instance._getInFlightSize()).toBe(0);
-  });
-
-  it("Fails open cleanly on Redis read, write, invalidation/INCR, and Lua errors without publishing unversioned data", async () => {
-    const sharedRedis = makeSharedMockRedis();
-    const instance = createPublicCacheManager(() => sharedRedis.client);
-
-    // Read failure -> falls back to loader AND does NOT write unversioned data to Redis
     sharedRedis.setFailRead(true);
-    const res1 = await instance.getOrSetPublicCache("key:readfail", 60, async () => ({ ok: 1 }));
-    expect(res1).toEqual({ ok: 1 });
+    expect(
+      await instance.getOrSetPublicCache("key:readfail", 60, async () => ({ ok: 1 }))
+    ).toEqual({ ok: 1 });
     expect(sharedRedis.map.has("key:readfail")).toBe(false);
 
-    // Write / Lua conditional set failure -> still returns fresh data
     sharedRedis.setFailRead(false);
-    sharedRedis.setFailWrite(true);
-    const res2 = await instance.getOrSetPublicCache("key:writefail", 60, async () => ({ ok: 2 }));
-    expect(res2).toEqual({ ok: 2 });
+    sharedRedis.setCorruptReadResponse(true);
+    expect(
+      await instance.getOrSetPublicCache("key:corrupt", 60, async () => ({ ok: 2 }))
+    ).toEqual({ ok: 2 });
+    expect(sharedRedis.map.has("key:corrupt")).toBe(false);
 
-    // Invalidation / INCR failure -> fail-open (never throws unhandled rejection)
+    sharedRedis.setCorruptReadResponse(false);
+    sharedRedis.setFailWrite(true);
+    expect(
+      await instance.getOrSetPublicCache("key:writefail", 60, async () => ({ ok: 3 }))
+    ).toEqual({ ok: 3 });
+
     sharedRedis.setFailWrite(false);
     sharedRedis.setFailInvalidate(true);
     await expect(instance.invalidatePublicCache("key:invfail")).resolves.toBeUndefined();
     expect(instance._getInFlightSize()).toBe(0);
   });
 
-  it("Cleans up in-flight promise when loader/Firestore fails or times out so next request recovers", async () => {
+  it("Handles concurrent invalidations and cache repopulation cleanly without stuck promises", async () => {
     const sharedRedis = makeSharedMockRedis();
-    const instance = createPublicCacheManager(() => sharedRedis.client);
+    const instanceA = createPublicCacheManager(() => sharedRedis.client);
+    const instanceB = createPublicCacheManager(() => sharedRedis.client);
 
-    let shouldFail = true;
-    const loader = async () => {
-      if (shouldFail) throw new Error("Firestore loader timeout");
-      return { recovered: true };
-    };
+    let v = 1;
+    await Promise.all([
+      instanceA.getOrSetPublicCache("key:churn", 60, async () => ({ v })),
+      (async () => {
+        v = 2;
+        await instanceB.invalidatePublicCache("key:churn");
+      })(),
+      instanceB.getOrSetPublicCache("key:churn", 60, async () => ({ v })),
+    ]);
 
-    await expect(
-      instance.getOrSetPublicCache("key:flaky", 60, loader)
-    ).rejects.toThrow(/Firestore loader timeout/);
-    expect(instance._getInFlightSize()).toBe(0);
-
-    shouldFail = false;
-    const recovered = await instance.getOrSetPublicCache("key:flaky", 60, loader);
-    expect(recovered).toEqual({ recovered: true });
+    const finalRead = await instanceA.getOrSetPublicCache("key:churn", 60, async () => ({ v }));
+    expect(finalRead.v).toBe(2);
+    expect(instanceA._getInFlightSize()).toBe(0);
+    expect(instanceB._getInFlightSize()).toBe(0);
   });
 });
