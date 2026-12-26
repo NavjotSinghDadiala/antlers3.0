@@ -2,10 +2,35 @@ import { Redis } from "@upstash/redis";
 import { logger } from "@/lib/logger";
 
 export interface PublicCacheRedisLike {
-  get<T>(key: string): Promise<T | null>;
-  set(key: string, value: unknown, opts?: { ex?: number }): Promise<unknown>;
-  del(key: string): Promise<unknown>;
+  eval<TData = unknown>(
+    script: string,
+    keys: string[],
+    args: (string | number)[]
+  ): Promise<TData>;
 }
+
+const LUA_READ_WITH_GEN = `
+local val = redis.call('GET', KEYS[1])
+local gen = redis.call('GET', KEYS[2])
+if not gen then gen = '0' end
+return { val, tostring(gen) }
+`;
+
+const LUA_CONDITIONAL_SET = `
+local cur = redis.call('GET', KEYS[2])
+if not cur then cur = '0' end
+if tostring(cur) == tostring(ARGV[1]) then
+  redis.call('SET', KEYS[1], ARGV[2], 'EX', tonumber(ARGV[3]))
+  return 1
+end
+return 0
+`;
+
+const LUA_INVALIDATE = `
+local nextGen = redis.call('INCR', KEYS[2])
+redis.call('DEL', KEYS[1])
+return tostring(nextGen)
+`;
 
 let redisClient: Redis | null = null;
 
@@ -30,18 +55,25 @@ function getDefaultRedisClient(): PublicCacheRedisLike | null {
   return redisClient;
 }
 
+function genKeyFor(key: string): string {
+  return `${key}:gen`;
+}
+
 /**
- * Creates an isolated per-instance public cache coordinator backed by shared Redis L2.
+ * Creates an isolated per-instance public cache coordinator backed by shared Redis L2
+ * with atomic Lua distributed generation checks.
  *
- * Architectural guarantees for multi-instance serverless (Vercel):
- * 1. NO cross-instance stale L1 memory cache: Redis L2 is the single shared cache tier,
- *    so invalidating a key on Instance A immediately invalidates reads on Instance B.
- * 2. Per-instance single-flight coalescing (`inFlight`): 100 concurrent cold misses on
- *    one instance execute `loader()` once, eliminating cache stampedes.
- * 3. Invalidation-epoch guard: if `invalidatePublicCache(key)` runs while `loader()` is
- *    in flight, the stale result is NOT written back to Redis (prevents 300s poisoning).
- * 4. Strict fail-open: Redis outages, timeouts, or serialization errors never crash
- *    requests or leave stuck promises in `inFlight`.
+ * Guarantees (when Redis coordination is reachable):
+ * 1. Cross-instance immediate invalidation: NO local L1 cache; `LUA_INVALIDATE`
+ *    atomically increments `${key}:gen` and deletes `${key}` in Redis.
+ * 2. Cross-instance stale-write prevention: `LUA_CONDITIONAL_SET` atomically verifies
+ *    `${key}:gen` is still equal to the generation observed before `loader()` ran.
+ *    A paused loader on Instance B CANNOT overwrite Redis after Instance A invalidates.
+ * 3. Per-instance single-flight coalescing (`inFlight`): 100 concurrent cold misses
+ *    on one instance execute `loader()` once.
+ * 4. Strict fail-open: Redis read/write/delete/Lua/timeout errors never break requests
+ *    or leave stuck promises. When Redis is unavailable, requests fall back directly to
+ *    `loader()` (and skip unversioned writes so stale data is not published).
  *
  * NEVER use for auth sessions, RBAC roles, or private user data.
  */
@@ -49,7 +81,7 @@ export function createPublicCacheManager(
   getClient: () => PublicCacheRedisLike | null
 ) {
   const inFlight = new Map<string, Promise<unknown>>();
-  const invalidationEpoch = new Map<string, number>();
+  const localEpoch = new Map<string, number>();
 
   async function getOrSetPublicCache<T>(
     key: string,
@@ -61,36 +93,61 @@ export function createPublicCacheManager(
       return pending as Promise<T>;
     }
 
-    const startEpoch = invalidationEpoch.get(key) ?? 0;
+    const startLocalEpoch = localEpoch.get(key) ?? 0;
+    const gKey = genKeyFor(key);
 
     const work = (async (): Promise<T> => {
       const client = getClient();
+      let distributedStartGen: string | null = null;
+
       if (client) {
         try {
-          const cached = await client.get<T>(key);
+          const result = await client.eval<[unknown, string | number]>(
+            LUA_READ_WITH_GEN,
+            [key, gKey],
+            []
+          );
+          const rawVal = Array.isArray(result) ? result[0] : null;
+          const genVal = Array.isArray(result) ? result[1] : "0";
+          distributedStartGen = String(genVal ?? "0");
+
           if (
-            cached !== null &&
-            cached !== undefined &&
-            (invalidationEpoch.get(key) ?? 0) === startEpoch
+            rawVal !== null &&
+            rawVal !== undefined &&
+            (localEpoch.get(key) ?? 0) === startLocalEpoch
           ) {
-            return cached;
+            if (typeof rawVal === "string") {
+              return JSON.parse(rawVal) as T;
+            }
+            return rawVal as T;
           }
         } catch (error) {
           logger.warn("Redis cache read failed; falling back to origin", {
             key,
             error: error instanceof Error ? error.message : String(error),
           });
+          distributedStartGen = null;
         }
       }
 
       const fresh = await loader();
 
-      // Only write to shared Redis if the key was NOT invalidated while loader() was running
-      if (client && (invalidationEpoch.get(key) ?? 0) === startEpoch) {
+      // Publish ONLY if Redis generation was observed cleanly AND neither local nor
+      // distributed generation changed while loader() was running.
+      if (
+        client &&
+        distributedStartGen !== null &&
+        (localEpoch.get(key) ?? 0) === startLocalEpoch
+      ) {
         try {
-          await client.set(key, fresh, { ex: ttlSeconds });
+          const serialized = JSON.stringify(fresh);
+          await client.eval<number>(
+            LUA_CONDITIONAL_SET,
+            [key, gKey],
+            [distributedStartGen, serialized, ttlSeconds]
+          );
         } catch (error) {
-          logger.warn("Redis cache write failed", {
+          logger.warn("Redis cache conditional write failed", {
             key,
             error: error instanceof Error ? error.message : String(error),
           });
@@ -111,14 +168,14 @@ export function createPublicCacheManager(
   }
 
   async function invalidatePublicCache(key: string): Promise<void> {
-    invalidationEpoch.set(key, (invalidationEpoch.get(key) ?? 0) + 1);
+    localEpoch.set(key, (localEpoch.get(key) ?? 0) + 1);
     inFlight.delete(key);
 
     const client = getClient();
     if (!client) return;
 
     try {
-      await client.del(key);
+      await client.eval<string>(LUA_INVALIDATE, [key, genKeyFor(key)], []);
     } catch (error) {
       logger.warn("Redis cache invalidation failed", {
         key,
