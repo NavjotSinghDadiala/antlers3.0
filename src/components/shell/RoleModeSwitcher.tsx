@@ -111,8 +111,8 @@ export function RoleModeSwitcher({
             }
             className={
               isPill
-                ? "absolute inset-0 rounded-full bg-white shadow-xs dark:bg-[#ecc086]"
-                : "absolute inset-0 rounded-lg bg-white shadow-xs dark:bg-[#ecc086]"
+                ? "absolute inset-0 rounded-full bg-[#FFFFFF] shadow-xs dark:!bg-[#ecc086]"
+                : "absolute inset-0 rounded-lg bg-[#FFFFFF] shadow-xs dark:!bg-[#ecc086]"
             }
           />
         ) : null}

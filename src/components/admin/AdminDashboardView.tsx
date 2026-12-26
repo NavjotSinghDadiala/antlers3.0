@@ -252,29 +252,29 @@ export function AdminDashboardView({
 
   return (
     <div className="antlers-workspace min-h-dvh text-[#29332D] dark:text-[#faf6f1]">
-      {/* Distinct Editorial Admin Console Header (Deep Slate-Charcoal + Sage Accent) */}
-      <header className="border-b border-[#2a312c] bg-[#171b18] text-[#f8f6f2]">
+      {/* Distinct Editorial Admin Console Header (Organic Light / Deep Slate-Charcoal Dark) */}
+      <header className="border-b border-[#E8E8DF] bg-white text-[#29332D] dark:border-[#2a312c] dark:bg-[#171b18] dark:text-[#f8f6f2]">
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7ea384]/40 bg-[#2f523e]/45 px-3 py-0.5 text-[11px] font-semibold text-[#c4e0c9]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A9BCA0] bg-[#E9F1E7] px-3 py-0.5 text-[11px] font-semibold text-[#244B38] dark:border-[#7ea384]/40 dark:bg-[#2f523e]/45 dark:text-[#c4e0c9]">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Admin Mode · Verified Allowlist</span>
                 </span>
-                <span className="text-xs text-[#a6b0a8]">{adminEmail}</span>
+                <span className="text-xs text-[#737D74] dark:text-[#a6b0a8]">{adminEmail}</span>
               </div>
-              <h1 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold tracking-tight sm:text-3xl">
+              <h1 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold tracking-tight text-[#29332D] dark:text-[#f8f6f2] sm:text-3xl">
                 Antlers Administration
               </h1>
-              <p className="mt-1 text-xs text-[#a6b0a8]">
+              <p className="mt-1 text-xs text-[#5B665E] dark:text-[#a6b0a8]">
                 Signed in as {adminDisplayName}. Every mutation is revalidated
                 server-side via Firebase session cookies.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <RoleModeSwitcher tone="dark" />
+              <RoleModeSwitcher tone="light" />
               <SignOutButton />
             </div>
           </div>
@@ -283,7 +283,7 @@ export function AdminDashboardView({
           <nav
             role="tablist"
             aria-label="Admin Console Sections"
-            className="no-scrollbar mt-7 flex gap-1 overflow-x-auto border-t border-white/10 pt-3"
+            className="no-scrollbar mt-7 flex gap-1 overflow-x-auto border-t border-[#E8E8DF] pt-3 dark:border-white/10"
           >
             {ADMIN_TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -296,8 +296,8 @@ export function AdminDashboardView({
                   onClick={() => setActiveTab(tab.id)}
                   className={`relative shrink-0 cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                     active
-                      ? "text-[#f8f6f2]"
-                      : "text-[#a6b0a8] hover:bg-white/[0.06] hover:text-[#f8f6f2]"
+                      ? "text-[#244B38] dark:text-[#f8f6f2]"
+                      : "text-[#5B665E] hover:bg-[#E9F1E7]/70 hover:text-[#244B38] dark:text-[#a6b0a8] dark:hover:bg-white/[0.06] dark:hover:text-[#f8f6f2]"
                   }`}
                 >
                   {active ? (
@@ -308,7 +308,7 @@ export function AdminDashboardView({
                           ? { duration: 0.1 }
                           : ANTLERS_SIDEBAR_SPRING
                       }
-                      className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#7ea384]"
+                      className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#244B38] dark:bg-[#7ea384]"
                     />
                   ) : null}
                   <span>{tab.label}</span>
