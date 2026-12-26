@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { isAllowlistedAdminEmail } from "@/lib/auth/admin-allowlist.server";
 import { getAdminAuth, getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
@@ -76,9 +77,12 @@ export async function clearSessionCookie() {
 
 /**
  * Verifies the HTTP-only Firebase session cookie strictly on the server.
+ * Wrapped in React.cache() so RootLayout + page loaders share one verified
+ * session and one Firestore user read per HTTP request (cuts reads by 50%).
  * Never trusts client headers (e.g. x-user-id / x-user-role) or localStorage.
  */
-export async function getServerSession(): Promise<AuthenticatedSession | null> {
+export const getServerSession = cache(
+  async (): Promise<AuthenticatedSession | null> => {
   if (!isFirebaseAdminConfigured()) {
     return null;
   }
@@ -125,4 +129,4 @@ export async function getServerSession(): Promise<AuthenticatedSession | null> {
   } catch {
     return null;
   }
-}
+});

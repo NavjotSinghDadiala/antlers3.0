@@ -1,4 +1,5 @@
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import { getPublicSwapEvents } from "@/lib/swaps/public-swaps.server";
 import type { BorrowRecord, SharedItem, SwapEvent, SwapItem } from "@/types/domain";
 
 export interface UserNotificationItem {
@@ -82,7 +83,7 @@ export async function getUserDashboardData(params: {
     swapItemsSnap,
     outgoingSwapsSnap,
     incomingSwapsSnap,
-    swapEventsSnap,
+    publicSwapEventsResult,
     notificationsSnap,
   ] = await Promise.all([
     db.collection("users").doc(params.uid).get().catch(() => null),
@@ -92,7 +93,7 @@ export async function getUserDashboardData(params: {
     db.collection("swapItems").where("ownerId", "==", params.uid).limit(30).get().catch(() => null),
     db.collection("swaps").where("proposerId", "==", params.uid).limit(30).get().catch(() => null),
     db.collection("swaps").where("recipientId", "==", params.uid).limit(30).get().catch(() => null),
-    db.collection("swapEvents").orderBy("createdAt", "desc").limit(6).get().catch(() => null),
+    getPublicSwapEvents().catch(() => ({ events: [] as SwapEvent[], status: "error" as const })),
     db.collection("notifications").where("userId", "==", params.uid).limit(20).get().catch(() => null),
   ]);
 
@@ -157,21 +158,7 @@ export async function getUserDashboardData(params: {
     };
   });
 
-  const upcomingSwapEvents: SwapEvent[] = (swapEventsSnap?.docs ?? []).map((doc) => {
-    const d = doc.data();
-    return {
-      id: doc.id,
-      name: safeString(d.name, "Swap Event"),
-      description: safeString(d.description),
-      status: safeString(d.status, "PENDING").toUpperCase() as SwapEvent["status"],
-      isWeekly: Boolean(d.isWeekly),
-      scheduledDay: typeof d.scheduledDay === "string" ? d.scheduledDay : undefined,
-      maxParticipants: typeof d.maxParticipants === "number" ? d.maxParticipants : 0,
-      approvedParticipantCount:
-        typeof d.approvedParticipantCount === "number" ? d.approvedParticipantCount : 0,
-      createdAt: safeString(d.createdAt),
-    };
-  });
+  const upcomingSwapEvents: SwapEvent[] = publicSwapEventsResult.events.slice(0, 6);
 
   const mySwapProposals: UserSwapProposal[] = [
     ...(incomingSwapsSnap?.docs ?? []).map((doc) => {

@@ -32,7 +32,7 @@ export const getPublicApprovedItems = cache(
     try {
       const items = await getOrSetPublicCache<Item[]>(
         PUBLIC_ITEMS_CACHE_KEY,
-        60,
+        300,
         async () => {
           const db = getAdminDb();
           const snapshot = await db

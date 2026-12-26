@@ -24,7 +24,7 @@ export const getPublicSwapEvents = cache(
     try {
       const events = await getOrSetPublicCache<SwapEvent[]>(
         PUBLIC_SWAP_EVENTS_CACHE_KEY,
-        60,
+        300,
         async () => {
           const db = getAdminDb();
           const snapshot = await db

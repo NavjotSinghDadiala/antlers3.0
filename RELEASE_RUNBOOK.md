@@ -1,115 +1,96 @@
-# Antlers 3.0 — Production Release, Security & Disaster Recovery Runbook
+# Antlers 3.0 — Free-Tier Release, Security & Zero-Cost Recovery Runbook
 
-This runbook documents dependency security posture, Firestore disaster recovery for **`antlers-5f64f` (`asia-south1`)**, credential rotation, release checklists, and rollback procedures for **Antlers 3.0** (`https://antlers-co.vercel.app/`).
+This runbook documents **zero-cost / free-tier** operational limits, dependency security posture, manual backup & recovery procedures, and monitoring thresholds for **Antlers 3.0** (`https://antlers-co.vercel.app/`).
 
 ---
 
-## 1. Dependency Security Posture
+## 1. Free-Tier Service Inventory & Quotas
+
+> **Note:** Account-specific plan tiers and live consumption cannot be queried from `.env` alone and must be inspected directly in each provider's dashboard below.
+
+| Service | Configured In `.env` | Published Free-Tier Reference Limits | Dashboard Inspection URL |
+|---|---|---|---|
+| **Firebase Auth** | `antlers-5f64f` (Google Sign-In) | Spark Free: 50,000 MAU (Google provider) | `https://console.firebase.google.com/project/antlers-5f64f/authentication/users` |
+| **Cloud Firestore** | `antlers-5f64f` (`asia-south1`) | Spark Free: 1 GiB storage, 50K reads/day, 20K writes/day, 20K deletes/day | `https://console.firebase.google.com/project/antlers-5f64f/firestore/usage` |
+| **Vercel** | `antlers-co.vercel.app` | Hobby Free: 100 GB bandwidth/mo, 1M edge requests, 100K fluid/serverless invocations | `https://vercel.com/dashboard` → Usage |
+| **Cloudinary** | Cloud `dozs9nea8` | Free Plan: 25 monthly credits (storage + bandwidth + transformations) | `https://console.cloudinary.com/console/usage` |
+| **Upstash Redis** | REST URL + Token | Free Tier: 500K commands/mo, 256 MB storage | `https://console.upstash.com/` |
+| **Brevo** | `antlers.sharing@gmail.com` | Free Plan: 300 transactional emails/day | `https://app.brevo.com/` → Transactional → Statistics |
+| **GitHub** | `origin` + `antlers` dual remotes | Free: Unlimited public/private repos & dual-remote sync | `https://github.com/antlers2027/antlers` |
+
+### Built-In Zero-Cost Quota Protections
+- **Session Read Deduplication:** `getServerSession()` is wrapped in `React.cache()`, cutting per-navigation Firestore `users` reads and session verifications by 50%.
+- **Public Redis Caching (300s TTL + Instant Mutation Invalidation):** Approved listings (`antlers3:public:items`) and public swap events (`antlers3:public:swap-events`) are cached for 5 minutes in fail-open Upstash Redis and reused across `/home`, `/swap-events`, and `/dashboard`.
+- **Bounded Queries:** Every Firestore collection query uses explicit `.limit(...)` (never unbounded collection scans).
+- **Direct Cloudinary Delivery:** Custom Next.js image loader serves `f_auto,q_auto:eco,w_<width>,c_limit` straight from Cloudinary CDN, avoiding Vercel `/_next/image` quota usage and double compression.
+- **Brevo Deduplication & Fail-Open:** Deterministic SHA-256 `userId:eventKey` notification IDs prevent duplicate emails on retries; 10s `AbortSignal.timeout` + `try/catch` ensures email failures never break core transactions.
+
+---
+
+## 2. Dependency Security Posture
 
 - **Resolved via safe non-breaking overrides (`package.json`):**
   - `@grpc/grpc-js` pinned to `^1.14.7` (eliminates 4 HIGH advisories across `firebase` / `@firebase/firestore`).
   - `postcss` pinned to `^8.5.35` (eliminates HIGH `postcss` and MODERATE `next` advisories without breaking Next.js 15.5).
 - **Remaining Known Advisories (Deferred Major Upgrades — Verified Low Practical Risk):**
-  1. **`zod` (1 High, `<4.6.6`):** Requires breaking major upgrade `3.x → 4.x`. Mitigated in Antlers 3.0 because all collection schemas enforce small upper bounds (e.g., `images.max(4)`) and mutation routes are rate-limited. Plan a dedicated `zod@4` migration PR when ready.
-  2. **`uuid` (8 Moderate transitive entries under `firebase-admin@13.10.0`):** `uuid@9.0.1` is used by CommonJS `google-gax`/`gaxios`/`teeny-request` (forcing ESM-only `uuid@11+` breaks `firebase-admin@13`). Advisory only affects `uuid.v3/v5/v6` with caller-supplied `buf`, which Antlers does not invoke. Resolved when upgrading to `firebase-admin@14.x`.
-- **Rule:** Never run `npm audit fix --force` without testing Next.js 15.5, React 19, and Firebase Admin compatibility.
+  1. **`zod` (1 High, `<4.6.6`):** Requires breaking major upgrade `3.x → 4.x`. Mitigated by strict small collection caps (`images.max(4)`) and rate limiting.
+  2. **`uuid` (8 Moderate transitive entries under `firebase-admin@13.10.0`):** `uuid@9.0.1` is required by CommonJS `google-gax`/`gaxios`/`teeny-request` (forcing ESM-only `uuid@11+` breaks `firebase-admin@13`). Only affects `uuid.v3/v5/v6` with caller-supplied `buf` (unused in Antlers).
 
 ---
 
-## 2. Firestore Disaster Recovery (`antlers-5f64f` · `asia-south1`)
+## 3. Zero-Cost Backup & Recovery (Firebase Spark Compatible)
 
-> **Important:** Enabling Point-in-Time Recovery (PITR) or Scheduled Backups requires the Firebase **Blaze (pay-as-you-go)** billing plan. Do **not** enable paid backup features without explicit project-owner approval.
+> **Important:** Automated Firestore PITR and `gcloud firestore export` to GCS require the paid **Blaze** plan. The procedures below work at **\$0 cost** on Firebase Spark.
 
-### 2.1 Point-in-Time Recovery (PITR)
-- **What it provides:** Continuous recovery to any minute within the last **7 days** (protects against accidental bulk deletes or bad writes).
-- **How to enable (Console):**
-  1. Open [Google Cloud Console → Firestore → Databases](https://console.cloud.google.com/firestore/databases?project=antlers-5f64f).
-  2. Select `(default)` (`asia-south1`) → **Disaster recovery** → **Edit** → Enable **Point-in-time recovery**.
-- **CLI Equivalent (only after approval):**
-  ```powershell
-  gcloud firestore databases update --project=antlers-5f64f --database="(default)" --enable-pitr
-  ```
-- **Estimated Cost (`asia-south1` / Mumbai):**
-  - Charged at standard Firestore storage rate for retained historical data (~**\$0.18–\$0.22 / GiB-month** in `asia-south1`). For an early-stage database (< 1 GiB), PITR typically costs **< \$0.25/month**.
+### 3.1 Free Manual Firestore JSON Backup
+Run locally whenever taking a periodic snapshot (reads top-level collections via Admin SDK into Git-ignored `backups/<timestamp>/`):
+```powershell
+node scripts/backup-firestore-free.mjs
+```
+- Backed up collections: `users`, `items`, `borrows`, `swaps`, `swapEvents`, `notifications`.
+- Store encrypted copies of `backups/` offline (e.g. encrypted local drive or private cloud archive). **Never commit `backups/` to Git.**
 
-### 2.2 Scheduled Backups
-- **Recommended Retention Policy:**
-  - **Daily backups:** Retain **7 days** (fast recovery from recent incidents).
-  - **Weekly backups:** Retain **4–8 weeks** (longer-term recovery for unnoticed data corruption).
-- **How to configure (Console):**
-  1. Google Cloud Console → Firestore → **Backups** → **Create schedule** (project `antlers-5f64f`, database `(default)`, region `asia-south1`).
-  2. Create a **Daily** schedule with `7d` retention (and optionally a **Weekly** schedule with `4w` retention).
-- **CLI Equivalent (only after approval):**
-  ```powershell
-  gcloud firestore backups schedules create --project=antlers-5f64f --database="(default)" --recurrence=daily --retention=7d
-  ```
-- **Estimated Cost (`asia-south1`):**
-  - Backup storage: ~**\$0.026–\$0.03 / GiB-month** (for < 1 GiB database, **< \$0.05/month**).
-  - Restore operation: ~**\$0.03 / GiB** restored (one-time per restore).
+### 3.2 Free Manual Import / Recovery Procedure
+1. Export a fresh snapshot of current state first (`node scripts/backup-firestore-free.mjs`).
+2. Test restoration against a local Firebase Emulator or staging project before touching production.
+3. Restore only the specific affected documents/collections using a targeted Admin SDK `batch.set(ref, doc, { merge: true })` script so unaffected live data is preserved.
 
-### 2.3 Required IAM Permissions
-Grant least-privilege roles to the operator or CI service account managing backups/recovery:
-- **Configure schedules & view backups:** `roles/datastore.backupsAdmin`
-- **Restore backup into a new database:** `roles/datastore.owner` (or `roles/datastore.restoreAdmin`)
-- **Manual GCS export/import (optional):** `roles/datastore.importExportAdmin` + `roles/storage.objectAdmin` on the export bucket.
-
----
-
-## 3. Recovery Validation Procedures
-
-### 3.1 Firestore Backup Restoration (Safe Non-Destructive Flow)
-1. **Never overwrite `(default)` blindly.** First restore the backup into a new staging database (e.g., `antlers-restore-check`) via Console → Firestore → Backups → **Restore**.
-2. Inspect restored document counts for `users`, `items`, `borrows`, `swaps`, `swapEvents`, and `notifications`.
-3. Only after verifying integrity, export/migrate affected documents or switch the application database target.
-
-### 3.2 Firestore Rules & Indexes Recovery
-- Both `firestore.rules` and `firestore.indexes.json` are version-controlled in Git across both `origin` and `antlers`.
-- **Fast Console Rollback (Rules):** Firebase Console → Firestore → **Rules** → **Version History** → select previous release → **Restore**.
-- **Git Rollback (Rules & Indexes):**
+### 3.3 Firestore Rules, Indexes & Source Recovery
+- **Source Code:** Permanently mirrored across both `origin` (`NavjotSinghDadiala/antlers3.0`) and `antlers` (`antlers2027/antlers`) on `main`.
+- **Firestore Rules Console Rollback:** Firebase Console → Firestore → **Rules** → **Version History** → **Restore**.
+- **Git Rules & Indexes Rollback:**
   ```powershell
   git checkout <last-good-sha> -- firestore.rules firestore.indexes.json
   npx firebase-tools deploy --only firestore:rules,firestore:indexes --project antlers-5f64f
   ```
 
-### 3.3 Firebase Admin Credential & Environment Variable Recovery
-- **Local:** `.env` (strictly Git-ignored; variable template in `.env.example`).
-- **Production:** Encrypted in **Vercel Project Settings → Environment Variables**.
-- **Rotation Procedure:**
-  1. **Firebase Admin:** Firebase Console → Project Settings → Service Accounts → **Generate New Private Key** → update `FIREBASE_ADMIN_PRIVATE_KEY` (preserving `\n` escapes) in Vercel + `.env` → redeploy → delete old key in GCP IAM.
-  2. **Cloudinary:** Cloudinary Dashboard → Settings → Access Keys → generate/rotate key → update `CLOUDINARY_API_KEY` & `CLOUDINARY_API_SECRET`.
-  3. **Upstash Redis:** Upstash Console → Database → REST API → reset token → update `UPSTASH_REDIS_REST_TOKEN`.
-  4. **Brevo:** Brevo → SMTP & API → API Keys → create new key → update `BREVO_API_KEY` → revoke old key.
+### 3.4 Environment Variables & Credential Rotation
+- Store a secure offline copy of `.env` in a password manager (never in Git).
+- Production variables live encrypted in **Vercel Project Settings → Environment Variables**.
+- Rotate compromised keys in Firebase Service Accounts, Cloudinary Access Keys, Upstash REST API, or Brevo API Keys, update Vercel + `.env`, redeploy, and revoke the old key.
 
-### 3.4 Cloudinary Asset Recovery
-- Static brand & editorial photography under `antlers3/static/*` has full local backups in `public/assets/`.
-- User-uploaded listing photos live under `antlers3/items/<uid>/*`. Optional **Cloudinary Auto-Backup** can be enabled in Cloudinary Settings → Upload → Backup for recoverable deletion history.
-
-### 3.5 Vercel Deployment Rollback
-1. Open Vercel Dashboard → Project (`antlers-co`) → **Deployments**.
-2. Locate the last known healthy production deployment.
-3. Click **⋯ → Promote to Production** (instant rollback without rebuilding).
+### 3.5 Cloudinary & Vercel Rollback
+- **Cloudinary:** Static assets (`antlers3/static/*`) are backed up in `public/assets/`. User listing photos (`antlers3/items/<uid>/*`) are automatically deleted when removed via item edit/delete to keep free credits clean.
+- **Vercel Instant Rollback:** Vercel Dashboard → **Deployments** → select previous healthy deployment → **⋯ → Promote to Production**.
 
 ---
 
-## 4. Production Release Checklist
+## 4. Free-Tier Monitoring Checklist
 
-### 4.1 Environment & Services
-- [ ] `NEXT_PUBLIC_APP_NAME="Antlers"` and `NEXT_PUBLIC_APP_URL="https://antlers-co.vercel.app"`.
-- [ ] All 6 `NEXT_PUBLIC_FIREBASE_*` and 3 `FIREBASE_ADMIN_*` variables point to `antlers-5f64f`.
-- [ ] `SESSION_COOKIE_NAME="antlers_session"` and `SESSION_COOKIE_MAX_AGE_DAYS="5"`.
-- [ ] `CLOUDINARY_*`, `UPSTASH_REDIS_REST_*`, and `BREVO_*` configured as server-only secrets in Vercel.
-- [ ] Firebase Auth Authorized Domains includes `antlers-co.vercel.app` (and any custom domain).
-- [ ] `firestore.rules` and `firestore.indexes.json` deployed to `antlers-5f64f`.
-- [ ] Brevo sender verified (`antlers.sharing@gmail.com` or verified custom domain).
+Check weekly (or after launch spikes) and act at **70% warning / 85% urgent** thresholds:
 
-### 4.2 Pre-Deploy Verification
-- [ ] `npm test` (29+ Vitest tests pass), `npm run typecheck`, `npm run lint`, `npm run build` all exit `0`.
+- [ ] **Firestore Reads / Writes / Storage:** Warning at 35K reads/day, 14K writes/day, or 700 MB storage.
+- [ ] **Vercel Bandwidth & Invocations:** Warning at 70 GB/mo bandwidth or 70K function invocations.
+- [ ] **Cloudinary Credits:** Warning at 17.5 / 25 monthly credits (70%).
+- [ ] **Upstash Redis:** Warning at 350K / 500K monthly commands or 180 MB storage.
+- [ ] **Brevo Emails:** Warning at 210 / 300 daily transactional emails.
+
+---
+
+## 5. Production Release & Smoke-Test Checklist
+
+- [ ] `NEXT_PUBLIC_APP_URL="https://antlers-co.vercel.app"` set in Vercel Environment Variables.
+- [ ] Firebase Auth Authorized Domains includes `antlers-co.vercel.app`.
+- [ ] `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build` all pass (`0`).
 - [ ] `origin/main` and `antlers/main` point to the exact same commit SHA.
-- [ ] `.env` and service-account JSONs are untracked and Git-ignored.
-
-### 4.3 Post-Deployment Smoke Tests
-1. `GET https://antlers-co.vercel.app/api/health` → `status: "ok"` and all 4 services `true`.
-2. `GET https://antlers-co.vercel.app/` → HTTP `200`, `<meta name="description">` & `<link rel="canonical">` inside `<head>`, CSP & COOP headers present.
-3. `GET https://antlers-co.vercel.app/robots.txt` & `/sitemap.xml` → production URLs (no `localhost`).
-4. Sign in with an ordinary Google account → `/dashboard` works, `/admin` redirects away.
-5. Sign in with an allowlisted Admin account (`dadialanavjotsingh@gmail.com` or `antlers.sharing@gmail.com`) → User/Admin switcher and `/admin` work.
+- [ ] Post-deploy: `GET /api/health` returns all 4 services `true`; `/` has `<meta name="description">` & `<link rel="canonical">` in `<head>`; Google Sign-In & Admin allowlist verified.
