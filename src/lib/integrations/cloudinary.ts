@@ -127,8 +127,15 @@ export function isTrustedCloudinaryUrl(url: string): boolean {
   return url.startsWith(`https://res.cloudinary.com/${cloudName}/image/upload/`);
 }
 
+export function isSafeCloudinaryPublicId(publicId: string): boolean {
+  if (!publicId || publicId.includes("..") || publicId.length > 240) {
+    return false;
+  }
+  return /^antlers3\/[a-zA-Z0-9/_-]+$/.test(publicId);
+}
+
 export async function deleteCloudinaryAsset(publicId: string): Promise<void> {
-  if (!publicId || !isCloudinaryConfigured()) return;
+  if (!isSafeCloudinaryPublicId(publicId) || !isCloudinaryConfigured()) return;
   try {
     configureCloudinary();
     await cloudinary.uploader.destroy(publicId, {

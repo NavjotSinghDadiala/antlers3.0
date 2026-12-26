@@ -4,6 +4,15 @@ export function isBrevoConfigured(): boolean {
   return Boolean(process.env.BREVO_API_KEY && process.env.BREVO_SENDER_EMAIL);
 }
 
+export function sanitizeEmailSubject(subject: string): string {
+  return subject.replace(/[\r\n]+/g, " ").trim().slice(0, 200);
+}
+
+export function isSafeRecipientEmail(email: string): boolean {
+  if (!email || /[\r\n\s]/.test(email) || email.length > 254) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 export async function sendTransactionalEmail(params: {
   toEmail: string;
   subject: string;
@@ -15,6 +24,16 @@ export async function sendTransactionalEmail(params: {
 
   if (!apiKey || !senderEmail) {
     logger.warn("Brevo is not configured; skipping transactional email.");
+    return { sent: false };
+  }
+
+  if (!isSafeRecipientEmail(params.toEmail)) {
+    logger.warn("Rejected unsafe transactional email recipient.");
+    return { sent: false };
+  }
+
+  const safeSubject = sanitizeEmailSubject(params.subject);
+  if (!safeSubject) {
     return { sent: false };
   }
 
@@ -30,7 +49,7 @@ export async function sendTransactionalEmail(params: {
       body: JSON.stringify({
         sender: { email: senderEmail, name: senderName },
         to: [{ email: params.toEmail }],
-        subject: params.subject,
+        subject: safeSubject,
         htmlContent: params.htmlContent,
       }),
     });

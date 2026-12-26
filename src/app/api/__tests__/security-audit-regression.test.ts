@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { assertSameOrigin } from "@/lib/api/origin";
 import { parseJsonBody } from "@/lib/api/validation";
+import { isSafeRecipientEmail, sanitizeEmailSubject } from "@/lib/integrations/brevo";
+import { isSafeCloudinaryPublicId } from "@/lib/integrations/cloudinary";
+import { getOrSetPublicCache, invalidatePublicCache } from "@/lib/integrations/redis";
+import { escapeHtml } from "@/lib/notifications/notify.server";
 import nextConfig from "../../../../next.config";
 
 describe("Security Audit Remediation Regression Tests", () => {
@@ -70,5 +74,52 @@ describe("Security Audit Remediation Regression Tests", () => {
 
     const apiCacheRule = headers?.find((h) => h.source.includes("mystery-box"));
     expect(apiCacheRule?.headers[0]?.value).toBe("no-store, private");
+  });
+
+  it("SEC-008: prevents email CRLF header injection and escapes HTML/XSS in notification emails", () => {
+    expect(sanitizeEmailSubject("Hello\r\nBcc: attacker@evil.com\nSubject: Fake")).toBe(
+      "Hello Bcc: attacker@evil.com Subject: Fake"
+    );
+    expect(isSafeRecipientEmail("victim@example.com\r\nBcc: evil@example.com")).toBe(false);
+    expect(isSafeRecipientEmail("valid.user@example.com")).toBe(true);
+    expect(escapeHtml('<script>alert("xss")</script>')).toBe(
+      "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;"
+    );
+  });
+
+  it("SEC-009: blocks Cloudinary publicId path traversal and out-of-namespace deletion attempts", () => {
+    expect(isSafeCloudinaryPublicId("antlers3/mystery-box/abc_123")).toBe(true);
+    expect(isSafeCloudinaryPublicId("antlers3/items/uid1/photo-1")).toBe(true);
+    expect(isSafeCloudinaryPublicId("antlers3/../other-tenant/secret")).toBe(false);
+    expect(isSafeCloudinaryPublicId("other-app/prod/banner")).toBe(false);
+    expect(isSafeCloudinaryPublicId("")).toBe(false);
+  });
+
+  it("PERF-CACHE-001: getOrSetPublicCache coalesces concurrent misses (single-flight) and clears L1 on invalidatePublicCache", async () => {
+    const key = `antlers3:test:singleflight:${Date.now()}`;
+    let calls = 0;
+    const loader = vi.fn(async () => {
+      calls++;
+      await new Promise((r) => setTimeout(r, 20));
+      return { version: calls };
+    });
+
+    // 10 concurrent misses should invoke loader() exactly ONCE
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () => getOrSetPublicCache(key, 60, loader))
+    );
+    expect(calls).toBe(1);
+    expect(results.every((r) => r.version === 1)).toBe(true);
+
+    // L1 hit serves immediately without re-running loader
+    const warm = await getOrSetPublicCache(key, 60, loader);
+    expect(warm.version).toBe(1);
+    expect(calls).toBe(1);
+
+    // Invalidation clears L1 immediately
+    await invalidatePublicCache(key);
+    const refreshed = await getOrSetPublicCache(key, 60, loader);
+    expect(refreshed.version).toBe(2);
+    expect(calls).toBe(2);
   });
 });

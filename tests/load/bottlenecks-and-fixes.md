@@ -13,7 +13,11 @@
    - `getAdminDashboardData` executes 4 bounded parallel queries (`limit(30..100)`).
    - Mystery Box `allocate` caps atomic transactions at `240` participants (`482 <= 500` Firestore transaction write limit).
 
-## 2. Fixes Applied During Audit
+## 2. Fixes Applied During Stage 1 & Stage 2 Audits
+- **L1 Public Cache + Single-Flight Coalescing (`src/lib/integrations/redis.ts`):** Added a bounded 15-second in-process L1 cache (max 50 keys, cleared immediately on `invalidatePublicCache`) + `inFlight` promise coalescing strictly for non-sensitive public lists (`items`, `mysteryBoxRounds`, `swapEvents`). Eliminated per-request remote Upstash HTTPS round-trips and concurrent Firestore cache stampedes:
+  - `/games/mystery-box` baseline p95 dropped `193.6 ms` -> **`56.8 ms` (-70.7%)**.
+  - `/swap-events` 5-VU p95 dropped `169.6 ms` -> **`83.2 ms` (-50.9%)**.
+  - 50-VU Heavy p95 dropped `1019.2 ms` -> **`805.4 ms` (-21.0%)**, RPS rose `127.1` -> **`135.6`**, and peak Node RSS dropped `508.2 MB` -> **`435.6 MB` (-14.3%)**.
 - Added `poweredByHeader: false` and `productionBrowserSourceMaps: false` in `next.config.ts`.
 - Added 256 KB JSON payload ceiling (`413 PAYLOAD_TOO_LARGE`) in `src/lib/api/validation.ts` to protect SSR/API Node memory under malicious large-body bursts.
 - Added Upstash Redis rate limiting to `POST /api/auth/session` (`30/10m` per IP) and Mystery Box `withdraw` & `confirm-receipt` (`15/10m` per UID).
