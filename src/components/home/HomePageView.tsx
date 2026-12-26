@@ -100,7 +100,7 @@ export function HomePageView({
   };
 
   return (
-    <div className="min-h-dvh bg-[#120f0d] text-[#faf6f1]">
+    <div className="min-h-dvh bg-white text-[#29332D] dark:bg-[#120f0d] dark:text-[#faf6f1]">
       <HomeHero isAuthenticated={isAuthenticated} />
 
       <section
@@ -113,10 +113,10 @@ export function HomePageView({
         <RevealSection className="glass-outer-box mx-auto max-w-6xl">
           {/* Collection Header */}
           <div className="text-center">
-            <span className="block text-xs font-semibold uppercase tracking-[0.24em] text-[#ecc086]">
+            <span className="block text-xs font-semibold uppercase tracking-[0.24em] text-[#687C50] dark:text-[#ecc086]">
               Our Collection
             </span>
-            <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#faf6f1] sm:text-4xl md:text-5xl">
+            <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#29332D] dark:text-[#faf6f1] sm:text-4xl md:text-5xl">
               Available Items
             </h2>
 
@@ -132,7 +132,7 @@ export function HomePageView({
               <span></span>
             </div>
 
-            <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#e9dfd6]/90 sm:text-base">
+            <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#5B665E] dark:text-[#e9dfd6]/90 sm:text-base">
               Browse community-shared items available for borrowing, lending,
               and donating
             </p>
@@ -142,7 +142,7 @@ export function HomePageView({
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 sm:max-w-md">
               <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a6988a]"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737D74] dark:text-[#a6988a]"
                 aria-hidden="true"
               />
               <input
@@ -151,14 +151,14 @@ export function HomePageView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search items, locations, or categories..."
                 aria-label="Search community items"
-                className="w-full rounded-full border border-[#faf6f1]/15 bg-[#16110e]/85 py-2.5 pl-10 pr-9 text-sm text-[#faf6f1] placeholder:text-[#a6988a] transition-colors focus:border-[#d99b52] focus:outline-none"
+                className="w-full rounded-full border border-[#E8E8DF] bg-[#F8F8F2] py-2.5 pl-10 pr-9 text-sm text-[#29332D] placeholder:text-[#737D74] transition-colors focus:border-[#244B38] focus:bg-white focus:outline-none dark:border-[#faf6f1]/15 dark:bg-[#16110e]/85 dark:text-[#faf6f1] dark:placeholder:text-[#a6988a] dark:focus:border-[#d99b52]"
               />
               {searchQuery ? (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#a6988a] hover:text-[#faf6f1]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#737D74] hover:text-[#29332D] dark:text-[#a6988a] dark:hover:text-[#faf6f1]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -168,7 +168,7 @@ export function HomePageView({
             <div
               role="group"
               aria-label="Filter by listing type"
-              className="inline-flex self-start rounded-full border border-[#faf6f1]/12 bg-[#16110e]/80 p-1 sm:self-auto"
+              className="inline-flex self-start rounded-full border border-[#E8E8DF] bg-[#F8F8F2] p-1 dark:border-[#faf6f1]/12 dark:bg-[#16110e]/80 sm:self-auto"
             >
               {LISTING_TYPES.map((lt) => {
                 const active = activeType === lt.key;
@@ -180,8 +180,8 @@ export function HomePageView({
                     onClick={() => setActiveType(lt.key)}
                     className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       active
-                        ? "bg-[#d99b52] text-[#120f0d]"
-                        : "text-[#cfc3b6] hover:text-[#faf6f1]"
+                        ? "bg-[#244B38] text-white dark:bg-[#d99b52] dark:text-[#120f0d]"
+                        : "text-[#5B665E] hover:text-[#244B38] dark:text-[#cfc3b6] dark:hover:text-[#faf6f1]"
                     }`}
                   >
                     {lt.label}
@@ -204,15 +204,15 @@ export function HomePageView({
           {dataStatus === "error" ? (
             <div
               role="alert"
-              className="mx-auto max-w-lg rounded-2xl border border-[#d99b52]/30 bg-[#16110e]/92 p-10 text-center shadow-xl"
+              className="mx-auto max-w-lg rounded-2xl border border-[#E8D4B8] bg-[#F8F8F2] p-10 text-center shadow-sm dark:border-[#d99b52]/30 dark:bg-[#16110e]/92 dark:shadow-xl"
             >
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#d99b52]/35 bg-[#d99b52]/12 text-[#ecc086]">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#E8D4B8] bg-[#FCF4E8] text-[#9A5D24] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
                 <AlertTriangle className="h-7 w-7" aria-hidden="true" />
               </div>
-              <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1]">
+              <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1]">
                 Unable to Load Listings
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#cfc3b6]">
+              <p className="mt-3 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6]">
                 {errorMessage ||
                   "We could not fetch live community items right now. Please try again shortly."}
               </p>
@@ -221,7 +221,7 @@ export function HomePageView({
                   type="button"
                   disabled={isRefreshing}
                   onClick={handleRetry}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#d99b52] px-6 py-2.5 text-sm font-semibold text-[#120f0d] transition-colors hover:bg-[#ecc086] disabled:opacity-60"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#244B38] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] disabled:opacity-60 dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
                 >
                   <RefreshCw
                     className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
@@ -233,10 +233,10 @@ export function HomePageView({
             </div>
           ) : filteredItems.length > 0 ? (
             <>
-              <div className="mb-5 flex items-center justify-between text-xs font-medium text-[#cfc3b6]">
+              <div className="mb-5 flex items-center justify-between text-xs font-medium text-[#5B665E] dark:text-[#cfc3b6]">
                 <span>
                   Showing{" "}
-                  <strong className="text-[#faf6f1]">
+                  <strong className="text-[#29332D] dark:text-[#faf6f1]">
                     {filteredItems.length}
                   </strong>{" "}
                   {filteredItems.length === 1 ? "item" : "items"}
@@ -245,7 +245,7 @@ export function HomePageView({
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex cursor-pointer items-center gap-1.5 text-[#ecc086] hover:text-[#faf6f1]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-[#244B38] hover:text-[#315C43] dark:text-[#ecc086] dark:hover:text-[#faf6f1]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Reset filters</span>
@@ -262,18 +262,18 @@ export function HomePageView({
               </div>
             </>
           ) : (
-            <div className="mx-auto max-w-xl rounded-2xl border border-[#faf6f1]/14 bg-[#16110e]/92 p-10 text-center text-[#faf6f1] shadow-xl">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#d99b52]/35 bg-[#d99b52]/12 text-[#ecc086]">
+            <div className="mx-auto max-w-xl rounded-2xl border border-[#DCE8D8] bg-[#F8F8F2] p-10 text-center text-[#29332D] shadow-sm dark:border-[#faf6f1]/14 dark:bg-[#16110e]/92 dark:text-[#faf6f1] dark:shadow-xl">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#DCE8D8] bg-[#E9F1E7] text-[#244B38] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
                 <PackageOpen className="h-7 w-7" aria-hidden="true" />
               </div>
 
-              <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1]">
+              <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1]">
                 {hasActiveFilters && initialItems.length > 0
                   ? "No Matching Listings"
                   : "No Community Listings Yet"}
               </h3>
 
-              <p className="mt-3 text-sm leading-relaxed text-[#cfc3b6]">
+              <p className="mt-3 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6]">
                 {hasActiveFilters && initialItems.length > 0
                   ? "No approved items match your current category or search filters."
                   : dataStatus === "unconfigured"
@@ -286,7 +286,7 @@ export function HomePageView({
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#faf6f1]/25 px-5 py-2.5 text-sm font-semibold text-[#faf6f1] transition-colors hover:bg-[#faf6f1]/10"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#29332D]/18 bg-white px-5 py-2.5 text-sm font-semibold text-[#29332D] transition-colors hover:bg-[#E9F1E7] dark:border-[#faf6f1]/25 dark:bg-transparent dark:text-[#faf6f1] dark:hover:bg-[#faf6f1]/10"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     <span>Reset Filters</span>
@@ -296,7 +296,7 @@ export function HomePageView({
                 {isAuthenticated ? (
                   <Link
                     href="/dashboard?intent=lend"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#d99b52] px-5 py-2.5 text-sm font-semibold text-[#120f0d] transition-colors hover:bg-[#ecc086]"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#244B38] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
                   >
                     <PlusCircle className="h-4 w-4" aria-hidden="true" />
                     <span>List an Item</span>
@@ -308,7 +308,7 @@ export function HomePageView({
                     onClick={() =>
                       void triggerGoogleSignIn("/dashboard?intent=lend")
                     }
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#d99b52] px-5 py-2.5 text-sm font-semibold text-[#120f0d] transition-colors hover:bg-[#ecc086] disabled:opacity-60"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#244B38] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] disabled:opacity-60 dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
                   >
                     <LogIn className="h-4 w-4" aria-hidden="true" />
                     <span>

@@ -1,13 +1,19 @@
 /* Scoped Home Page atmospheric backgrounds & restrained floating accents */
 .coffee-bean {
   position: absolute;
-  background-color: rgba(250, 246, 241, 0.05);
+  background-color: rgba(255, 255, 255, 0.55);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 6px 24px rgba(36, 75, 56, 0.08);
+  border: 1px solid rgba(41, 51, 45, 0.1);
+}
+
+[data-theme="dark"] .coffee-bean {
+  background-color: rgba(250, 246, 241, 0.05);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.16);
   border: 1px solid rgba(250, 246, 241, 0.12);
 }
@@ -93,6 +99,10 @@
 .coffee-divider span {
   flex-grow: 1;
   height: 1px;
+  background-color: rgba(36, 75, 56, 0.28);
+}
+
+[data-theme="dark"] .coffee-divider span {
   background-color: rgba(217, 155, 82, 0.55);
 }
 
@@ -111,23 +121,44 @@
   }
 }
 
+/* Light Mode: Luminous organic ivory/sage veil over the textured photograph */
 #available-items .glass-bg {
   position: absolute;
   inset: 0;
-  background: rgba(18, 15, 13, 0.52);
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(220, 232, 216, 0.72), transparent 62%),
+    radial-gradient(ellipse 65% 50% at 85% 90%, rgba(234, 227, 213, 0.72), transparent 60%),
+    rgba(248, 248, 242, 0.86);
   z-index: 0;
 }
 
+[data-theme="dark"] #available-items .glass-bg {
+  background: rgba(18, 15, 13, 0.52);
+}
+
+/* Light Mode: Crisp frosted white outer collection frame with solid fallback */
 #available-items .glass-outer-box {
   position: relative;
   z-index: 1;
+  background: #ffffff;
+  border: 1px solid rgba(41, 51, 45, 0.1);
+  border-radius: 2rem;
+  box-shadow: 0 22px 54px -18px rgba(36, 75, 56, 0.14), 0 4px 16px -4px rgba(41, 51, 45, 0.05);
+  padding: 2.75rem 1.75rem;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  #available-items .glass-outer-box {
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+[data-theme="dark"] #available-items .glass-outer-box {
   background: rgba(22, 17, 14, 0.62);
   border: 1px solid rgba(250, 246, 241, 0.12);
-  border-radius: 2rem;
   box-shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  padding: 2.75rem 1.75rem;
 }
 
 @media (max-width: 640px) {

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { AntlersShell } from "@/components/shell/AntlersShell";
 import { AuthProvider } from "@/features/authentication/context/AuthContext";
 import { getServerSession } from "@/lib/auth/session";
@@ -47,7 +48,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#120f0d",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F8F8F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#120f0d" },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -116,9 +120,15 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${poppins.variable} ${playfair.variable} ${montserrat.variable}`}
     >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var k="antlers_theme";var s=window.localStorage.getItem(k);var t=(s==="light"||s==="dark")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var r=document.documentElement;r.dataset.theme=t;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t;}catch(e){}})();`,
+          }}
+        />
         <link
           rel="preconnect"
           href="https://res.cloudinary.com"
@@ -126,11 +136,13 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <MotionProvider>
-          <AuthProvider initialUser={initialUser}>
-            <AntlersShell>{children}</AntlersShell>
-          </AuthProvider>
-        </MotionProvider>
+        <ThemeProvider>
+          <MotionProvider>
+            <AuthProvider initialUser={initialUser}>
+              <AntlersShell>{children}</AntlersShell>
+            </AuthProvider>
+          </MotionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

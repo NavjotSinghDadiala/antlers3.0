@@ -62,7 +62,7 @@ const OFFERINGS = [
 
 export default function WhatWeOfferPage() {
   return (
-    <div className="min-h-dvh bg-[#120f0d] text-[#faf6f1]">
+    <div className="antlers-organic-canvas min-h-dvh">
       <PublicPageHero
         eyebrow="What We Offer"
         title="Built for"
@@ -72,7 +72,7 @@ export default function WhatWeOfferPage() {
         imageAlt="Antlers community sharing offerings"
       />
 
-      {/* Core Four Offerings (Recovered from Antlers 2.0) */}
+      {/* Core Four Offerings */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
         <RevealSection className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {OFFERINGS.map((item) => {
@@ -80,30 +80,30 @@ export default function WhatWeOfferPage() {
             return (
               <article
                 key={item.title}
-                className="group flex flex-col justify-between rounded-2xl border border-[#faf6f1]/12 bg-[#1a1411] p-7 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#d99b52]/40 sm:p-8"
+                className="group flex flex-col justify-between rounded-2xl border border-[#E8E8DF] bg-white p-7 shadow-[0_12px_34px_-16px_rgba(36,75,56,0.12)] transition-all duration-300 hover:-translate-y-1 hover:border-[#A9BCA0] dark:border-[#faf6f1]/12 dark:bg-[#1a1411] dark:shadow-xl dark:hover:border-[#d99b52]/40 sm:p-8"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#d99b52]/35 bg-[#d99b52]/12 text-[#ecc086]">
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#DCE8D8] bg-[#E9F1E7] text-[#244B38] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <span className="font-[family-name:var(--font-montserrat)] text-xs font-semibold tracking-[0.22em] text-[#a6988a]">
+                    <span className="font-[family-name:var(--font-montserrat)] text-xs font-semibold tracking-[0.22em] text-[#737D74] dark:text-[#a6988a]">
                       {item.index}
                     </span>
                   </div>
 
-                  <h2 className="mt-6 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1]">
+                  <h2 className="mt-6 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1]">
                     {item.title}
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[#cfc3b6]">
+                  <p className="mt-3 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6]">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-[#faf6f1]/8">
+                <div className="mt-6 border-t border-[#E8E8DF] pt-4 dark:border-[#faf6f1]/8">
                   <Link
                     href={item.href}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#ecc086] transition-colors hover:text-[#faf6f1]"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#244B38] transition-colors hover:text-[#315C43] dark:text-[#ecc086] dark:hover:text-[#faf6f1]"
                   >
                     <span>{item.cta}</span>
                     <ArrowRight
@@ -117,17 +117,17 @@ export default function WhatWeOfferPage() {
           })}
         </RevealSection>
 
-        {/* Visual Editorial Band with Original Antlers Photography */}
-        <RevealSection className="mt-16 grid grid-cols-1 items-center gap-10 rounded-3xl border border-[#faf6f1]/10 bg-[#16110e] p-6 sm:p-10 lg:grid-cols-12">
+        {/* Visual Editorial Band */}
+        <RevealSection className="mt-16 grid grid-cols-1 items-center gap-10 rounded-3xl border border-[#DCE8D8] bg-[#F8F8F2] p-6 shadow-xs dark:border-[#faf6f1]/10 dark:bg-[#16110e] sm:p-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#d99b52]/30 bg-[#d99b52]/10 px-3.5 py-1 text-xs font-semibold text-[#ecc086]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#DCE8D8] bg-[#E9F1E7] px-3.5 py-1 text-xs font-semibold text-[#244B38] dark:border-[#d99b52]/30 dark:bg-[#d99b52]/10 dark:text-[#ecc086]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Accountable by Design</span>
             </div>
-            <h2 className="mt-4 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1] sm:text-3xl">
+            <h2 className="mt-4 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1] sm:text-3xl">
               Every Listing Reviewed. Every Handoff Tracked.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#cfc3b6] sm:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6] sm:text-base">
               Public browsing is always open so anyone can explore the
               community collection. When you are ready to request or share an
               item, verified Google Sign-In and two-sided handover confirmations
@@ -138,7 +138,7 @@ export default function WhatWeOfferPage() {
           <div className="lg:col-span-6">
             <ParallaxMedia
               distance={18}
-              className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-[#d99b52]/20"
+              className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-[#E8E8DF] shadow-md dark:border-[#d99b52]/20"
             >
               <Image
                 src={ANTLERS_MEDIA.antlers4}

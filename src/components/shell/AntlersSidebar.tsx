@@ -20,6 +20,7 @@ import {
   type NavItem,
 } from "@/components/shell/navigation.config";
 import { RoleModeSwitcher } from "@/components/shell/RoleModeSwitcher";
+import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { useAuth } from "@/features/authentication/context/AuthContext";
 import {
   ANTLERS_FAST_TRANSITION,
@@ -98,15 +99,15 @@ export function AntlersSidebar({
       compact ? "justify-center px-2" : ""
     } ${
       active
-        ? "text-[#faf6f1]"
-        : "text-[#cfc3b6] hover:bg-[#faf6f1]/[0.06] hover:text-[#faf6f1]"
+        ? "text-[#244B38] dark:text-[#faf6f1]"
+        : "text-[#5B665E] hover:bg-[#E9F1E7]/70 hover:text-[#244B38] dark:text-[#cfc3b6] dark:hover:bg-[#faf6f1]/[0.06] dark:hover:text-[#faf6f1]"
     }`;
 
     const activePill = active ? (
       <motion.span
         layoutId={compact ? "antlers-nav-active-rail" : "antlers-nav-active"}
         transition={prefersReducedMotion ? { duration: 0.1 } : ANTLERS_SIDEBAR_SPRING}
-        className="absolute inset-0 rounded-xl border border-[#d99b52]/35 bg-[#d99b52]/15"
+        className="absolute inset-0 rounded-xl border border-[#A9BCA0]/70 bg-[#E9F1E7] shadow-2xs dark:border-[#d99b52]/35 dark:bg-[#d99b52]/15 dark:shadow-none"
       />
     ) : null;
 
@@ -114,8 +115,8 @@ export function AntlersSidebar({
       <Icon
         className={`relative z-10 h-[18px] w-[18px] shrink-0 transition-colors ${
           active
-            ? "text-[#ecc086]"
-            : "text-[#a6988a] group-hover:text-[#ecc086]"
+            ? "text-[#244B38] dark:text-[#ecc086]"
+            : "text-[#737D74] group-hover:text-[#244B38] dark:text-[#a6988a] dark:group-hover:text-[#ecc086]"
         }`}
         aria-hidden="true"
       />
@@ -140,7 +141,7 @@ export function AntlersSidebar({
           {labelEl}
           {!compact ? (
             <ArrowUpRight
-              className="relative z-10 h-3.5 w-3.5 text-[#a6988a] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ecc086]"
+              className="relative z-10 h-3.5 w-3.5 text-[#737D74] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#244B38] dark:text-[#a6988a] dark:group-hover:text-[#ecc086]"
               aria-hidden="true"
             />
           ) : null}
@@ -183,82 +184,84 @@ export function AntlersSidebar({
   };
 
   const renderAuthFooter = (compact: boolean) => {
-    if (isAuthenticated && user) {
-      return (
-        <div className="border-t border-[#faf6f1]/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div
-            className={`flex items-center gap-2.5 rounded-xl bg-[#faf6f1]/[0.04] p-2 ${
-              compact ? "justify-center" : ""
-            }`}
-          >
-            {user.photoURL ? (
-              <Image
-                src={user.photoURL}
-                alt={user.displayName}
-                width={32}
-                height={32}
-                className="h-8 w-8 shrink-0 rounded-full border border-[#d99b52]/35 object-cover"
-              />
-            ) : (
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#a87947] text-xs font-bold text-[#faf6f1]">
-                {(user.displayName || "U").charAt(0).toUpperCase()}
-              </span>
-            )}
-            {!compact ? (
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-[#faf6f1]">
-                  {user.displayName}
-                </p>
-                <p className="truncate text-[11px] text-[#a6988a]">
-                  {user.role}
-                </p>
-              </div>
-            ) : null}
-          </div>
+    return (
+      <div className="space-y-2 border-t border-[#E8E8DF] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-[#faf6f1]/10">
+        <div className={compact ? "flex justify-center" : ""}>
+          <ThemeToggle compact={compact} />
+        </div>
 
+        {isAuthenticated && user ? (
+          <>
+            <div
+              className={`flex items-center gap-2.5 rounded-xl border border-[#E8E8DF] bg-white p-2 dark:border-transparent dark:bg-[#faf6f1]/[0.04] ${
+                compact ? "justify-center" : ""
+              }`}
+            >
+              {user.photoURL ? (
+                <Image
+                  src={user.photoURL}
+                  alt={user.displayName}
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 shrink-0 rounded-full border border-[#A9BCA0]/60 object-cover dark:border-[#d99b52]/35"
+                />
+              ) : (
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#244B38] text-xs font-bold text-white dark:bg-[#a87947] dark:text-[#faf6f1]">
+                  {(user.displayName || "U").charAt(0).toUpperCase()}
+                </span>
+              )}
+              {!compact ? (
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-[#29332D] dark:text-[#faf6f1]">
+                    {user.displayName}
+                  </p>
+                  <p className="truncate text-[11px] text-[#737D74] dark:text-[#a6988a]">
+                    {user.role}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+
+            <button
+              type="button"
+              disabled={isSigningOut}
+              title={compact ? "Sign Out" : undefined}
+              onClick={() => void signOut()}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E8E8DF] bg-white px-3 py-2 text-xs font-semibold text-[#5B665E] transition-colors hover:border-[#244B38]/35 hover:bg-[#E9F1E7] hover:text-[#244B38] disabled:opacity-60 dark:border-[#faf6f1]/12 dark:bg-transparent dark:text-[#cfc3b6] dark:hover:border-[#d99b52]/40 dark:hover:bg-[#faf6f1]/[0.06] dark:hover:text-[#faf6f1]"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {!compact ? (
+                <span>{isSigningOut ? "Signing out..." : "Sign Out"}</span>
+              ) : null}
+            </button>
+          </>
+        ) : (
           <button
             type="button"
-            disabled={isSigningOut}
-            title={compact ? "Sign Out" : undefined}
-            onClick={() => void signOut()}
-            className={`mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#faf6f1]/12 bg-transparent px-3 py-2 text-xs font-semibold text-[#cfc3b6] transition-colors hover:border-[#d99b52]/40 hover:bg-[#faf6f1]/[0.06] hover:text-[#faf6f1] disabled:opacity-60`}
+            disabled={isAuthenticating}
+            title={compact ? "Login with Google" : undefined}
+            onClick={() => void triggerGoogleSignIn(pathname || "/home")}
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#244B38] bg-[#244B38] px-3 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#315C43] disabled:opacity-60 dark:border-[#d99b52]/50 dark:bg-[#d99b52]/15 dark:text-[#faf6f1] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
           >
-            <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
             {!compact ? (
-              <span>{isSigningOut ? "Signing out..." : "Sign Out"}</span>
+              <span>{isAuthenticating ? "Signing in..." : "Login"}</span>
             ) : null}
           </button>
-        </div>
-      );
-    }
-
-    return (
-      <div className="border-t border-[#faf6f1]/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          disabled={isAuthenticating}
-          title={compact ? "Login with Google" : undefined}
-          onClick={() => void triggerGoogleSignIn(pathname || "/home")}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#d99b52]/50 bg-[#d99b52]/15 px-3 py-2.5 text-sm font-semibold text-[#faf6f1] transition-colors hover:bg-[#d99b52] hover:text-[#120f0d] disabled:opacity-60"
-        >
-          <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {!compact ? (
-            <span>{isAuthenticating ? "Signing in..." : "Login"}</span>
-          ) : null}
-        </button>
+        )}
       </div>
     );
   };
 
   return (
     <>
-      {/* 1. LANDING PAGE (/): Minimal Floating Antlers-Branded Navigation + Drawer Trigger */}
+      {/* 1. LANDING PAGE (/): Minimal Floating Antlers-Branded Navigation + Theme Toggle + Drawer Trigger */}
       {isLanding ? (
         <header className="fixed inset-x-0 top-0 z-50 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-7xl items-center justify-between">
             <Link
               href="/"
-              className="group inline-flex items-center gap-3 text-[#faf6f1] no-underline"
+              className="group inline-flex items-center gap-3 rounded-full border border-[#29332D]/10 bg-white/80 px-3 py-1.5 text-[#29332D] shadow-xs backdrop-blur-md no-underline transition-colors hover:bg-white dark:border-transparent dark:bg-transparent dark:px-0 dark:py-0 dark:text-[#faf6f1] dark:shadow-none dark:backdrop-blur-none"
             >
               <Image
                 src={ANTLERS_MEDIA.logoSmall}
@@ -266,34 +269,34 @@ export function AntlersSidebar({
                 width={46}
                 height={46}
                 priority
-                className="h-11 w-auto object-contain sm:h-12"
+                className="h-9 w-auto object-contain sm:h-11"
               />
-              <span className="font-[family-name:var(--font-montserrat)] text-xl font-bold tracking-[0.14em] text-[#faf6f1] drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)] sm:text-2xl">
+              <span className="pr-1.5 font-[family-name:var(--font-montserrat)] text-lg font-bold tracking-[0.14em] text-[#244B38] dark:pr-0 dark:text-[#faf6f1] dark:drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)] sm:text-xl">
                 ANTLERS
               </span>
             </Link>
 
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-2.5">
               <nav
                 aria-label="Landing Quick Links"
-                className="hidden items-center gap-1 rounded-full border border-[#faf6f1]/15 bg-[#120f0d]/55 px-2 py-1 backdrop-blur-md md:flex"
+                className="hidden items-center gap-1 rounded-full border border-[#29332D]/12 bg-white/82 px-2 py-1 shadow-xs backdrop-blur-md dark:border-[#faf6f1]/15 dark:bg-[#120f0d]/55 md:flex"
               >
                 <Link
                   href="/home"
-                  className="rounded-full px-4 py-1.5 text-sm font-medium text-[#faf6f1] transition-colors hover:bg-[#faf6f1]/10"
+                  className="rounded-full px-4 py-1.5 text-sm font-medium text-[#29332D] transition-colors hover:bg-[#E9F1E7] hover:text-[#244B38] dark:text-[#faf6f1] dark:hover:bg-[#faf6f1]/10"
                 >
                   Home
                 </Link>
                 <a
                   href="mailto:dadialanavjotsingh@gmail.com"
-                  className="rounded-full px-4 py-1.5 text-sm font-medium text-[#cfc3b6] transition-colors hover:bg-[#faf6f1]/10 hover:text-[#faf6f1]"
+                  className="rounded-full px-4 py-1.5 text-sm font-medium text-[#5B665E] transition-colors hover:bg-[#E9F1E7] hover:text-[#244B38] dark:text-[#cfc3b6] dark:hover:bg-[#faf6f1]/10 dark:hover:text-[#faf6f1]"
                 >
                   Contact
                 </a>
                 {isAuthenticated ? (
                   <Link
                     href="/dashboard"
-                    className="rounded-full bg-[#d99b52]/20 px-4 py-1.5 text-sm font-semibold text-[#ecc086] transition-colors hover:bg-[#d99b52] hover:text-[#120f0d]"
+                    className="rounded-full bg-[#244B38] px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] dark:bg-[#d99b52]/20 dark:text-[#ecc086] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
                   >
                     Dashboard
                   </Link>
@@ -302,19 +305,21 @@ export function AntlersSidebar({
                     type="button"
                     disabled={isAuthenticating}
                     onClick={() => void triggerGoogleSignIn("/home")}
-                    className="cursor-pointer rounded-full bg-[#d99b52]/20 px-4 py-1.5 text-sm font-semibold text-[#faf6f1] transition-colors hover:bg-[#d99b52] hover:text-[#120f0d] disabled:opacity-60"
+                    className="cursor-pointer rounded-full bg-[#244B38] px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] disabled:opacity-60 dark:bg-[#d99b52]/20 dark:text-[#faf6f1] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
                   >
                     {isAuthenticating ? "Signing in..." : "Login"}
                   </button>
                 )}
               </nav>
 
+              <ThemeToggle compact />
+
               <button
                 type="button"
                 aria-label="Open navigation menu"
                 aria-expanded={drawerOpen}
                 onClick={() => onSetDrawerOpen(true)}
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#faf6f1]/20 bg-[#120f0d]/65 text-[#faf6f1] backdrop-blur-md transition-colors hover:border-[#d99b52]/60 hover:bg-[#1a1411]"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#29332D]/15 bg-white/85 text-[#29332D] shadow-xs backdrop-blur-md transition-colors hover:border-[#244B38]/40 hover:bg-[#E9F1E7] dark:border-[#faf6f1]/20 dark:bg-[#120f0d]/65 dark:text-[#faf6f1] dark:hover:border-[#d99b52]/60 dark:hover:bg-[#1a1411]"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -324,20 +329,20 @@ export function AntlersSidebar({
       ) : (
         <>
           {/* 2. APP PAGES (Mobile): Compact Sticky Top Bar */}
-          <header className="sticky top-0 z-40 flex min-h-16 items-center justify-between gap-2 border-b border-[#faf6f1]/10 bg-[#16110e]/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:px-4 lg:hidden">
+          <header className="sticky top-0 z-40 flex min-h-16 items-center justify-between gap-2 border-b border-[#E8E8DF] bg-[#F8F8F2]/92 px-3 pt-[env(safe-area-inset-top)] text-[#29332D] backdrop-blur-md dark:border-[#faf6f1]/10 dark:bg-[#16110e]/95 dark:text-[#faf6f1] sm:px-4 lg:hidden">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 aria-label="Open sidebar navigation"
                 aria-expanded={drawerOpen}
                 onClick={() => onSetDrawerOpen(true)}
-                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#faf6f1]/12 bg-[#faf6f1]/[0.04] text-[#faf6f1] transition-colors hover:bg-[#faf6f1]/10"
+                className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#E8E8DF] bg-white text-[#29332D] transition-colors hover:bg-[#E9F1E7] dark:border-[#faf6f1]/12 dark:bg-[#faf6f1]/[0.04] dark:text-[#faf6f1] dark:hover:bg-[#faf6f1]/10"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
               <Link
                 href="/home"
-                className="inline-flex min-w-0 items-center gap-2 text-[#faf6f1] no-underline sm:gap-2.5"
+                className="inline-flex min-w-0 items-center gap-2 text-[#29332D] no-underline dark:text-[#faf6f1] sm:gap-2.5"
               >
                 <Image
                   src={ANTLERS_MEDIA.logoSmall}
@@ -346,46 +351,50 @@ export function AntlersSidebar({
                   height={34}
                   className="h-8 w-auto shrink-0 object-contain"
                 />
-                <span className="truncate font-[family-name:var(--font-playfair)] text-base font-bold tracking-[0.12em] text-[#f5efe9] sm:text-lg sm:tracking-[0.14em]">
+                <span className="truncate font-[family-name:var(--font-playfair)] text-base font-bold tracking-[0.12em] text-[#244B38] dark:text-[#f5efe9] sm:text-lg sm:tracking-[0.14em]">
                   ANTLERS
                 </span>
               </Link>
             </div>
 
-            {isAuthenticated && user ? (
-              <Link
-                href="/dashboard"
-                aria-label={`Open dashboard for ${user.displayName}`}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border border-[#d99b52]/30 bg-[#faf6f1]/[0.05] px-2 py-1 text-xs font-semibold text-[#faf6f1] sm:px-2.5"
-              >
-                {user.photoURL ? (
-                  <Image
-                    src={user.photoURL}
-                    alt={user.displayName}
-                    width={26}
-                    height={26}
-                    className="h-6 w-6 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#a87947] text-[11px] font-bold">
-                    {(user.displayName || "U").charAt(0).toUpperCase()}
+            <div className="flex shrink-0 items-center gap-2">
+              <ThemeToggle compact />
+
+              {isAuthenticated && user ? (
+                <Link
+                  href="/dashboard"
+                  aria-label={`Open dashboard for ${user.displayName}`}
+                  className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border border-[#DCE8D8] bg-white px-2 py-1 text-xs font-semibold text-[#29332D] shadow-2xs dark:border-[#d99b52]/30 dark:bg-[#faf6f1]/[0.05] dark:text-[#faf6f1] sm:px-2.5"
+                >
+                  {user.photoURL ? (
+                    <Image
+                      src={user.photoURL}
+                      alt={user.displayName}
+                      width={26}
+                      height={26}
+                      className="h-6 w-6 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#244B38] text-[11px] font-bold text-white dark:bg-[#a87947]">
+                      {(user.displayName || "U").charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="hidden max-w-[92px] truncate min-[380px]:inline">
+                    {user.displayName}
                   </span>
-                )}
-                <span className="hidden max-w-[92px] truncate min-[380px]:inline">
-                  {user.displayName}
-                </span>
-              </Link>
-            ) : (
-              <button
-                type="button"
-                disabled={isAuthenticating}
-                onClick={() => void triggerGoogleSignIn(pathname || "/home")}
-                className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#d99b52]/50 bg-[#d99b52]/15 px-3.5 py-1.5 text-xs font-semibold text-[#faf6f1] transition-colors hover:bg-[#d99b52] hover:text-[#120f0d]"
-              >
-                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isAuthenticating ? "..." : "Login"}</span>
-              </button>
-            )}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isAuthenticating}
+                  onClick={() => void triggerGoogleSignIn(pathname || "/home")}
+                  className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#244B38] bg-[#244B38] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#315C43] dark:border-[#d99b52]/50 dark:bg-[#d99b52]/15 dark:text-[#faf6f1] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
+                >
+                  <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isAuthenticating ? "..." : "Login"}</span>
+                </button>
+              )}
+            </div>
           </header>
 
           {/* 3. APP PAGES (Desktop): Persistent Collapsible Antlers Sidebar */}
@@ -396,17 +405,17 @@ export function AntlersSidebar({
             transition={
               prefersReducedMotion ? { duration: 0.1 } : ANTLERS_SIDEBAR_SPRING
             }
-            className="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-[#faf6f1]/10 bg-[#16110e] text-[#faf6f1] lg:flex"
+            className="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-[#E8E8DF] bg-[#F8F8F2] text-[#29332D] dark:border-[#faf6f1]/10 dark:bg-[#16110e] dark:text-[#faf6f1] lg:flex"
           >
             {/* Brand Header */}
             <div
-              className={`flex h-16 items-center border-b border-[#faf6f1]/10 px-3 ${
+              className={`flex h-16 items-center border-b border-[#E8E8DF] px-3 dark:border-[#faf6f1]/10 ${
                 collapsed ? "justify-center" : "justify-between"
               }`}
             >
               <Link
                 href="/home"
-                className="inline-flex min-w-0 items-center gap-2.5 text-[#faf6f1] no-underline"
+                className="inline-flex min-w-0 items-center gap-2.5 text-[#29332D] no-underline dark:text-[#faf6f1]"
               >
                 <Image
                   src={ANTLERS_MEDIA.logoSmall}
@@ -417,7 +426,7 @@ export function AntlersSidebar({
                   className="h-9 w-auto shrink-0 object-contain"
                 />
                 {!collapsed ? (
-                  <span className="truncate font-[family-name:var(--font-playfair)] text-xl font-bold tracking-[0.14em] text-[#f5efe9]">
+                  <span className="truncate font-[family-name:var(--font-playfair)] text-xl font-bold tracking-[0.14em] text-[#244B38] dark:text-[#f5efe9]">
                     ANTLERS
                   </span>
                 ) : null}
@@ -429,7 +438,7 @@ export function AntlersSidebar({
                   onClick={onToggleCollapse}
                   aria-label="Collapse sidebar"
                   aria-expanded={!collapsed}
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#a6988a] transition-colors hover:bg-[#faf6f1]/[0.06] hover:text-[#faf6f1]"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#737D74] transition-colors hover:bg-[#E9F1E7] hover:text-[#244B38] dark:text-[#a6988a] dark:hover:bg-[#faf6f1]/[0.06] dark:hover:text-[#faf6f1]"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -438,13 +447,13 @@ export function AntlersSidebar({
 
             {/* Expand button when collapsed */}
             {collapsed ? (
-              <div className="flex justify-center border-b border-[#faf6f1]/10 py-2">
+              <div className="flex justify-center border-b border-[#E8E8DF] py-2 dark:border-[#faf6f1]/10">
                 <button
                   type="button"
                   onClick={onToggleCollapse}
                   aria-label="Expand sidebar"
                   aria-expanded={!collapsed}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#a6988a] transition-colors hover:bg-[#faf6f1]/[0.06] hover:text-[#faf6f1]"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#737D74] transition-colors hover:bg-[#E9F1E7] hover:text-[#244B38] dark:text-[#a6988a] dark:hover:bg-[#faf6f1]/[0.06] dark:hover:text-[#faf6f1]"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -454,11 +463,11 @@ export function AntlersSidebar({
             {/* Mode Switcher (Allowlisted Admins Only) */}
             {user?.isAdmin ? (
               <div
-                className={`border-b border-[#faf6f1]/10 px-2.5 py-2.5 ${
+                className={`border-b border-[#E8E8DF] px-2.5 py-2.5 dark:border-[#faf6f1]/10 ${
                   collapsed ? "flex justify-center" : ""
                 }`}
               >
-                <RoleModeSwitcher compact={collapsed} tone="dark" />
+                <RoleModeSwitcher compact={collapsed} />
               </div>
             ) : null}
 
@@ -470,13 +479,13 @@ export function AntlersSidebar({
               {activeNavGroups.map((group) => (
                 <div key={group.id}>
                   {!collapsed ? (
-                    <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a6988a]/80">
+                    <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#737D74] dark:text-[#a6988a]/80">
                       {group.label}
                     </p>
                   ) : (
                     <div
                       aria-hidden="true"
-                      className="mx-3 mb-2 h-px bg-[#faf6f1]/10"
+                      className="mx-3 mb-2 h-px bg-[#E8E8DF] dark:bg-[#faf6f1]/10"
                     />
                   )}
                   <div className="space-y-1">
@@ -502,7 +511,7 @@ export function AntlersSidebar({
               exit={{ opacity: 0 }}
               transition={ANTLERS_FAST_TRANSITION}
               onClick={() => onSetDrawerOpen(false)}
-              className="fixed inset-0 bg-[#0b0807]/75 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#29332D]/40 backdrop-blur-xs dark:bg-[#0b0807]/75"
             />
 
             <motion.aside
@@ -515,13 +524,13 @@ export function AntlersSidebar({
               transition={
                 prefersReducedMotion ? { duration: 0.15 } : ANTLERS_SIDEBAR_SPRING
               }
-              className="relative z-10 flex h-dvh w-[276px] max-w-[84vw] flex-col border-r border-[#faf6f1]/12 bg-[#16110e] text-[#faf6f1] shadow-2xl"
+              className="relative z-10 flex h-dvh w-[276px] max-w-[84vw] flex-col border-r border-[#E8E8DF] bg-[#F8F8F2] text-[#29332D] shadow-2xl dark:border-[#faf6f1]/12 dark:bg-[#16110e] dark:text-[#faf6f1]"
             >
-              <div className="flex h-16 items-center justify-between border-b border-[#faf6f1]/10 px-4">
+              <div className="flex h-16 items-center justify-between border-b border-[#E8E8DF] px-4 dark:border-[#faf6f1]/10">
                 <Link
                   href="/home"
                   onClick={() => onSetDrawerOpen(false)}
-                  className="inline-flex items-center gap-2.5 text-[#faf6f1] no-underline"
+                  className="inline-flex items-center gap-2.5 text-[#29332D] no-underline dark:text-[#faf6f1]"
                 >
                   <Image
                     src={ANTLERS_MEDIA.logoSmall}
@@ -530,7 +539,7 @@ export function AntlersSidebar({
                     height={36}
                     className="h-9 w-auto object-contain"
                   />
-                  <span className="font-[family-name:var(--font-playfair)] text-xl font-bold tracking-[0.14em] text-[#f5efe9]">
+                  <span className="font-[family-name:var(--font-playfair)] text-xl font-bold tracking-[0.14em] text-[#244B38] dark:text-[#f5efe9]">
                     ANTLERS
                   </span>
                 </Link>
@@ -539,18 +548,15 @@ export function AntlersSidebar({
                   type="button"
                   aria-label="Close navigation menu"
                   onClick={() => onSetDrawerOpen(false)}
-                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-[#a6988a] transition-colors hover:bg-[#faf6f1]/10 hover:text-[#faf6f1]"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[#737D74] transition-colors hover:bg-[#E9F1E7] hover:text-[#244B38] dark:text-[#a6988a] dark:hover:bg-[#faf6f1]/10 dark:hover:text-[#faf6f1]"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
 
               {user?.isAdmin ? (
-                <div className="border-b border-[#faf6f1]/10 px-3 py-3">
-                  <RoleModeSwitcher
-                    tone="dark"
-                    onSwitch={() => onSetDrawerOpen(false)}
-                  />
+                <div className="border-b border-[#E8E8DF] px-3 py-3 dark:border-[#faf6f1]/10">
+                  <RoleModeSwitcher onSwitch={() => onSetDrawerOpen(false)} />
                 </div>
               ) : null}
 
@@ -560,7 +566,7 @@ export function AntlersSidebar({
               >
                 {activeNavGroups.map((group) => (
                   <div key={group.id}>
-                    <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a6988a]/80">
+                    <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#737D74] dark:text-[#a6988a]/80">
                       {group.label}
                     </p>
                     <div className="space-y-1">

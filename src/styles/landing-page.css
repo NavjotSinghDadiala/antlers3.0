@@ -1,9 +1,13 @@
 /* Scoped Landing Page micro-animations (fonts & tokens loaded globally) */
 .typed-cursor {
-  color: #faf6f1;
+  color: #244b38;
   font-weight: 300;
   opacity: 1;
   animation: typedBlink 0.7s infinite;
+}
+
+[data-theme="dark"] .typed-cursor {
+  color: #faf6f1;
 }
 
 @keyframes typedBlink {
@@ -29,20 +33,30 @@
 .scroll-box {
   width: 30px;
   height: 50px;
-  border: 2px solid rgba(250, 246, 241, 0.9);
+  border: 2px solid rgba(36, 75, 56, 0.75);
   border-radius: 20px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   padding-top: 8px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+[data-theme="dark"] .scroll-box {
+  border-color: rgba(250, 246, 241, 0.9);
+  background: transparent;
 }
 
 .scroll-dot {
   width: 6px;
   height: 6px;
-  background: #faf6f1;
+  background: #244b38;
   border-radius: 50%;
   animation: scrollMove 1.6s ease-in-out infinite;
+}
+
+[data-theme="dark"] .scroll-dot {
+  background: #faf6f1;
 }
 
 @keyframes scrollMove {

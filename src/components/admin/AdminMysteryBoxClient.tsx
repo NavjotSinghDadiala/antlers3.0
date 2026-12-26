@@ -428,7 +428,7 @@ export function AdminMysteryBoxClient({ initialRounds, adminEmail }: Props) {
   ).length;
 
   return (
-    <div className="min-h-screen bg-[#faf7f2] px-4 py-6 sm:px-6 lg:px-10">
+    <div className="antlers-workspace min-h-screen px-4 py-6 sm:px-6 lg:px-10">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Top bar */}
         <div className="flex flex-col gap-4 rounded-2xl border border-[#e7dfd3] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">

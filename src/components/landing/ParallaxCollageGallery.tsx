@@ -113,23 +113,23 @@ export function ParallaxCollageGallery() {
       id="antlers-story"
       ref={sectionRef}
       aria-label="Antlers Community Photography"
-      className="relative -mt-px overflow-hidden bg-gradient-to-b from-[#16110e] via-[#1c1511] to-[#120f0d] px-4 pb-24 pt-16 text-[#faf6f1] sm:px-6 lg:px-10 lg:pb-28 lg:pt-20"
+      className="antlers-organic-canvas relative -mt-px overflow-hidden px-4 pb-24 pt-16 sm:px-6 lg:px-10 lg:pb-28 lg:pt-20"
     >
-      {/* Subtle warm ambient radial wash */}
+      {/* Subtle ambient botanical wash */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[680px] -translate-x-1/2 rounded-full bg-[#a87947]/10 blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[680px] -translate-x-1/2 rounded-full bg-[#DCE8D8]/45 blur-3xl dark:bg-[#a87947]/10"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">
         <RevealSection className="mx-auto max-w-2xl text-center">
-          <span className="block text-xs font-semibold uppercase tracking-[0.24em] text-[#ecc086]">
+          <span className="block text-xs font-semibold uppercase tracking-[0.24em] text-[#687C50] dark:text-[#ecc086]">
             The Antlers Spirit
           </span>
-          <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold leading-tight text-[#faf6f1] sm:text-4xl md:text-5xl">
+          <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold leading-tight text-[#29332D] dark:text-[#faf6f1] sm:text-4xl md:text-5xl">
             Shared Moments, Lasting Value
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-[#cfc3b6] sm:text-base">
+          <p className="mt-4 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6] sm:text-base">
             Every photograph reflects the warmth of a neighborhood that chooses
             sharing over waste.
           </p>
@@ -140,7 +140,7 @@ export function ParallaxCollageGallery() {
             <motion.article
               key={frame.id}
               style={{ y: depthMap[frame.depth] }}
-              className={`group relative overflow-hidden rounded-2xl border border-[#faf6f1]/12 bg-[#16110e] shadow-2xl will-change-transform ${frame.offsetClass}`}
+              className={`group relative overflow-hidden rounded-2xl border border-[#E8E8DF] bg-white shadow-[0_18px_46px_-18px_rgba(36,75,56,0.14)] will-change-transform dark:border-[#faf6f1]/12 dark:bg-[#16110e] dark:shadow-2xl ${frame.offsetClass}`}
             >
               <div
                 className={`relative w-full overflow-hidden ${frame.aspectClass}`}
@@ -155,18 +155,18 @@ export function ParallaxCollageGallery() {
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120f0d] via-[#120f0d]/35 to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white via-white/15 to-transparent dark:from-[#120f0d] dark:via-[#120f0d]/35"
                 />
               </div>
 
-              <div className="relative z-10 -mt-12 px-6 pb-6 pt-2 sm:px-7 sm:pb-7">
-                <span className="inline-block rounded-full border border-[#d99b52]/40 bg-[#16110e]/90 px-3 py-0.5 text-[11px] font-semibold tracking-[0.2em] text-[#ecc086]">
+              <div className="relative z-10 -mt-10 px-6 pb-6 pt-2 sm:px-7 sm:pb-7">
+                <span className="inline-block rounded-full border border-[#DCE8D8] bg-[#E9F1E7] px-3 py-0.5 text-[11px] font-semibold tracking-[0.2em] text-[#244B38] shadow-2xs dark:border-[#d99b52]/40 dark:bg-[#16110e]/90 dark:text-[#ecc086]">
                   {frame.index}
                 </span>
-                <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1]">
+                <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1]">
                   {frame.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#cfc3b6]">
+                <p className="mt-2 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6]">
                   {frame.caption}
                 </p>
               </div>

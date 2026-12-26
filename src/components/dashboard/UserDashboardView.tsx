@@ -93,7 +93,7 @@ export function UserDashboardView({
   const completionPct = Math.round((completedCount / profileChecks.length) * 100);
 
   return (
-    <div className="min-h-dvh bg-[#f7f4ef] text-[#1a1d1a]">
+    <div className="antlers-workspace min-h-dvh text-[#29332D] dark:text-[#faf6f1]">
       {/* Editorial Top Header Band */}
       <header className="border-b border-[#e5dfd4] bg-white">
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-10">

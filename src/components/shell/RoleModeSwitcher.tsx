@@ -11,8 +11,8 @@ const MODE_STORAGE_KEY = "antlers_workspace_mode";
 interface RoleModeSwitcherProps {
   /** Compact icon-only toggle for collapsed sidebar rail */
   compact?: boolean;
-  /** Light variant for warm-ivory dashboard headers; dark variant for sidebar */
-  tone?: "dark" | "light";
+  /** Optional tone hint; defaults to automatic theme-aware styling */
+  tone?: "auto" | "dark" | "light";
   onSwitch?: () => void;
 }
 
@@ -24,7 +24,7 @@ interface RoleModeSwitcherProps {
  */
 export function RoleModeSwitcher({
   compact = false,
-  tone = "dark",
+  tone = "auto",
   onSwitch,
 }: RoleModeSwitcherProps) {
   const { user } = useAuth();
@@ -68,8 +68,8 @@ export function RoleModeSwitcher({
         }
         className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors ${
           isAdminMode
-            ? "border-[#7ea384]/50 bg-[#3f624d]/30 text-[#c4e0c9] hover:bg-[#3f624d]/45"
-            : "border-[#d99b52]/40 bg-[#d99b52]/15 text-[#ecc086] hover:bg-[#d99b52]/25"
+            ? "border-[#244B38]/35 bg-[#E9F1E7] text-[#244B38] hover:bg-[#DCE8D8] dark:border-[#7ea384]/50 dark:bg-[#3f624d]/30 dark:text-[#c4e0c9] dark:hover:bg-[#3f624d]/45"
+            : "border-[#A9BCA0]/60 bg-white text-[#244B38] hover:bg-[#E9F1E7] dark:border-[#d99b52]/40 dark:bg-[#d99b52]/15 dark:text-[#ecc086] dark:hover:bg-[#d99b52]/25"
         }`}
       >
         {isAdminMode ? (
@@ -81,16 +81,17 @@ export function RoleModeSwitcher({
     );
   }
 
-  const containerClass =
-    tone === "light"
-      ? "inline-flex items-center rounded-full border border-[#dfd8cc] bg-[#efebe3] p-1"
-      : "grid grid-cols-2 rounded-xl border border-[#faf6f1]/12 bg-[#0f1210] p-1";
+  const isPill = tone === "light";
 
   return (
     <div
       role="group"
       aria-label="Workspace Mode Switcher"
-      className={containerClass}
+      className={
+        isPill
+          ? "inline-flex items-center rounded-full border border-[#E8E8DF] bg-[#F3F3E9] p-1 dark:border-[#faf6f1]/12 dark:bg-[#16110e]"
+          : "grid grid-cols-2 rounded-xl border border-[#E8E8DF] bg-[#F3F3E9] p-1 dark:border-[#faf6f1]/12 dark:bg-[#0f1210]"
+      }
     >
       <button
         type="button"
@@ -98,12 +99,8 @@ export function RoleModeSwitcher({
         onClick={() => handleSelectMode("user")}
         className={`relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
           !isAdminMode
-            ? tone === "light"
-              ? "text-[#1a1d1a]"
-              : "text-[#120f0d]"
-            : tone === "light"
-              ? "text-[#636059] hover:text-[#1a1d1a]"
-              : "text-[#a6b0a8] hover:text-[#faf6f1]"
+            ? "text-[#29332D] dark:text-[#120f0d]"
+            : "text-[#5B665E] hover:text-[#29332D] dark:text-[#a6b0a8] dark:hover:text-[#faf6f1]"
         }`}
       >
         {!isAdminMode ? (
@@ -113,9 +110,9 @@ export function RoleModeSwitcher({
               prefersReducedMotion ? { duration: 0.1 } : ANTLERS_SIDEBAR_SPRING
             }
             className={
-              tone === "light"
-                ? "absolute inset-0 rounded-full bg-white shadow-sm"
-                : "absolute inset-0 rounded-lg bg-[#ecc086]"
+              isPill
+                ? "absolute inset-0 rounded-full bg-white shadow-xs dark:bg-[#ecc086]"
+                : "absolute inset-0 rounded-lg bg-white shadow-xs dark:bg-[#ecc086]"
             }
           />
         ) : null}
@@ -129,10 +126,8 @@ export function RoleModeSwitcher({
         onClick={() => handleSelectMode("admin")}
         className={`relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
           isAdminMode
-            ? "text-[#f8f6f2]"
-            : tone === "light"
-              ? "text-[#636059] hover:text-[#1a1d1a]"
-              : "text-[#a6b0a8] hover:text-[#faf6f1]"
+            ? "text-white"
+            : "text-[#5B665E] hover:text-[#29332D] dark:text-[#a6b0a8] dark:hover:text-[#faf6f1]"
         }`}
       >
         {isAdminMode ? (
@@ -142,9 +137,9 @@ export function RoleModeSwitcher({
               prefersReducedMotion ? { duration: 0.1 } : ANTLERS_SIDEBAR_SPRING
             }
             className={
-              tone === "light"
-                ? "absolute inset-0 rounded-full bg-[#24382c] shadow-sm"
-                : "absolute inset-0 rounded-lg bg-[#3f624d]"
+              isPill
+                ? "absolute inset-0 rounded-full bg-[#244B38] shadow-xs dark:bg-[#3f624d]"
+                : "absolute inset-0 rounded-lg bg-[#244B38] shadow-xs dark:bg-[#3f624d]"
             }
           />
         ) : null}

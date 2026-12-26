@@ -34,10 +34,10 @@ export function AntlersLogo({
       />
       {!compact && (
         <div className="flex flex-col leading-none">
-          <span className="font-[family-name:var(--font-montserrat)] text-base font-bold tracking-[0.2em] text-[#f5f3ee] sm:text-lg">
+          <span className="font-[family-name:var(--font-montserrat)] text-base font-bold tracking-[0.2em] text-[#244B38] dark:text-[#f5f3ee] sm:text-lg">
             ANTLERS
           </span>
-          <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.18em] text-[#a3b0aa]">
+          <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.18em] text-[#687C50] dark:text-[#a3b0aa]">
             Where Everything Begins
           </span>
         </div>

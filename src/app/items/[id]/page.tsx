@@ -114,7 +114,7 @@ export default async function ItemDetailPage({
   }
 
   return (
-    <div className="min-h-dvh bg-[#f7f4ef] text-[#1a1d1a]">
+    <div className="antlers-workspace min-h-dvh text-[#29332D] dark:text-[#faf6f1]">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-10">
         <Link
           href="/home"

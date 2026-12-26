@@ -50,7 +50,7 @@ export default async function SwapEventsPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#120f0d] text-[#faf6f1]">
+    <div className="antlers-organic-canvas min-h-dvh">
       <PublicPageHero
         eyebrow="Antlers Swap Game"
         title="Community"
@@ -61,17 +61,17 @@ export default async function SwapEventsPage() {
       />
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
-        {/* How the Swap Game Works (Preserved from Antlers 2.0 GamesPage) */}
-        <RevealSection className="grid grid-cols-1 gap-8 rounded-3xl border border-[#faf6f1]/12 bg-[#1a1411] p-7 shadow-xl sm:p-10 lg:grid-cols-12">
+        {/* How the Swap Game Works */}
+        <RevealSection className="grid grid-cols-1 gap-8 rounded-3xl border border-[#E8E8DF] bg-white p-7 shadow-[0_14px_38px_-16px_rgba(36,75,56,0.12)] dark:border-[#faf6f1]/12 dark:bg-[#1a1411] dark:shadow-xl sm:p-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#d99b52]/35 bg-[#d99b52]/12 px-3.5 py-1 text-xs font-semibold text-[#ecc086]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#DCE8D8] bg-[#E9F1E7] px-3.5 py-1 text-xs font-semibold text-[#244B38] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Hidden-Participation Exchange</span>
             </div>
-            <h2 className="mt-4 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1] sm:text-3xl">
+            <h2 className="mt-4 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1] sm:text-3xl">
               Fair, Randomized Item Swapping
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#cfc3b6] sm:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6] sm:text-base">
               During an open Swap Event, members submit an item for moderation.
               Submissions stay private until the matching round runs, ensuring
               every exchange is generous, surprising, and fair.
@@ -83,10 +83,10 @@ export default async function SwapEventsPage() {
               {SWAP_HIGHLIGHTS.map((point) => (
                 <li
                   key={point}
-                  className="flex items-start gap-2.5 rounded-xl border border-[#faf6f1]/8 bg-[#16110e] p-3.5 text-sm text-[#f5efe9]"
+                  className="flex items-start gap-2.5 rounded-xl border border-[#E8E8DF] bg-[#F8F8F2] p-3.5 text-sm text-[#29332D] dark:border-[#faf6f1]/8 dark:bg-[#16110e] dark:text-[#f5efe9]"
                 >
                   <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#d99b52]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#244B38] dark:text-[#d99b52]"
                     aria-hidden="true"
                   />
                   <span>{point}</span>
@@ -100,10 +100,10 @@ export default async function SwapEventsPage() {
         <RevealSection className="mt-12">
           <div className="mb-6 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ecc086]">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#687C50] dark:text-[#ecc086]">
                 Live Schedule
               </p>
-              <h2 className="mt-1 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1] sm:text-3xl">
+              <h2 className="mt-1 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1] sm:text-3xl">
                 Scheduled Swap Events
               </h2>
             </div>
@@ -114,30 +114,30 @@ export default async function SwapEventsPage() {
               {events.map((ev) => (
                 <article
                   key={ev.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#faf6f1]/12 bg-[#1a1411] p-6 shadow-lg"
+                  className="flex flex-col justify-between rounded-2xl border border-[#E8E8DF] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(36,75,56,0.1)] dark:border-[#faf6f1]/12 dark:bg-[#1a1411] dark:shadow-lg"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d99b52]/35 bg-[#d99b52]/12 px-3 py-1 text-[11px] font-semibold text-[#ecc086]">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE8D8] bg-[#E9F1E7] px-3 py-1 text-[11px] font-semibold text-[#244B38] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
                         <Calendar className="h-3 w-3" aria-hidden="true" />
                         <span>{ev.status.replace(/_/g, " ")}</span>
                       </span>
                       {ev.isWeekly ? (
-                        <span className="text-xs font-medium text-[#a6988a]">
+                        <span className="text-xs font-medium text-[#737D74] dark:text-[#a6988a]">
                           Weekly Event
                         </span>
                       ) : null}
                     </div>
-                    <h3 className="mt-4 font-[family-name:var(--font-playfair)] text-xl font-bold text-[#faf6f1]">
+                    <h3 className="mt-4 font-[family-name:var(--font-playfair)] text-xl font-bold text-[#29332D] dark:text-[#faf6f1]">
                       {ev.name}
                     </h3>
                     {ev.description ? (
-                      <p className="mt-2 text-sm leading-relaxed text-[#cfc3b6]">
+                      <p className="mt-2 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6]">
                         {ev.description}
                       </p>
                     ) : null}
                     {ev.location || ev.scheduledDay || ev.registrationDeadline ? (
-                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#a6988a]">
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#737D74] dark:text-[#a6988a]">
                         {ev.location ? <span>Location: {ev.location}</span> : null}
                         {ev.scheduledDay ? (
                           <span>Schedule: {ev.scheduledDay}</span>
@@ -149,9 +149,9 @@ export default async function SwapEventsPage() {
                     ) : null}
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#faf6f1]/10 pt-4 text-xs text-[#a6988a]">
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E8DF] pt-4 text-xs text-[#737D74] dark:border-[#faf6f1]/10 dark:text-[#a6988a]">
                     <span className="inline-flex items-center gap-1.5">
-                      <Lock className="h-3.5 w-3.5 text-[#d99b52]" aria-hidden="true" />
+                      <Lock className="h-3.5 w-3.5 text-[#244B38] dark:text-[#d99b52]" aria-hidden="true" />
                       <span>
                         {ev.approvedParticipantCount}
                         {ev.maxParticipants > 0 ? ` / ${ev.maxParticipants}` : ""}{" "}
@@ -172,14 +172,14 @@ export default async function SwapEventsPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-3xl border border-[#faf6f1]/12 bg-[#16110e] p-10 text-center shadow-xl">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#d99b52]/35 bg-[#d99b52]/12 text-[#ecc086]">
+            <div className="rounded-3xl border border-[#DCE8D8] bg-[#F8F8F2] p-10 text-center shadow-xs dark:border-[#faf6f1]/12 dark:bg-[#16110e] dark:shadow-xl">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#DCE8D8] bg-[#E9F1E7] text-[#244B38] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
                 <Gamepad2 className="h-7 w-7" aria-hidden="true" />
               </div>
-              <h3 className="mt-4 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#faf6f1]">
+              <h3 className="mt-4 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1]">
                 No Active Swap Events Right Now
               </h3>
-              <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#cfc3b6]">
+              <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6]">
                 {status === "error"
                   ? "We could not load swap events right now. Please check back shortly."
                   : "Upcoming community swap events will appear here automatically as soon as an event is scheduled in Antlers."}

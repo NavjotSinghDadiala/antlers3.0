@@ -26,7 +26,7 @@ export function SwapEventRegisterButton({
 
   if (eventStatus !== "REGISTRATION_OPEN" && !registered) {
     return (
-      <span className="text-xs font-medium text-[#a6988a]">
+      <span className="text-xs font-medium text-[#737D74] dark:text-[#a6988a]">
         Registration {eventStatus.replace(/_/g, " ").toLowerCase()}
       </span>
     );
@@ -38,7 +38,7 @@ export function SwapEventRegisterButton({
         type="button"
         disabled={isAuthenticating}
         onClick={() => void triggerGoogleSignIn("/swap-events")}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#d99b52] px-4 py-1.5 text-xs font-semibold text-[#120f0d] hover:bg-[#ecc086] disabled:opacity-60"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#244B38] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#315C43] disabled:opacity-60 dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
       >
         <LogIn className="h-3.5 w-3.5" />
         <span>Login to Register</span>
@@ -72,7 +72,7 @@ export function SwapEventRegisterButton({
           type="button"
           disabled={busy}
           onClick={() => void toggleRegistration()}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#7ea384]/50 bg-[#7ea384]/15 px-3.5 py-1.5 text-xs font-semibold text-[#b5d6ba] hover:bg-[#c96a52]/20 hover:text-[#f0b4a4] disabled:opacity-60"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#A9BCA0] bg-[#E9F1E7] px-3.5 py-1.5 text-xs font-semibold text-[#244B38] hover:border-[#E5C2B8] hover:bg-[#FCF0EC] hover:text-[#9A402A] disabled:opacity-60 dark:border-[#7ea384]/50 dark:bg-[#7ea384]/15 dark:text-[#b5d6ba] dark:hover:bg-[#c96a52]/20 dark:hover:text-[#f0b4a4]"
         >
           {busy ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -87,13 +87,13 @@ export function SwapEventRegisterButton({
           type="button"
           disabled={busy || isFull}
           onClick={() => void toggleRegistration()}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#d99b52] px-4 py-1.5 text-xs font-semibold text-[#120f0d] hover:bg-[#ecc086] disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#244B38] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#315C43] disabled:opacity-50 dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
         >
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
           <span>{isFull ? "Event Full" : "Register Now"}</span>
         </button>
       )}
-      {error ? <span className="text-[11px] text-[#f0b4a4]">{error}</span> : null}
+      {error ? <span className="text-[11px] text-[#9A402A] dark:text-[#f0b4a4]">{error}</span> : null}
     </div>
   );
 }

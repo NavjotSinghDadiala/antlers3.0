@@ -42,13 +42,13 @@ export function AntlersShell({ children }: { children: ReactNode }) {
     <div
       className={
         isLanding
-          ? "min-h-dvh w-full bg-[#120f0d] text-[#faf6f1]"
-          : "flex min-h-dvh w-full flex-col bg-[#120f0d] text-[#faf6f1] lg:flex-row"
+          ? "min-h-dvh w-full bg-white text-[#29332D] dark:bg-[#120f0d] dark:text-[#faf6f1]"
+          : "flex min-h-dvh w-full flex-col bg-white text-[#29332D] dark:bg-[#120f0d] dark:text-[#faf6f1] lg:flex-row"
       }
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-[#d99b52] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#120f0d] focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-[#244B38] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg dark:focus:bg-[#d99b52] dark:focus:text-[#120f0d]"
       >
         Skip to main content
       </a>

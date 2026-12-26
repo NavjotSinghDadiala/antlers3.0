@@ -52,7 +52,7 @@ export function PublicPageHero({
   return (
     <section
       ref={heroRef}
-      className="relative flex min-h-[52dvh] w-full items-center justify-center overflow-hidden bg-[#120f0d] px-4 py-20 text-center text-[#faf6f1] sm:min-h-[56dvh] sm:px-6 lg:px-10"
+      className="relative flex min-h-[50dvh] w-full items-center justify-center overflow-hidden border-b border-[#E8E8DF] bg-[#F8F8F2] px-4 py-20 text-center text-[#29332D] dark:border-[#faf6f1]/10 dark:bg-[#120f0d] dark:text-[#faf6f1] sm:min-h-[54dvh] sm:px-6 lg:px-10"
     >
       <motion.div
         style={{ scale: bgScale, y: bgY }}
@@ -64,13 +64,18 @@ export function PublicPageHero({
           fill
           priority
           sizes="(min-width: 1024px) calc(100vw - 76px), 100vw"
-          className="object-cover object-center opacity-45"
+          className="object-cover object-center opacity-20 dark:opacity-45"
         />
       </motion.div>
 
+      {/* Luminous organic wash in light mode; calibrated warm charcoal scrim in dark mode */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#120f0d]/75 via-[#16110e]/65 to-[#120f0d]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/82 via-[#F8F8F2]/78 to-[#F8F8F2] dark:from-[#120f0d]/75 dark:via-[#16110e]/65 dark:to-[#120f0d]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 h-80 w-[44rem] -translate-x-1/2 rounded-full bg-[#DCE8D8]/55 blur-3xl dark:bg-[#d99b52]/8"
       />
 
       <motion.div
@@ -80,7 +85,7 @@ export function PublicPageHero({
         className="relative z-10 mx-auto max-w-3xl"
       >
         <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#d99b52]/70" />
+          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#244B38]/45 dark:to-[#d99b52]/70" />
           <Image
             src={ANTLERS_MEDIA.emblemSmall}
             alt="Antlers emblem"
@@ -89,21 +94,21 @@ export function PublicPageHero({
             priority
             className="h-8 w-auto object-contain"
           />
-          <span className="h-[1px] w-10 bg-gradient-to-l from-transparent to-[#d99b52]/70" />
+          <span className="h-[1px] w-10 bg-gradient-to-l from-transparent to-[#244B38]/45 dark:to-[#d99b52]/70" />
         </div>
 
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#ecc086]">
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#687C50] dark:text-[#ecc086]">
           {eyebrow}
         </p>
 
-        <h1 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold leading-tight tracking-tight text-[#faf6f1] sm:text-5xl md:text-6xl">
+        <h1 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold leading-tight tracking-tight text-[#29332D] dark:text-[#faf6f1] sm:text-5xl md:text-6xl">
           {title}{" "}
           {accentWord ? (
-            <span className="text-[#ecc086]">{accentWord}</span>
+            <span className="text-[#244B38] dark:text-[#ecc086]">{accentWord}</span>
           ) : null}
         </h1>
 
-        <p className="mx-auto mt-4 max-w-2xl text-sm font-light leading-relaxed text-[#e9dfd6]/90 sm:text-base md:text-lg">
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#5B665E] dark:font-light dark:text-[#e9dfd6]/90 sm:text-base md:text-lg">
           {description}
         </p>
 
