@@ -18,26 +18,33 @@ export async function sendTransactionalEmail(params: {
     return { sent: false };
   }
 
-  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    signal: AbortSignal.timeout(10_000),
-    headers: {
-      accept: "application/json",
-      "content-type": "application/json",
-      "api-key": apiKey,
-    },
-    body: JSON.stringify({
-      sender: { email: senderEmail, name: senderName },
-      to: [{ email: params.toEmail }],
-      subject: params.subject,
-      htmlContent: params.htmlContent,
-    }),
-  });
+  try {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      signal: AbortSignal.timeout(10_000),
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        "api-key": apiKey,
+      },
+      body: JSON.stringify({
+        sender: { email: senderEmail, name: senderName },
+        to: [{ email: params.toEmail }],
+        subject: params.subject,
+        htmlContent: params.htmlContent,
+      }),
+    });
 
-  if (!response.ok) {
-    logger.error("Brevo email delivery failed", { status: response.status });
+    if (!response.ok) {
+      logger.error("Brevo email delivery failed", { status: response.status });
+      return { sent: false };
+    }
+
+    return { sent: true };
+  } catch (error) {
+    logger.error("Brevo email request threw (fail-open)", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+    });
     return { sent: false };
   }
-
-  return { sent: true };
 }

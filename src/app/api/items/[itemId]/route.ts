@@ -171,19 +171,47 @@ export async function DELETE(
       );
     }
 
-    // Block deletion while an active or approved borrow exists
-    const activeBorrows = await db
-      .collection("borrows")
-      .where("itemId", "==", itemId)
-      .where("status", "in", ["APPROVED", "ACTIVE", "RETURN_REQUESTED", "RETURN_INITIATED"])
-      .limit(1)
-      .get();
+    // Block deletion while an active or approved borrow OR accepted swap exists
+    const [activeBorrows, activeTargetSwaps, activeOfferedSwaps] =
+      await Promise.all([
+        db
+          .collection("borrows")
+          .where("itemId", "==", itemId)
+          .where("status", "in", [
+            "APPROVED",
+            "ACTIVE",
+            "RETURN_REQUESTED",
+            "RETURN_INITIATED",
+          ])
+          .limit(1)
+          .get(),
+        db
+          .collection("swaps")
+          .where("targetItemId", "==", itemId)
+          .where("status", "==", "ACCEPTED")
+          .limit(1)
+          .get(),
+        db
+          .collection("swaps")
+          .where("offeredItemId", "==", itemId)
+          .where("status", "==", "ACCEPTED")
+          .limit(1)
+          .get(),
+      ]);
 
     if (!activeBorrows.empty) {
       throw new AppError(
         "Cannot delete an item while it has an active borrowing transaction.",
         409,
         "ACTIVE_BORROW_EXISTS"
+      );
+    }
+
+    if (!activeTargetSwaps.empty || !activeOfferedSwaps.empty) {
+      throw new AppError(
+        "Cannot delete an item while it is reserved in an accepted swap.",
+        409,
+        "ACTIVE_SWAP_EXISTS"
       );
     }
 

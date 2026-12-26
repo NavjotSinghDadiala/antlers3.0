@@ -3,6 +3,15 @@ import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { sendTransactionalEmail } from "@/lib/integrations/brevo";
 import { logger } from "@/lib/logger";
 
+export function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 interface CreateNotificationParams {
   userId: string;
   title: string;
@@ -45,12 +54,14 @@ export async function createNotification(
     });
 
     if (params.emailTo && params.emailSubject) {
+      const safeTitle = escapeHtml(params.title);
+      const safeBody = escapeHtml(params.body);
       await sendTransactionalEmail({
         toEmail: params.emailTo,
         subject: params.emailSubject,
         htmlContent: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1a1d1a;">
-          <h2 style="margin:0 0 12px;color:#2f523e;">${params.title}</h2>
-          <p style="margin:0 0 20px;line-height:1.6;color:#4a4e49;">${params.body}</p>
+          <h2 style="margin:0 0 12px;color:#2f523e;">${safeTitle}</h2>
+          <p style="margin:0 0 20px;line-height:1.6;color:#4a4e49;">${safeBody}</p>
           <p style="font-size:12px;color:#8a867e;">Antlers Community Sharing Platform</p>
         </div>`,
       }).catch(() => undefined);

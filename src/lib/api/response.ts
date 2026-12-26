@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { logger } from "@/lib/logger";
@@ -31,6 +32,7 @@ export interface ApiErrorBody {
   success: false;
   code: string;
   message: string;
+  requestId?: string;
   details?: unknown;
 }
 
@@ -74,7 +76,10 @@ export function apiError(error: unknown): NextResponse<ApiErrorBody> {
     );
   }
 
+  const requestId = randomUUID().slice(0, 12);
   logger.error("Unhandled API error", {
+    requestId,
+    errorName: error instanceof Error ? error.name : "UnknownError",
     error: error instanceof Error ? error.message : String(error),
   });
 
@@ -83,7 +88,11 @@ export function apiError(error: unknown): NextResponse<ApiErrorBody> {
       success: false,
       code: "INTERNAL_SERVER_ERROR",
       message: "An unexpected error occurred.",
+      requestId,
     },
-    { status: 500 }
+    {
+      status: 500,
+      headers: { "X-Request-Id": requestId },
+    }
   );
 }
