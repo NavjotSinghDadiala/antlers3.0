@@ -1,6 +1,6 @@
 /* Scoped Landing Page micro-animations (fonts & tokens loaded globally) */
 .typed-cursor {
-  color: #244b38;
+  color: #b85d42;
   font-weight: 300;
   opacity: 1;
   animation: typedBlink 0.7s infinite;
@@ -33,13 +33,13 @@
 .scroll-box {
   width: 30px;
   height: 50px;
-  border: 2px solid rgba(36, 75, 56, 0.75);
+  border: 2px solid rgba(184, 93, 66, 0.72);
   border-radius: 20px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   padding-top: 8px;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.7);
 }
 
 [data-theme="dark"] .scroll-box {
@@ -50,7 +50,7 @@
 .scroll-dot {
   width: 6px;
   height: 6px;
-  background: #244b38;
+  background: #b85d42;
   border-radius: 50%;
   animation: scrollMove 1.6s ease-in-out infinite;
 }

@@ -17,42 +17,42 @@ function ArchitecturalDoorLeaf({ side }: { side: "left" | "right" }) {
   const isLeft = side === "left";
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FAF9F4] via-[#F3F3E9] to-[#EAE3D5] p-4 dark:from-[#352116] dark:via-[#281810] dark:to-[#1c100a] sm:p-8 md:p-11">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FBF7F0] via-[#F6F0E6] to-[#EDE2D2] p-4 dark:from-[#352116] dark:via-[#281810] dark:to-[#1c100a] sm:p-8 md:p-11">
       {/* Subtle architectural vertical grain texture */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-40 dark:opacity-30"
         style={{
           backgroundImage:
-            "repeating-linear-gradient(90deg, rgba(41,51,45,0.035) 0px, rgba(41,51,45,0.035) 2px, transparent 2px, transparent 16px)",
+            "repeating-linear-gradient(90deg, rgba(184,93,66,0.04) 0px, rgba(184,93,66,0.04) 2px, transparent 2px, transparent 16px)",
         }}
       />
 
-      {/* Soft ambient sheen */}
+      {/* Soft ambient sunlit sheen */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/50 via-transparent to-[#244B38]/[0.06] dark:from-[#d99b52]/[0.07] dark:to-black/35"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/55 via-transparent to-[#D47D61]/[0.08] dark:from-[#d99b52]/[0.07] dark:to-black/35"
       />
 
-      {/* Forged botanical-bronze / burnished-brass strap hinges */}
+      {/* Forged terracotta-bronze / burnished-brass strap hinges */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute top-[16%] z-20 h-3.5 w-9 rounded-sm border border-[#244B38]/30 bg-gradient-to-r from-[#244B38] via-[#315C43] to-[#687C50] shadow-sm dark:border-[#ecc086]/40 dark:from-[#7c562c] dark:via-[#d99b52] dark:to-[#7c562c] dark:shadow-md sm:h-4 sm:w-14 ${
+        className={`pointer-events-none absolute top-[16%] z-20 h-3.5 w-9 rounded-sm border border-[#B85D42]/35 bg-gradient-to-r from-[#B85D42] via-[#D47D61] to-[#D8B45C] shadow-sm dark:border-[#ecc086]/40 dark:from-[#7c562c] dark:via-[#d99b52] dark:to-[#7c562c] dark:shadow-md sm:h-4 sm:w-14 ${
           isLeft ? "left-0 rounded-l-none" : "right-0 rounded-r-none"
         }`}
       />
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-[16%] z-20 h-3.5 w-9 rounded-sm border border-[#244B38]/30 bg-gradient-to-r from-[#244B38] via-[#315C43] to-[#687C50] shadow-sm dark:border-[#ecc086]/40 dark:from-[#7c562c] dark:via-[#d99b52] dark:to-[#7c562c] dark:shadow-md sm:h-4 sm:w-14 ${
+        className={`pointer-events-none absolute bottom-[16%] z-20 h-3.5 w-9 rounded-sm border border-[#B85D42]/35 bg-gradient-to-r from-[#B85D42] via-[#D47D61] to-[#D8B45C] shadow-sm dark:border-[#ecc086]/40 dark:from-[#7c562c] dark:via-[#d99b52] dark:to-[#7c562c] dark:shadow-md sm:h-4 sm:w-14 ${
           isLeft ? "left-0 rounded-l-none" : "right-0 rounded-r-none"
         }`}
       />
 
       {/* Upper Coffered Architectural Panel */}
-      <div className="relative z-10 flex flex-[1.08] items-center justify-center rounded-md border border-[#A9BCA0]/60 bg-white/75 p-3 shadow-[inset_0_2px_14px_rgba(36,75,56,0.08)] dark:border-[#d99b52]/30 dark:bg-[#1a0f0a]/75 dark:shadow-[inset_0_2px_16px_rgba(0,0,0,0.65)] sm:p-6">
-        <div className="flex h-full w-full items-center justify-center rounded-sm border border-[#DCE8D8] bg-gradient-to-b from-[#F8F8F2] to-[#F3F3E9] dark:border-[#a87947]/30 dark:from-[#2f1d13]/85 dark:to-[#22140c]/85">
-          <div className="flex h-10 w-10 rotate-45 items-center justify-center border border-[#244B38]/30 bg-[#E9F1E7] dark:border-[#d99b52]/55 dark:bg-[#d99b52]/12 sm:h-14 sm:w-14">
-            <span className="h-4 w-4 border border-[#315C43]/35 bg-white dark:border-[#ecc086]/50 dark:bg-[#1a0f0a]/80 sm:h-6 sm:w-6" />
+      <div className="relative z-10 flex flex-[1.08] items-center justify-center rounded-md border border-[#E8DFD1] bg-white/75 p-3 shadow-[inset_0_2px_14px_rgba(184,93,66,0.08)] dark:border-[#d99b52]/30 dark:bg-[#1a0f0a]/75 dark:shadow-[inset_0_2px_16px_rgba(0,0,0,0.65)] sm:p-6">
+        <div className="flex h-full w-full items-center justify-center rounded-sm border border-[#F0CBBF]/80 bg-gradient-to-b from-[#FAF0F0]/55 to-[#F8F5EF] dark:border-[#a87947]/30 dark:from-[#2f1d13]/85 dark:to-[#22140c]/85">
+          <div className="flex h-10 w-10 rotate-45 items-center justify-center border border-[#D47D61]/45 bg-[#FCEEE9] dark:border-[#d99b52]/55 dark:bg-[#d99b52]/12 sm:h-14 sm:w-14">
+            <span className="h-4 w-4 border border-[#D8B45C]/65 bg-white dark:border-[#ecc086]/50 dark:bg-[#1a0f0a]/80 sm:h-6 sm:w-6" />
           </div>
         </div>
       </div>
@@ -62,12 +62,12 @@ function ArchitecturalDoorLeaf({ side }: { side: "left" | "right" }) {
         aria-hidden="true"
         className="relative z-10 my-3.5 flex items-center gap-2 sm:my-5"
       >
-        <span className="h-[2px] flex-1 bg-gradient-to-r from-transparent via-[#244B38]/35 to-transparent dark:via-[#d99b52]/65" />
+        <span className="h-[2px] flex-1 bg-gradient-to-r from-transparent via-[#D47D61]/50 to-transparent dark:via-[#d99b52]/65" />
       </div>
 
       {/* Lower Coffered Architectural Panel */}
-      <div className="relative z-10 flex flex-[0.86] items-center justify-center rounded-md border border-[#A9BCA0]/60 bg-white/75 p-3 shadow-[inset_0_2px_14px_rgba(36,75,56,0.08)] dark:border-[#d99b52]/30 dark:bg-[#1a0f0a]/75 dark:shadow-[inset_0_2px_16px_rgba(0,0,0,0.65)] sm:p-6">
-        <div className="h-full w-full rounded-sm border border-[#DCE8D8] bg-gradient-to-b from-[#F8F8F2] to-[#EFECE3] dark:border-[#a87947]/30 dark:from-[#2c1a11]/85 dark:to-[#1f120b]/85" />
+      <div className="relative z-10 flex flex-[0.86] items-center justify-center rounded-md border border-[#E8DFD1] bg-white/75 p-3 shadow-[inset_0_2px_14px_rgba(184,93,66,0.08)] dark:border-[#d99b52]/30 dark:bg-[#1a0f0a]/75 dark:shadow-[inset_0_2px_16px_rgba(0,0,0,0.65)] sm:p-6">
+        <div className="h-full w-full rounded-sm border border-[#EFE0B6]/80 bg-gradient-to-b from-[#FBF5E4]/45 to-[#F6F0E6] dark:border-[#a87947]/30 dark:from-[#2c1a11]/85 dark:to-[#1f120b]/85" />
       </div>
 
       {/* Escutcheon & Ring Pull Handle */}
@@ -77,14 +77,14 @@ function ArchitecturalDoorLeaf({ side }: { side: "left" | "right" }) {
           isLeft ? "right-3.5 sm:right-6" : "left-3.5 sm:left-6"
         }`}
       >
-        <span className="h-12 w-3 rounded-full border border-[#315C43]/40 bg-gradient-to-b from-[#315C43] via-[#244B38] to-[#1a3829] shadow-md dark:border-[#ecc086]/70 dark:from-[#ecc086] dark:via-[#c78a42] dark:to-[#6e4a23] dark:shadow-lg sm:h-16 sm:w-3.5" />
-        <span className="-mt-4 h-6 w-6 rounded-full border-2 border-[#244B38]/80 shadow-sm dark:border-[#ecc086]/90 dark:shadow-md sm:h-7 sm:w-7" />
+        <span className="h-12 w-3 rounded-full border border-[#D8B45C]/70 bg-gradient-to-b from-[#D8B45C] via-[#D47D61] to-[#B85D42] shadow-md dark:border-[#ecc086]/70 dark:from-[#ecc086] dark:via-[#c78a42] dark:to-[#6e4a23] dark:shadow-lg sm:h-16 sm:w-3.5" />
+        <span className="-mt-4 h-6 w-6 rounded-full border-2 border-[#B85D42]/80 shadow-sm dark:border-[#ecc086]/90 dark:shadow-md sm:h-7 sm:w-7" />
       </div>
 
       {/* Inner-Seam Highlight */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 w-[2px] bg-gradient-to-b from-transparent via-[#244B38]/40 to-transparent dark:via-[#ecc086]/80 ${
+        className={`pointer-events-none absolute inset-y-0 w-[2px] bg-gradient-to-b from-transparent via-[#D47D61]/55 to-transparent dark:via-[#ecc086]/80 ${
           isLeft ? "right-0" : "left-0"
         }`}
       />
@@ -262,22 +262,22 @@ export function PortalDoorwaySection() {
         {/* LAYER 3: Editorial Invitation Centered Inside the Open Doorway */}
         <motion.div
           style={{ y: copyY, opacity: copyOpacity }}
-          className="relative z-10 mx-auto max-w-2xl rounded-3xl border border-[#DCE8D8]/80 bg-white/82 px-6 py-9 text-center shadow-[0_24px_60px_-18px_rgba(36,75,56,0.18)] backdrop-blur-md will-change-transform dark:border-transparent dark:bg-transparent dark:px-6 dark:py-0 dark:shadow-none dark:backdrop-blur-none sm:px-10 sm:py-11"
+          className="relative z-10 mx-auto max-w-2xl rounded-3xl border border-[#F0CBBF]/85 bg-white/86 px-6 py-9 text-center shadow-[0_24px_60px_-18px_rgba(184,93,66,0.18)] backdrop-blur-md will-change-transform dark:border-transparent dark:bg-transparent dark:px-6 dark:py-0 dark:shadow-none dark:backdrop-blur-none sm:px-10 sm:py-11"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#687C50] dark:text-[#ecc086]">
+          <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#B85D42] dark:text-[#ecc086]">
             Where Everything Begins
           </p>
-          <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold leading-tight text-[#29332D] dark:text-[#faf6f1] dark:drop-shadow-[0_4px_20px_rgba(0,0,0,0.7)] sm:text-5xl md:text-6xl">
+          <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold leading-tight text-[#34352F] dark:text-[#faf6f1] dark:drop-shadow-[0_4px_20px_rgba(0,0,0,0.7)] sm:text-5xl md:text-6xl">
             Step Inside the Sharing Circle
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#5B665E] dark:text-[#f5efe9]/95 dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#63625A] dark:text-[#f5efe9]/95 dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] sm:text-base">
             Every shared item starts a conversation. Borrow with trust, lend
             with purpose, and keep useful things in motion.
           </p>
           <div className="mt-7">
             <Link
               href="/home"
-              className="inline-flex items-center gap-2 rounded-full bg-[#244B38] px-7 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#315C43] dark:border dark:border-[#ecc086]/70 dark:bg-[#d99b52] dark:text-[#120f0d] dark:shadow-xl dark:hover:bg-[#ecc086]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-7 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#9F4C34] dark:border dark:border-[#ecc086]/70 dark:bg-[#d99b52] dark:text-[#120f0d] dark:shadow-xl dark:hover:bg-[#ecc086]"
             >
               <span>Explore Antlers</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -353,9 +353,9 @@ export function PortalDoorwaySection() {
                   scale: latchScale,
                   opacity: latchOpacity,
                 }}
-                className="absolute left-1/2 top-1/2 z-30 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#244B38]/65 bg-white shadow-[0_12px_36px_rgba(36,75,56,0.22)] will-change-transform dark:border-[#ecc086]/85 dark:bg-[#1a110c] dark:shadow-[0_0_36px_rgba(217,155,82,0.45)] sm:h-32 sm:w-32"
+                className="absolute left-1/2 top-1/2 z-30 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#D47D61]/80 bg-white shadow-[0_12px_36px_rgba(184,93,66,0.25)] will-change-transform dark:border-[#ecc086]/85 dark:bg-[#1a110c] dark:shadow-[0_0_36px_rgba(217,155,82,0.45)] sm:h-32 sm:w-32"
               >
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#A9BCA0] bg-[#E9F1E7] dark:border-[#d99b52]/50 dark:bg-[#281810] sm:h-26 sm:w-26">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#EFE0B6] bg-[#FCEEE9] dark:border-[#d99b52]/50 dark:bg-[#281810] sm:h-26 sm:w-26">
                   <Image
                     src={ANTLERS_MEDIA.emblemSmall}
                     alt="Antlers Medallion"

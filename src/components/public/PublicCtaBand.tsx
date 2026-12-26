@@ -10,6 +10,7 @@ interface PublicCtaBandProps {
   heading: string;
   description: string;
   returnTo?: string;
+  bandClass?: string;
 }
 
 export function PublicCtaBand({
@@ -17,31 +18,36 @@ export function PublicCtaBand({
   heading,
   description,
   returnTo = "/dashboard",
+  bandClass = "antlers-linen-band",
 }: PublicCtaBandProps) {
   const { isAuthenticated, isAuthenticating, triggerGoogleSignIn } = useAuth();
 
   return (
-    <section className="antlers-ivory-band px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
-      <RevealSection className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-[#DCE8D8] bg-white/92 p-8 text-center shadow-[0_20px_50px_-18px_rgba(36,75,56,0.12)] backdrop-blur-sm dark:border-[#d99b52]/25 dark:bg-gradient-to-b dark:from-[#1c1511] dark:to-[#16110e] dark:shadow-2xl sm:p-12">
+    <section className={`${bandClass} px-4 py-16 sm:px-6 lg:px-10 lg:py-20`}>
+      <RevealSection className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-[#F0CBBF] bg-white/92 p-8 text-center shadow-[0_24px_56px_-18px_rgba(184,93,66,0.16)] backdrop-blur-sm dark:border-[#d99b52]/25 dark:bg-gradient-to-b dark:from-[#1c1511] dark:to-[#16110e] dark:shadow-2xl sm:p-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-[#E9F1E7]/85 blur-3xl dark:bg-[#d99b52]/10"
+          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#FCEEE9]/90 blur-3xl dark:bg-[#d99b52]/10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-20 -left-20 h-60 w-60 rounded-full bg-[#ECF5F6]/85 blur-3xl dark:opacity-0"
         />
         <div className="relative z-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#687C50] dark:text-[#ecc086]">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#B85D42] dark:text-[#ecc086]">
             {eyebrow}
           </p>
-          <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1] sm:text-4xl">
+          <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#34352F] dark:text-[#faf6f1] sm:text-4xl">
             {heading}
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6] sm:text-base">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6] sm:text-base">
             {description}
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/home"
-              className="inline-flex items-center gap-2 rounded-full bg-[#244B38] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#315C43] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
             >
               <Compass className="h-4 w-4" aria-hidden="true" />
               <span>Explore Collection</span>
@@ -51,7 +57,7 @@ export function PublicCtaBand({
             {isAuthenticated ? (
               <Link
                 href={returnTo}
-                className="inline-flex items-center gap-2 rounded-full border border-[#29332D]/18 bg-[#F8F8F2] px-6 py-3 text-sm font-semibold text-[#29332D] transition-colors hover:border-[#244B38]/45 hover:bg-[#E9F1E7] dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.05] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E8DFD1] bg-[#F8F5EF] px-6 py-3 text-sm font-semibold text-[#34352F] transition-colors hover:border-[#D47D61] hover:bg-[#FCEEE9] hover:text-[#B85D42] dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.05] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
               >
                 <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                 <span>Go to Dashboard</span>
@@ -61,7 +67,7 @@ export function PublicCtaBand({
                 type="button"
                 disabled={isAuthenticating}
                 onClick={() => void triggerGoogleSignIn(returnTo)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#29332D]/18 bg-[#F8F8F2] px-6 py-3 text-sm font-semibold text-[#29332D] transition-colors hover:border-[#244B38]/45 hover:bg-[#E9F1E7] disabled:opacity-60 dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.05] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E8DFD1] bg-[#F8F5EF] px-6 py-3 text-sm font-semibold text-[#34352F] transition-colors hover:border-[#D47D61] hover:bg-[#FCEEE9] hover:text-[#B85D42] disabled:opacity-60 dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.05] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 <span>

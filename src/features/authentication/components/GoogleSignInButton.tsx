@@ -54,8 +54,8 @@ export function GoogleSignInButton({
       : "px-4 py-2.5 text-sm";
   const variantClass =
     variant === "primary"
-      ? "bg-[#244B38] text-white hover:bg-[#315C43] shadow-[0_10px_28px_rgba(36,75,56,0.22)] dark:bg-[#f5f3ee] dark:text-[#0b100e] dark:hover:bg-[#ecc086] dark:shadow-[0_8px_28px_rgba(217,155,82,0.2)]"
-      : "border border-[#29332D]/18 bg-white text-[#29332D] hover:border-[#244B38]/45 hover:bg-[#E9F1E7] dark:border-white/15 dark:bg-white/[0.04] dark:text-[#f5f3ee] dark:hover:border-[#d99b52]/60 dark:hover:bg-white/[0.08]";
+      ? "bg-[#B85D42] text-white hover:bg-[#9F4C34] shadow-[0_10px_28px_rgba(184,93,66,0.28)] dark:bg-[#f5f3ee] dark:text-[#0b100e] dark:hover:bg-[#ecc086] dark:shadow-[0_8px_28px_rgba(217,155,82,0.2)]"
+      : "border border-[#E8DFD1] bg-white text-[#34352F] hover:border-[#D47D61] hover:bg-[#FCEEE9] dark:border-white/15 dark:bg-white/[0.04] dark:text-[#f5f3ee] dark:hover:border-[#d99b52]/60 dark:hover:bg-white/[0.08]";
 
   return (
     <div className="flex w-full flex-col gap-2">

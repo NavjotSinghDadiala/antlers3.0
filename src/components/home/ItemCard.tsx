@@ -46,7 +46,7 @@ export function ItemCard({ item }: ItemCardProps) {
       exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
       transition={ANTLERS_FAST_TRANSITION}
       data-category={item.category.toLowerCase()}
-      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8E8DF] bg-white text-[#29332D] shadow-[0_12px_32px_-14px_rgba(36,75,56,0.12)] transition-all duration-300 hover:-translate-y-1 hover:border-[#A9BCA0] hover:shadow-[0_22px_48px_-16px_rgba(36,75,56,0.2)] dark:border-[#4a2e1f]/18 dark:bg-[#f5efe9] dark:text-[#2c1d15] dark:shadow-md dark:hover:shadow-2xl"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8DFD1] bg-white text-[#34352F] shadow-[0_12px_32px_-14px_rgba(184,93,66,0.12)] transition-all duration-300 hover:-translate-y-1 hover:border-[#D47D61] hover:shadow-[0_22px_48px_-16px_rgba(184,93,66,0.2)] dark:border-[#4a2e1f]/18 dark:bg-[#f5efe9] dark:text-[#2c1d15] dark:shadow-md dark:hover:shadow-2xl"
     >
       {/* Image area with fixed aspect ratio (prevents CLS) */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F3F3E9] dark:bg-[#e9dfd6]">
@@ -149,20 +149,20 @@ export function ItemCard({ item }: ItemCardProps) {
           {isAuthenticated ? (
             <Link
               href={`/items/${item.id}`}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#244B38] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] dark:bg-[#4a2e1f] dark:text-[#faf6f1] dark:hover:bg-[#3b261a]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#B85D42] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9F4C34] dark:bg-[#4a2e1f] dark:text-[#faf6f1] dark:hover:bg-[#3b261a]"
             >
               <HandHelping className="h-4 w-4" aria-hidden="true" />
               <span>View &amp; Request</span>
             </Link>
           ) : (
-            <div className="flex items-center justify-center gap-1.5 rounded-xl border border-[#DCE8D8] bg-[#F8F8F2] px-3 py-2.5 text-center text-xs font-medium text-[#29332D] dark:border-[#4a2e1f]/15 dark:bg-[#e9dfd6]/85 dark:text-[#4a2e1f]">
+            <div className="flex items-center justify-center gap-1.5 rounded-xl border border-[#F0CBBF] bg-[#FCEEE9]/75 px-3 py-2.5 text-center text-xs font-medium text-[#34352F] dark:border-[#4a2e1f]/15 dark:bg-[#e9dfd6]/85 dark:text-[#4a2e1f]">
               <Info
-                className="h-3.5 w-3.5 shrink-0 text-[#244B38] dark:text-[#a87947]"
+                className="h-3.5 w-3.5 shrink-0 text-[#B85D42] dark:text-[#a87947]"
                 aria-hidden="true"
               />
               <Link
                 href={`/items/${item.id}`}
-                className="font-bold text-[#244B38] underline underline-offset-2 hover:text-[#315C43] dark:text-[#4a2e1f] dark:hover:text-[#a87947]"
+                className="font-bold text-[#B85D42] underline underline-offset-2 hover:text-[#9F4C34] dark:text-[#4a2e1f] dark:hover:text-[#a87947]"
               >
                 View details
               </Link>
@@ -171,7 +171,7 @@ export function ItemCard({ item }: ItemCardProps) {
                 type="button"
                 disabled={isAuthenticating}
                 onClick={() => void triggerGoogleSignIn(`/items/${item.id}`)}
-                className="cursor-pointer border-0 bg-transparent p-0 font-bold text-[#244B38] underline underline-offset-2 hover:text-[#315C43] dark:text-[#4a2e1f] dark:hover:text-[#a87947]"
+                className="cursor-pointer border-0 bg-transparent p-0 font-bold text-[#B85D42] underline underline-offset-2 hover:text-[#9F4C34] dark:text-[#4a2e1f] dark:hover:text-[#a87947]"
               >
                 Login
               </button>

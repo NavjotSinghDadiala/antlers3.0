@@ -24,7 +24,7 @@ export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProp
         aria-label={label}
         title={label}
         data-testid="theme-toggle"
-        className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#29332D]/15 bg-white/85 text-[#244B38] shadow-xs backdrop-blur-md transition-all duration-200 hover:border-[#244B38]/40 hover:bg-[#E9F1E7] dark:border-[#faf6f1]/18 dark:bg-[#1a1411]/80 dark:text-[#ecc086] dark:hover:border-[#d99b52]/55 dark:hover:bg-[#261d17] ${className}`}
+        className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E8DFD1] bg-white/88 text-[#B85D42] shadow-xs backdrop-blur-md transition-all duration-200 hover:border-[#D47D61] hover:bg-[#FCEEE9] dark:border-[#faf6f1]/18 dark:bg-[#1a1411]/80 dark:text-[#ecc086] dark:hover:border-[#d99b52]/55 dark:hover:bg-[#261d17] ${className}`}
       >
         {isDark ? (
           <Sun className="h-4 w-4 transition-transform duration-200" aria-hidden="true" />

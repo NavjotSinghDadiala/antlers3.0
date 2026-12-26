@@ -340,24 +340,48 @@ export function AdminDashboardView({
           </div>
         ) : null}
 
-        {/* Real Firestore Live Metrics Strip (Always Real Counts, Never Fabricated) */}
+        {/* Real Firestore Live Metrics Strip — Multi-Pastel Editorial KPI Cards */}
         <section
           aria-label="Live Platform Totals"
           className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4"
         >
           {[
-            { label: "Registered Members", value: data.users.length, tab: "users" as AdminTab },
-            { label: "Pending Moderation", value: pendingItems.length, tab: "moderation" as AdminTab },
-            { label: "Approved Listings", value: approvedItems.length, tab: "moderation" as AdminTab },
-            { label: "Swap Events", value: data.swapEvents.length, tab: "swaps" as AdminTab },
+            {
+              label: "Registered Members",
+              value: data.users.length,
+              tab: "users" as AdminTab,
+              tint: "border-[#EDD1D2] bg-[#FAF0F0] hover:border-[#D9A7A8]",
+              num: "text-[#9C5B60]",
+            },
+            {
+              label: "Pending Moderation",
+              value: pendingItems.length,
+              tab: "moderation" as AdminTab,
+              tint: "border-[#EFE0B6] bg-[#FBF5E4] hover:border-[#D8B45C]",
+              num: "text-[#916D1F]",
+            },
+            {
+              label: "Approved Listings",
+              value: approvedItems.length,
+              tab: "moderation" as AdminTab,
+              tint: "border-[#D4DFCC] bg-[#EFF4EB] hover:border-[#87977A]",
+              num: "text-[#435739]",
+            },
+            {
+              label: "Swap Events",
+              value: data.swapEvents.length,
+              tab: "swaps" as AdminTab,
+              tint: "border-[#CBE2E5] bg-[#ECF5F6] hover:border-[#8EBBC0]",
+              num: "text-[#356F76]",
+            },
           ].map((stat) => (
             <button
               key={stat.label}
               type="button"
               onClick={() => setActiveTab(stat.tab)}
-              className="cursor-pointer rounded-2xl border border-[#e5dfd4] bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#2f523e]/40 hover:shadow-sm"
+              className={`cursor-pointer rounded-2xl border p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm ${stat.tint}`}
             >
-              <p className="font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#1a1d1a]">
+              <p className={`font-[family-name:var(--font-playfair)] text-3xl font-bold ${stat.num}`}>
                 {stat.value}
               </p>
               <p className="mt-1 text-xs font-medium text-[#5d615c]">

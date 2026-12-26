@@ -52,4 +52,9 @@ export const ANTLERS_MEDIA = {
   background2: cloudinaryUrl("antlers3/static/background2", { width: 1200 }),
   footer: cloudinaryUrl("antlers3/static/footer", { width: 1200 }),
   hero: cloudinaryUrl("antlers3/static/hero", { width: 640 }),
+  /* Compressed local WebP editorial lifestyle photography for Light Mode V2 */
+  editorialHeroSunlit: "/assets/editorial/hero-sunlit.webp",
+  editorialCommunityTable: "/assets/editorial/community-table.webp",
+  editorialSwapCelebration: "/assets/editorial/swap-celebration.webp",
+  editorialDiscoveryShelf: "/assets/editorial/discovery-shelf.webp",
 } as const;

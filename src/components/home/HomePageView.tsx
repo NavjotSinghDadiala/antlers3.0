@@ -113,10 +113,10 @@ export function HomePageView({
         <RevealSection className="glass-outer-box mx-auto max-w-6xl">
           {/* Collection Header */}
           <div className="text-center">
-            <span className="block text-xs font-semibold uppercase tracking-[0.24em] text-[#687C50] dark:text-[#ecc086]">
+            <span className="block text-xs font-semibold uppercase tracking-[0.24em] text-[#356F76] dark:text-[#ecc086]">
               Our Collection
             </span>
-            <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#29332D] dark:text-[#faf6f1] sm:text-4xl md:text-5xl">
+            <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#34352F] dark:text-[#faf6f1] sm:text-4xl md:text-5xl">
               Available Items
             </h2>
 
@@ -151,7 +151,7 @@ export function HomePageView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search items, locations, or categories..."
                 aria-label="Search community items"
-                className="w-full rounded-full border border-[#E8E8DF] bg-[#F8F8F2] py-2.5 pl-10 pr-9 text-sm text-[#29332D] placeholder:text-[#737D74] transition-colors focus:border-[#244B38] focus:bg-white focus:outline-none dark:border-[#faf6f1]/15 dark:bg-[#16110e]/85 dark:text-[#faf6f1] dark:placeholder:text-[#a6988a] dark:focus:border-[#d99b52]"
+                className="w-full rounded-full border border-[#CBE2E5] bg-[#ECF5F6]/70 py-2.5 pl-10 pr-9 text-sm text-[#34352F] placeholder:text-[#63625A] transition-colors focus:border-[#356F76] focus:bg-white focus:outline-none dark:border-[#faf6f1]/15 dark:bg-[#16110e]/85 dark:text-[#faf6f1] dark:placeholder:text-[#a6988a] dark:focus:border-[#d99b52]"
               />
               {searchQuery ? (
                 <button
@@ -168,7 +168,7 @@ export function HomePageView({
             <div
               role="group"
               aria-label="Filter by listing type"
-              className="inline-flex self-start rounded-full border border-[#E8E8DF] bg-[#F8F8F2] p-1 dark:border-[#faf6f1]/12 dark:bg-[#16110e]/80 sm:self-auto"
+              className="inline-flex self-start rounded-full border border-[#E8DFD1] bg-[#F8F5EF] p-1 dark:border-[#faf6f1]/12 dark:bg-[#16110e]/80 sm:self-auto"
             >
               {LISTING_TYPES.map((lt) => {
                 const active = activeType === lt.key;
@@ -180,8 +180,8 @@ export function HomePageView({
                     onClick={() => setActiveType(lt.key)}
                     className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       active
-                        ? "bg-[#244B38] text-white dark:bg-[#d99b52] dark:text-[#120f0d]"
-                        : "text-[#5B665E] hover:text-[#244B38] dark:text-[#cfc3b6] dark:hover:text-[#faf6f1]"
+                        ? "bg-[#B85D42] text-white dark:bg-[#d99b52] dark:text-[#120f0d]"
+                        : "text-[#63625A] hover:text-[#B85D42] dark:text-[#cfc3b6] dark:hover:text-[#faf6f1]"
                     }`}
                   >
                     {lt.label}
@@ -262,18 +262,18 @@ export function HomePageView({
               </div>
             </>
           ) : (
-            <div className="mx-auto max-w-xl rounded-2xl border border-[#DCE8D8] bg-[#F8F8F2] p-10 text-center text-[#29332D] shadow-sm dark:border-[#faf6f1]/14 dark:bg-[#16110e]/92 dark:text-[#faf6f1] dark:shadow-xl">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#DCE8D8] bg-[#E9F1E7] text-[#244B38] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
+            <div className="mx-auto max-w-xl rounded-2xl border border-[#F0CBBF] bg-[#FAF0F0]/75 p-10 text-center text-[#34352F] shadow-sm dark:border-[#faf6f1]/14 dark:bg-[#16110e]/92 dark:text-[#faf6f1] dark:shadow-xl">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#F0CBBF] bg-[#FCEEE9] text-[#B85D42] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
                 <PackageOpen className="h-7 w-7" aria-hidden="true" />
               </div>
 
-              <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1]">
+              <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#34352F] dark:text-[#faf6f1]">
                 {hasActiveFilters && initialItems.length > 0
                   ? "No Matching Listings"
                   : "No Community Listings Yet"}
               </h3>
 
-              <p className="mt-3 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6]">
+              <p className="mt-3 text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6]">
                 {hasActiveFilters && initialItems.length > 0
                   ? "No approved items match your current category or search filters."
                   : dataStatus === "unconfigured"
@@ -286,7 +286,7 @@ export function HomePageView({
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#29332D]/18 bg-white px-5 py-2.5 text-sm font-semibold text-[#29332D] transition-colors hover:bg-[#E9F1E7] dark:border-[#faf6f1]/25 dark:bg-transparent dark:text-[#faf6f1] dark:hover:bg-[#faf6f1]/10"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E8DFD1] bg-white px-5 py-2.5 text-sm font-semibold text-[#34352F] transition-colors hover:bg-[#FCEEE9] hover:text-[#B85D42] dark:border-[#faf6f1]/25 dark:bg-transparent dark:text-[#faf6f1] dark:hover:bg-[#faf6f1]/10"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     <span>Reset Filters</span>
@@ -296,7 +296,7 @@ export function HomePageView({
                 {isAuthenticated ? (
                   <Link
                     href="/dashboard?intent=lend"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#244B38] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
                   >
                     <PlusCircle className="h-4 w-4" aria-hidden="true" />
                     <span>List an Item</span>
@@ -308,7 +308,7 @@ export function HomePageView({
                     onClick={() =>
                       void triggerGoogleSignIn("/dashboard?intent=lend")
                     }
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#244B38] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] disabled:opacity-60 dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#B85D42] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9F4C34] disabled:opacity-60 dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
                   >
                     <LogIn className="h-4 w-4" aria-hidden="true" />
                     <span>

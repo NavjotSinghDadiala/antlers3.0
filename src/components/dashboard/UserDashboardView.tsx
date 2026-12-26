@@ -199,12 +199,12 @@ export function UserDashboardView({
           <div className="space-y-8 lg:col-span-8">
             {activeTab === "overview" ? (
               <>
-                {/* Editorial Quick-Discovery Banner with Original Antlers Photography */}
-                <section className="overflow-hidden rounded-2xl border border-[#e5dfd4] bg-white shadow-xs">
+                {/* Editorial Quick-Discovery Banner */}
+                <section className="overflow-hidden rounded-2xl border border-[#F0CBBF] bg-white shadow-xs dark:border-[#faf6f1]/12">
                   <div className="grid grid-cols-1 md:grid-cols-12">
                     <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-7">
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#2f523e]">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B85D42] dark:text-[#ecc086]">
                           Personal Workspace
                         </p>
                         <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
@@ -220,28 +220,28 @@ export function UserDashboardView({
                       <div className="mt-6 flex flex-wrap gap-2.5">
                         <Link
                           href="/items/new"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#2f523e] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#243f30]"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#B85D42] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#9F4C34] dark:bg-[#2f523e] dark:hover:bg-[#243f30]"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>List an Item</span>
                         </Link>
                         <Link
                           href="/home"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd8cc] bg-[#f7f4ef] px-4 py-2 text-xs font-semibold text-[#1a1d1a] transition-colors hover:border-[#2f523e] hover:bg-[#e7f0ea]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#CBE2E5] bg-[#ECF5F6] px-4 py-2 text-xs font-semibold text-[#356F76] transition-colors hover:border-[#8EBBC0] hover:bg-white"
                         >
                           <PackageOpen className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Browse Items</span>
                         </Link>
                         <Link
                           href="/swap-events"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd8cc] bg-[#f7f4ef] px-4 py-2 text-xs font-semibold text-[#1a1d1a] transition-colors hover:border-[#b57734] hover:bg-[#fcf3e6]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#EFE0B6] bg-[#FBF5E4] px-4 py-2 text-xs font-semibold text-[#916D1F] transition-colors hover:border-[#D8B45C] hover:bg-white"
                         >
                           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Swap Events</span>
                         </Link>
                         <Link
                           href="/games"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd8cc] bg-[#f7f4ef] px-4 py-2 text-xs font-semibold text-[#1a1d1a] transition-colors hover:border-[#2f523e] hover:bg-[#e7f0ea]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD3EE] bg-[#F3EFF9] px-4 py-2 text-xs font-semibold text-[#6B558E] transition-colors hover:border-[#B8A8D2] hover:bg-white"
                         >
                           <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Games Center</span>
@@ -251,17 +251,24 @@ export function UserDashboardView({
 
                     <div className="relative min-h-[200px] md:col-span-5">
                       <Image
+                        src={ANTLERS_MEDIA.editorialCommunityTable}
+                        alt="Antlers community sharing"
+                        fill
+                        sizes="(min-width: 768px) 320px, 100vw"
+                        className="object-cover object-center dark:hidden"
+                      />
+                      <Image
                         src={ANTLERS_MEDIA.antlers3}
                         alt="Antlers community sharing"
                         fill
                         sizes="(min-width: 768px) 320px, 100vw"
-                        className="object-cover object-center"
+                        className="hidden object-cover object-center dark:block"
                       />
                     </div>
                   </div>
                 </section>
 
-                {/* Live Activity Summary Strip (Real Firestore Counts Only) */}
+                {/* Live Activity Summary Strip — Multi-Pastel Groupings (Real Firestore Counts Only) */}
                 <section
                   aria-label="Your Live Counts"
                   className="grid grid-cols-2 gap-4 sm:grid-cols-4"
@@ -271,30 +278,38 @@ export function UserDashboardView({
                       label: "My Borrowings",
                       value: data.myBorrowings.length,
                       tab: "borrowings" as UserTab,
+                      tint: "border-[#D4DFCC] bg-[#EFF4EB] hover:border-[#87977A]",
+                      num: "text-[#435739]",
                     },
                     {
                       label: "My Listings",
                       value: data.myListings.length,
                       tab: "listings" as UserTab,
+                      tint: "border-[#F0CBBF] bg-[#FCEEE9] hover:border-[#D47D61]",
+                      num: "text-[#B85D42]",
                     },
                     {
                       label: "My Donations",
                       value: data.myDonations.length,
                       tab: "listings" as UserTab,
+                      tint: "border-[#EDD1D2] bg-[#FAF0F0] hover:border-[#D9A7A8]",
+                      num: "text-[#9C5B60]",
                     },
                     {
                       label: "Swap Proposals",
                       value: data.mySwapProposals.length,
                       tab: "swaps" as UserTab,
+                      tint: "border-[#EFE0B6] bg-[#FBF5E4] hover:border-[#D8B45C]",
+                      num: "text-[#916D1F]",
                     },
                   ].map((metric) => (
                     <button
                       key={metric.label}
                       type="button"
                       onClick={() => setActiveTab(metric.tab)}
-                      className="cursor-pointer rounded-2xl border border-[#e5dfd4] bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#2f523e]/40 hover:shadow-sm"
+                      className={`cursor-pointer rounded-2xl border p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm ${metric.tint}`}
                     >
-                      <p className="font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#1a1d1a]">
+                      <p className={`font-[family-name:var(--font-playfair)] text-3xl font-bold ${metric.num}`}>
                         {metric.value}
                       </p>
                       <p className="mt-1 text-xs font-medium text-[#5d615c]">
@@ -662,7 +677,7 @@ export function UserDashboardView({
           {/* RIGHT 4 COLUMNS: Curated Editorial Sidebar Cards */}
           <aside className="space-y-6 lg:col-span-4">
             {/* Profile Readiness */}
-            <div className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
+            <div className="rounded-2xl border border-[#D4DFCC] bg-[#EFF4EB] p-6 shadow-xs">
               <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
                   <UserCheck className="h-4 w-4 text-[#2f523e]" aria-hidden="true" />
@@ -707,7 +722,7 @@ export function UserDashboardView({
             </div>
 
             {/* Upcoming Swap Events (Real Firestore Data) */}
-            <div className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
+            <div className="rounded-2xl border border-[#EFE0B6] bg-[#FBF5E4] p-6 shadow-xs">
               <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
                   <Calendar className="h-4 w-4 text-[#b57734]" aria-hidden="true" />

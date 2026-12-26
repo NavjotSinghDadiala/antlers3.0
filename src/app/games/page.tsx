@@ -146,38 +146,40 @@ export default async function GamesPage() {
   );
 
   return (
-    <div className="antlers-organic-canvas min-h-dvh">
+    <div className="antlers-lavender-band min-h-dvh">
       <PublicPageHero
         eyebrow="Antlers Games Center"
         title="Community"
         accentWord="Games"
         description="Interactive community experiences built around generous sharing—featuring Antlers' signature Mystery Box and Swap Game."
         imageSrc={ANTLERS_MEDIA.background2}
+        lightImageSrc={ANTLERS_MEDIA.editorialSwapCelebration}
         imageAlt="Antlers community games center"
+        palette="lavender"
       />
 
-      {/* FEATURED EXPERIENCE: MYSTERY BOX */}
+      {/* FEATURED EXPERIENCE: MYSTERY BOX — Lavender, Blush & Champagne Gold (Light) / Midnight Velvet & Gold (Dark) */}
       <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-10">
-        <RevealSection className="relative overflow-hidden rounded-3xl border border-[#DCE8D8] bg-[radial-gradient(ellipse_at_top_right,#E9F1E7_0%,#F8F8F2_52%,#FFFFFF_100%)] p-7 shadow-[0_24px_60px_-18px_rgba(36,75,56,0.16)] dark:border-[#e8c574]/35 dark:bg-[radial-gradient(ellipse_at_top_right,#4b132a_0%,#171430_52%,#0b0d1f_100%)] dark:shadow-2xl sm:p-10 lg:p-12">
+        <RevealSection className="relative overflow-hidden rounded-3xl border border-[#DDD3EE] bg-[radial-gradient(ellipse_at_top_right,#FAF0F0_0%,#F3EFF9_50%,#FBF5E4_100%)] p-7 shadow-[0_24px_60px_-18px_rgba(107,85,142,0.18)] dark:border-[#e8c574]/35 dark:bg-[radial-gradient(ellipse_at_top_right,#4b132a_0%,#171430_52%,#0b0d1f_100%)] dark:shadow-2xl sm:p-10 lg:p-12">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#A9BCA0] bg-[#E9F1E7] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#244B38] dark:border-[#e8c574]/40 dark:bg-[#e8c574]/15 dark:text-[#f5dfb0]">
+              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#DDD3EE] bg-white/88 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#6B558E] dark:border-[#e8c574]/40 dark:bg-[#e8c574]/15 dark:text-[#f5dfb0]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Featured Experience</span>
                 {activeMysteryRound ? (
-                  <span className="rounded-full bg-[#244B38] px-2 py-0.5 text-[10px] text-white dark:bg-[#a8243b] dark:text-[#fdf8f0]">
+                  <span className="rounded-full bg-[#6B558E] px-2 py-0.5 text-[10px] text-white dark:bg-[#a8243b] dark:text-[#fdf8f0]">
                     {activeMysteryRound.status.replace(/_/g, " ")}
                   </span>
                 ) : null}
               </div>
 
-              <h2 className="mt-4 font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#29332D] dark:text-[#fdf8f0] sm:text-4xl">
+              <h2 className="mt-4 font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#34352F] dark:text-[#fdf8f0] sm:text-4xl">
                 Mystery Box
               </h2>
-              <p className="mt-1 font-[family-name:var(--font-montserrat)] text-xs font-bold uppercase tracking-[0.22em] text-[#687C50] dark:text-[#e8c574]">
+              <p className="mt-1 font-[family-name:var(--font-montserrat)] text-xs font-bold uppercase tracking-[0.22em] text-[#9C5B60] dark:text-[#e8c574]">
                 Give a little. Receive a surprise.
               </p>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#5B665E] dark:text-[#e6dce4]/90 sm:text-base">
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#63625A] dark:text-[#e6dce4]/90 sm:text-base">
                 Contribute one approved item, enter a cryptographically fair
                 Secret Santa-style random allocation, meet the community to
                 exchange, and unlock your secret contributor only after
@@ -187,7 +189,7 @@ export default async function GamesPage() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   href="/games/mystery-box"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#244B38] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-transform hover:scale-[1.02] hover:bg-[#315C43] dark:bg-gradient-to-r dark:from-[#e8c574] dark:via-[#f5dfb0] dark:to-[#d99b52] dark:text-[#140a12] dark:shadow-lg"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#6B558E] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-transform hover:scale-[1.02] hover:bg-[#574378] dark:bg-gradient-to-r dark:from-[#e8c574] dark:via-[#f5dfb0] dark:to-[#d99b52] dark:text-[#140a12] dark:shadow-lg"
                 >
                   <Gift className="h-4 w-4" aria-hidden="true" />
                   <span>Enter Mystery Box</span>
@@ -196,7 +198,7 @@ export default async function GamesPage() {
                 {activeMysteryRound ? (
                   <Link
                     href={`/games/mystery-box/${activeMysteryRound.id}`}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#29332D]/18 bg-white px-5 py-2.5 text-xs font-semibold text-[#29332D] hover:border-[#244B38]/45 hover:bg-[#E9F1E7] dark:border-[#f5dfb0]/30 dark:bg-transparent dark:text-[#fdf8f0] dark:hover:border-[#e8c574]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#DDD3EE] bg-white px-5 py-2.5 text-xs font-semibold text-[#6B558E] hover:border-[#B8A8D2] hover:bg-[#F3EFF9] dark:border-[#f5dfb0]/30 dark:bg-transparent dark:text-[#fdf8f0] dark:hover:border-[#e8c574]"
                   >
                     <span>Open Active Round</span>
                   </Link>
@@ -226,7 +228,7 @@ export default async function GamesPage() {
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#DCE8D8] bg-[#E9F1E7] text-[#244B38] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#DDD3EE] bg-[#F3EFF9] text-[#6B558E] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
 
@@ -284,7 +286,7 @@ export default async function GamesPage() {
                     <div className="flex flex-wrap items-center gap-3">
                       <Link
                         href={game.href}
-                        className="inline-flex items-center gap-2 rounded-full bg-[#244B38] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
                       >
                         <span>View Swap Events</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -17,37 +17,45 @@ const BLOG_THEMES = [
     description:
       "Release notes, architectural milestones, and new community sharing features.",
     icon: Sparkles,
+    card: "border-[#EFE0B6] dark:border-[#faf6f1]/12",
+    iconBox: "border-[#EFE0B6] bg-[#FBF5E4] text-[#916D1F] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]",
   },
   {
     title: "Tips & Guides",
     description:
       "Practical advice on lending responsibly, photographing listings, and smooth handoffs.",
     icon: Compass,
+    card: "border-[#CBE2E5] dark:border-[#faf6f1]/12",
+    iconBox: "border-[#CBE2E5] bg-[#ECF5F6] text-[#356F76] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]",
   },
   {
     title: "Community Spotlight",
     description:
       "Stories and reflections from real Antlers sharing circles and swap events.",
     icon: BookOpen,
+    card: "border-[#EDD1D2] dark:border-[#faf6f1]/12",
+    iconBox: "border-[#EDD1D2] bg-[#FAF0F0] text-[#9C5B60] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]",
   },
 ];
 
 export default function BlogPage() {
   return (
-    <div className="antlers-organic-canvas min-h-dvh">
+    <div className="antlers-linen-band min-h-dvh">
       <PublicPageHero
         eyebrow="Antlers Journal"
         title="Stories &"
         accentWord="Updates"
         description="Platform updates, practical sharing guides, and community spotlights from the Antlers team."
         imageSrc={ANTLERS_MEDIA.footer}
+        lightImageSrc={ANTLERS_MEDIA.editorialHeroSunlit}
         imageAlt="Antlers blog and journal"
+        palette="terracotta"
         actions={
           <a
             href="https://blog.antlers.click/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-[#244B38] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#315C43] dark:bg-[#d99b52] dark:text-[#120f0d] dark:shadow-lg dark:hover:bg-[#ecc086]"
+            className="inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:shadow-lg dark:hover:bg-[#ecc086]"
           >
             <span>Open blog.antlers.click</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -56,22 +64,23 @@ export default function BlogPage() {
       />
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
-        {/* Blog Pillars */}
         <RevealSection className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {BLOG_THEMES.map((theme) => {
             const Icon = theme.icon;
             return (
               <article
                 key={theme.title}
-                className="rounded-2xl border border-[#E8E8DF] bg-white p-7 shadow-[0_12px_32px_-16px_rgba(36,75,56,0.1)] dark:border-[#faf6f1]/12 dark:bg-[#1a1411] dark:shadow-lg"
+                className={`rounded-2xl border bg-white p-7 shadow-[0_12px_32px_-16px_rgba(52,53,47,0.1)] dark:bg-[#1a1411] dark:shadow-lg ${theme.card}`}
               >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#DCE8D8] bg-[#E9F1E7] text-[#244B38] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
+                <span
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border ${theme.iconBox}`}
+                >
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h2 className="mt-5 font-[family-name:var(--font-playfair)] text-xl font-bold text-[#29332D] dark:text-[#faf6f1]">
+                <h2 className="mt-5 font-[family-name:var(--font-playfair)] text-xl font-bold text-[#34352F] dark:text-[#faf6f1]">
                   {theme.title}
                 </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6]">
                   {theme.description}
                 </p>
               </article>
@@ -79,21 +88,20 @@ export default function BlogPage() {
           })}
         </RevealSection>
 
-        {/* Honest Empty State for In-App Articles */}
-        <RevealSection className="mt-12 rounded-3xl border border-[#DCE8D8] bg-[#F8F8F2] p-8 text-center shadow-xs dark:border-[#faf6f1]/12 dark:bg-[#16110e] dark:shadow-xl sm:p-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#687C50] dark:text-[#ecc086]">
+        <RevealSection className="mt-12 rounded-3xl border border-[#F0CBBF] bg-white/92 p-8 text-center shadow-sm dark:border-[#faf6f1]/12 dark:bg-[#16110e] dark:shadow-xl sm:p-12">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#B85D42] dark:text-[#ecc086]">
             Published Articles
           </p>
-          <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1] sm:text-3xl">
+          <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#34352F] dark:text-[#faf6f1] sm:text-3xl">
             Read Full Posts on the Official Antlers Blog
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6]">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6]">
             Antlers publishes editorial posts and announcements at{" "}
             <a
               href="https://blog.antlers.click/"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-[#244B38] underline underline-offset-2 hover:text-[#315C43] dark:text-[#ecc086] dark:hover:text-[#faf6f1]"
+              className="font-semibold text-[#B85D42] underline underline-offset-2 hover:text-[#9F4C34] dark:text-[#ecc086] dark:hover:text-[#faf6f1]"
             >
               blog.antlers.click
             </a>
@@ -106,6 +114,7 @@ export default function BlogPage() {
         heading="Explore the Antlers Collection"
         description="Return to the live item discovery page or sign in with Google to participate."
         returnTo="/home"
+        bandClass="antlers-aqua-band"
       />
     </div>
   );

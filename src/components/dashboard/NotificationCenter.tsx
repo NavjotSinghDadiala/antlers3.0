@@ -50,13 +50,13 @@ export function NotificationCenter({
   };
 
   return (
-    <div className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
+    <div className="rounded-2xl border border-[#CBE2E5] bg-[#ECF5F6] p-6 shadow-xs">
       <div className="flex items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-lg font-bold text-[#1a1d1a]">
-          <Bell className="h-4 w-4 text-[#2f523e]" aria-hidden="true" />
+          <Bell className="h-4 w-4 text-[#356F76]" aria-hidden="true" />
           <span>Notifications</span>
           {unreadCount > 0 ? (
-            <span className="rounded-full bg-[#2f523e] px-2 py-0.5 text-[10px] font-bold text-white">
+            <span className="rounded-full bg-[#356F76] px-2 py-0.5 text-[10px] font-bold text-white">
               {unreadCount}
             </span>
           ) : null}

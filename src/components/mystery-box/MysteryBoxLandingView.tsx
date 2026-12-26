@@ -137,25 +137,29 @@ export function MysteryBoxLandingView({
 
   return (
     <div className="min-h-dvh bg-white text-[#29332D] dark:bg-[#090b1a] dark:text-[#fdf8f0]">
-      {/* 1. HERO — Organic Botanical Gift Atelier (Light) / Midnight Velvet & Gold (Dark) */}
+      {/* 1. HERO — Lavender, Dusty Rose & Champagne Gold Atelier (Light V2) / Midnight Velvet & Gold (Dark) */}
       <section className="relative flex min-h-[88dvh] flex-col items-center justify-center overflow-hidden px-4 pb-20 pt-24 sm:px-6 lg:px-10">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,#E9F1E7_0%,#F8F8F2_52%,#FFFFFF_100%)] dark:bg-[radial-gradient(ellipse_at_top,#3c1026_0%,#15122b_48%,#090b1a_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,#F3EFF9_0%,#FAF0F0_48%,#FBF5E4_100%)] dark:bg-[radial-gradient(ellipse_at_top,#3c1026_0%,#15122b_48%,#090b1a_100%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-[#EAE3D5]/65 blur-3xl dark:opacity-0"
+          className="pointer-events-none absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-[#D9A7A8]/35 blur-3xl dark:opacity-0"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#A9BCA0]/60 to-transparent dark:via-[#e8c574]/50"
+          className="pointer-events-none absolute -left-24 bottom-1/4 h-96 w-96 rounded-full bg-[#B8A8D2]/35 blur-3xl dark:opacity-0"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#B8A8D2]/70 to-transparent dark:via-[#e8c574]/50"
         />
 
         <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
           {/* Live Round Status Pill */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#DCE8D8] bg-white/85 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#244B38] shadow-xs backdrop-blur-xs dark:border-[#e8c574]/35 dark:bg-[#240d1d]/80 dark:text-[#f5dfb0] dark:shadow-lg">
-            <Sparkles className="h-3.5 w-3.5 text-[#687C50] dark:text-[#e8c574]" aria-hidden="true" />
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#DDD3EE] bg-white/88 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#6B558E] shadow-xs backdrop-blur-xs dark:border-[#e8c574]/35 dark:bg-[#240d1d]/80 dark:text-[#f5dfb0] dark:shadow-lg">
+            <Sparkles className="h-3.5 w-3.5 text-[#9C5B60] dark:text-[#e8c574]" aria-hidden="true" />
             <span>
               {featuredRound
                 ? `${featuredRound.title} · ${featuredRound.status.replace(/_/g, " ")}`
@@ -168,18 +172,18 @@ export function MysteryBoxLandingView({
             <MysteryGiftBox size="lg" />
           </div>
 
-          <p className="mt-2 font-[family-name:var(--font-montserrat)] text-xs font-bold uppercase tracking-[0.28em] text-[#687C50] dark:text-[#e8c574]">
+          <p className="mt-2 font-[family-name:var(--font-montserrat)] text-xs font-bold uppercase tracking-[0.28em] text-[#9C5B60] dark:text-[#e8c574]">
             Mystery Box · Give a little. Receive a surprise.
           </p>
 
-          <h1 className="mt-4 font-[family-name:var(--font-playfair)] text-4xl font-bold leading-[1.08] tracking-tight text-[#29332D] dark:text-[#fdf8f0] sm:text-5xl md:text-6xl">
+          <h1 className="mt-4 font-[family-name:var(--font-playfair)] text-4xl font-bold leading-[1.08] tracking-tight text-[#34352F] dark:text-[#fdf8f0] sm:text-5xl md:text-6xl">
             Something wonderful is{" "}
-            <span className="text-[#244B38] dark:bg-gradient-to-r dark:from-[#f5dfb0] dark:via-[#e8c574] dark:to-[#d99b52] dark:bg-clip-text dark:text-transparent">
+            <span className="text-[#6B558E] dark:bg-gradient-to-r dark:from-[#f5dfb0] dark:via-[#e8c574] dark:to-[#d99b52] dark:bg-clip-text dark:text-transparent">
               waiting for you.
             </span>
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#5B665E] dark:text-[#e6dce4]/90 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#63625A] dark:text-[#e6dce4]/90 sm:text-lg">
             Contribute something meaningful. Discover something unexpected.
             Celebrate the joy of sharing.
           </p>
@@ -191,14 +195,14 @@ export function MysteryBoxLandingView({
                   ? `/games/mystery-box/${featuredRound.id}`
                   : "#active-rounds"
               }
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#244B38] px-7 py-3 text-sm font-bold text-white shadow-[0_14px_34px_-10px_rgba(36,75,56,0.4)] transition-transform duration-200 hover:scale-[1.02] hover:bg-[#315C43] dark:bg-gradient-to-r dark:from-[#e8c574] dark:via-[#f5dfb0] dark:to-[#d99b52] dark:text-[#140a12] dark:shadow-[0_12px_32px_rgba(232,197,116,0.3)]"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#6B558E] px-7 py-3 text-sm font-bold text-white shadow-[0_14px_34px_-10px_rgba(107,85,142,0.42)] transition-transform duration-200 hover:scale-[1.02] hover:bg-[#574378] dark:bg-gradient-to-r dark:from-[#e8c574] dark:via-[#f5dfb0] dark:to-[#d99b52] dark:text-[#140a12] dark:shadow-[0_12px_32px_rgba(232,197,116,0.3)]"
             >
               <span>Enter the Mystery Box</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <a
               href="#how-mystery-works"
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#29332D]/18 bg-white/85 px-6 py-3 text-sm font-semibold text-[#29332D] transition-colors hover:border-[#244B38]/45 hover:bg-[#E9F1E7] dark:border-[#f5dfb0]/30 dark:bg-[#141630]/75 dark:text-[#fdf8f0] dark:hover:border-[#e8c574] dark:hover:bg-[#240d1d]"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#EDD1D2] bg-white/88 px-6 py-3 text-sm font-semibold text-[#9C5B60] transition-colors hover:border-[#D9A7A8] hover:bg-[#FAF0F0] dark:border-[#f5dfb0]/30 dark:bg-[#141630]/75 dark:text-[#fdf8f0] dark:hover:border-[#e8c574] dark:hover:bg-[#240d1d]"
             >
               <span>How it works</span>
             </a>
@@ -513,15 +517,15 @@ export function MysteryBoxLandingView({
       </section>
 
       {/* 7. FINAL CTA */}
-      <section className="border-t border-[#E8E8DF] bg-[radial-gradient(ellipse_at_bottom,#E9F1E7_0%,#FFFFFF_72%)] px-4 py-20 text-center dark:border-[#f5dfb0]/10 dark:bg-[radial-gradient(ellipse_at_bottom,#3c1026_0%,#090b1a_72%)] sm:px-6 lg:px-10">
+      <section className="border-t border-[#DDD3EE] bg-[radial-gradient(ellipse_at_bottom,#F3EFF9_0%,#FAF0F0_55%,#FFFFFF_100%)] px-4 py-20 text-center dark:border-[#f5dfb0]/10 dark:bg-[radial-gradient(ellipse_at_bottom,#3c1026_0%,#090b1a_72%)] sm:px-6 lg:px-10">
         <div className="mx-auto max-w-2xl">
-          <p className="font-[family-name:var(--font-montserrat)] text-xs font-bold uppercase tracking-[0.26em] text-[#687C50] dark:text-[#e8c574]">
+          <p className="font-[family-name:var(--font-montserrat)] text-xs font-bold uppercase tracking-[0.26em] text-[#9C5B60] dark:text-[#e8c574]">
             Ready to Unbox?
           </p>
-          <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#29332D] dark:text-[#fdf8f0] sm:text-4xl">
+          <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#34352F] dark:text-[#fdf8f0] sm:text-4xl">
             Give a Little. Receive a Surprise.
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc6d4] sm:text-base">
+          <p className="mt-3 text-sm leading-relaxed text-[#63625A] dark:text-[#cfc6d4] sm:text-base">
             Join an open Mystery Box round, share something meaningful from your
             shelf, and meet your community for an unforgettable exchange.
           </p>
@@ -532,7 +536,7 @@ export function MysteryBoxLandingView({
                   ? `/games/mystery-box/${featuredRound.id}`
                   : "#active-rounds"
               }
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#244B38] px-8 py-3 text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.02] hover:bg-[#315C43] dark:bg-gradient-to-r dark:from-[#e8c574] dark:via-[#f5dfb0] dark:to-[#d99b52] dark:text-[#140a12] dark:shadow-xl"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#6B558E] px-8 py-3 text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.02] hover:bg-[#574378] dark:bg-gradient-to-r dark:from-[#e8c574] dark:via-[#f5dfb0] dark:to-[#d99b52] dark:text-[#140a12] dark:shadow-xl"
             >
               <span>Enter the Mystery Box</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

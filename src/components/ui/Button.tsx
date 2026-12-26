@@ -5,13 +5,13 @@ type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#244B38] text-white hover:bg-[#315C43] shadow-[0_8px_24px_rgba(36,75,56,0.18)] dark:bg-[#f5f3ee] dark:text-[#0b100e] dark:hover:bg-[#ecc086] dark:shadow-[0_8px_30px_rgba(217,155,82,0.18)]",
+    "bg-[#B85D42] text-white hover:bg-[#9F4C34] shadow-[0_8px_24px_rgba(184,93,66,0.22)] dark:bg-[#f5f3ee] dark:text-[#0b100e] dark:hover:bg-[#ecc086] dark:shadow-[0_8px_30px_rgba(217,155,82,0.18)]",
   secondary:
-    "bg-[#E9F1E7] text-[#244B38] hover:bg-[#DCE8D8] border border-[#A9BCA0]/60 dark:border-transparent dark:bg-[#d99b52] dark:text-[#0b100e] dark:hover:bg-[#ecc086] dark:shadow-[0_8px_30px_rgba(217,155,82,0.25)]",
+    "bg-[#ECF5F6] text-[#356F76] hover:bg-[#DCEEEF] border border-[#CBE2E5] dark:border-transparent dark:bg-[#d99b52] dark:text-[#0b100e] dark:hover:bg-[#ecc086] dark:shadow-[0_8px_30px_rgba(217,155,82,0.25)]",
   outline:
-    "border border-[#29332D]/18 bg-white/80 text-[#29332D] hover:border-[#244B38]/50 hover:bg-[#E9F1E7]/70 dark:border-white/15 dark:bg-white/[0.03] dark:text-[#f5f3ee] dark:hover:border-[#d99b52]/60 dark:hover:bg-white/[0.07]",
+    "border border-[#E8DFD1] bg-white/85 text-[#34352F] hover:border-[#D47D61] hover:bg-[#FCEEE9] dark:border-white/15 dark:bg-white/[0.03] dark:text-[#f5f3ee] dark:hover:border-[#d99b52]/60 dark:hover:bg-white/[0.07]",
   ghost:
-    "text-[#5B665E] hover:text-[#244B38] hover:bg-[#E9F1E7]/60 dark:text-[#a3b0aa] dark:hover:text-[#f5f3ee] dark:hover:bg-white/[0.05]",
+    "text-[#63625A] hover:text-[#B85D42] hover:bg-[#FCEEE9]/70 dark:text-[#a3b0aa] dark:hover:text-[#f5f3ee] dark:hover:bg-white/[0.05]",
 };
 
 const baseStyles =

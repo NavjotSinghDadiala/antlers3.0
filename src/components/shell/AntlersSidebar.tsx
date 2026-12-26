@@ -99,15 +99,15 @@ export function AntlersSidebar({
       compact ? "justify-center px-2" : ""
     } ${
       active
-        ? "text-[#244B38] dark:text-[#faf6f1]"
-        : "text-[#5B665E] hover:bg-[#E9F1E7]/70 hover:text-[#244B38] dark:text-[#cfc3b6] dark:hover:bg-[#faf6f1]/[0.06] dark:hover:text-[#faf6f1]"
+        ? "text-[#B85D42] dark:text-[#faf6f1]"
+        : "text-[#63625A] hover:bg-[#F6F0E6] hover:text-[#34352F] dark:text-[#cfc3b6] dark:hover:bg-[#faf6f1]/[0.06] dark:hover:text-[#faf6f1]"
     }`;
 
     const activePill = active ? (
       <motion.span
         layoutId={compact ? "antlers-nav-active-rail" : "antlers-nav-active"}
         transition={prefersReducedMotion ? { duration: 0.1 } : ANTLERS_SIDEBAR_SPRING}
-        className="absolute inset-0 rounded-xl border border-[#A9BCA0]/70 bg-[#E9F1E7] shadow-2xs dark:border-[#d99b52]/35 dark:bg-[#d99b52]/15 dark:shadow-none"
+        className="absolute inset-0 rounded-xl border border-[#F0CBBF] bg-[#FCEEE9] shadow-2xs dark:border-[#d99b52]/35 dark:bg-[#d99b52]/15 dark:shadow-none"
       />
     ) : null;
 
@@ -115,8 +115,8 @@ export function AntlersSidebar({
       <Icon
         className={`relative z-10 h-[18px] w-[18px] shrink-0 transition-colors ${
           active
-            ? "text-[#244B38] dark:text-[#ecc086]"
-            : "text-[#737D74] group-hover:text-[#244B38] dark:text-[#a6988a] dark:group-hover:text-[#ecc086]"
+            ? "text-[#B85D42] dark:text-[#ecc086]"
+            : "text-[#7D7B72] group-hover:text-[#B85D42] dark:text-[#a6988a] dark:group-hover:text-[#ecc086]"
         }`}
         aria-hidden="true"
       />
@@ -241,7 +241,7 @@ export function AntlersSidebar({
             disabled={isAuthenticating}
             title={compact ? "Login with Google" : undefined}
             onClick={() => void triggerGoogleSignIn(pathname || "/home")}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#244B38] bg-[#244B38] px-3 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#315C43] disabled:opacity-60 dark:border-[#d99b52]/50 dark:bg-[#d99b52]/15 dark:text-[#faf6f1] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#B85D42] bg-[#B85D42] px-3 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#9F4C34] disabled:opacity-60 dark:border-[#d99b52]/50 dark:bg-[#d99b52]/15 dark:text-[#faf6f1] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
           >
             <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
             {!compact ? (
@@ -271,7 +271,7 @@ export function AntlersSidebar({
                 priority
                 className="h-9 w-auto object-contain sm:h-11"
               />
-              <span className="pr-1.5 font-[family-name:var(--font-montserrat)] text-lg font-bold tracking-[0.14em] text-[#244B38] dark:pr-0 dark:text-[#faf6f1] dark:drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)] sm:text-xl">
+              <span className="pr-1.5 font-[family-name:var(--font-montserrat)] text-lg font-bold tracking-[0.14em] text-[#34352F] dark:pr-0 dark:text-[#faf6f1] dark:drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)] sm:text-xl">
                 ANTLERS
               </span>
             </Link>
@@ -279,24 +279,24 @@ export function AntlersSidebar({
             <div className="flex items-center gap-2 sm:gap-2.5">
               <nav
                 aria-label="Landing Quick Links"
-                className="hidden items-center gap-1 rounded-full border border-[#29332D]/12 bg-white/82 px-2 py-1 shadow-xs backdrop-blur-md dark:border-[#faf6f1]/15 dark:bg-[#120f0d]/55 md:flex"
+                className="hidden items-center gap-1 rounded-full border border-[#E8DFD1] bg-white/86 px-2 py-1 shadow-xs backdrop-blur-md dark:border-[#faf6f1]/15 dark:bg-[#120f0d]/55 md:flex"
               >
                 <Link
                   href="/home"
-                  className="rounded-full px-4 py-1.5 text-sm font-medium text-[#29332D] transition-colors hover:bg-[#E9F1E7] hover:text-[#244B38] dark:text-[#faf6f1] dark:hover:bg-[#faf6f1]/10"
+                  className="rounded-full px-4 py-1.5 text-sm font-medium text-[#34352F] transition-colors hover:bg-[#FCEEE9] hover:text-[#B85D42] dark:text-[#faf6f1] dark:hover:bg-[#faf6f1]/10"
                 >
                   Home
                 </Link>
                 <a
                   href="mailto:dadialanavjotsingh@gmail.com"
-                  className="rounded-full px-4 py-1.5 text-sm font-medium text-[#5B665E] transition-colors hover:bg-[#E9F1E7] hover:text-[#244B38] dark:text-[#cfc3b6] dark:hover:bg-[#faf6f1]/10 dark:hover:text-[#faf6f1]"
+                  className="rounded-full px-4 py-1.5 text-sm font-medium text-[#63625A] transition-colors hover:bg-[#FCEEE9] hover:text-[#B85D42] dark:text-[#cfc3b6] dark:hover:bg-[#faf6f1]/10 dark:hover:text-[#faf6f1]"
                 >
                   Contact
                 </a>
                 {isAuthenticated ? (
                   <Link
                     href="/dashboard"
-                    className="rounded-full bg-[#244B38] px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] dark:bg-[#d99b52]/20 dark:text-[#ecc086] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
+                    className="rounded-full bg-[#B85D42] px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#9F4C34] dark:bg-[#d99b52]/20 dark:text-[#ecc086] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
                   >
                     Dashboard
                   </Link>
@@ -305,7 +305,7 @@ export function AntlersSidebar({
                     type="button"
                     disabled={isAuthenticating}
                     onClick={() => void triggerGoogleSignIn("/home")}
-                    className="cursor-pointer rounded-full bg-[#244B38] px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#315C43] disabled:opacity-60 dark:bg-[#d99b52]/20 dark:text-[#faf6f1] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
+                    className="cursor-pointer rounded-full bg-[#B85D42] px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#9F4C34] disabled:opacity-60 dark:bg-[#d99b52]/20 dark:text-[#faf6f1] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
                   >
                     {isAuthenticating ? "Signing in..." : "Login"}
                   </button>
@@ -351,7 +351,7 @@ export function AntlersSidebar({
                   height={34}
                   className="h-8 w-auto shrink-0 object-contain"
                 />
-                <span className="truncate font-[family-name:var(--font-playfair)] text-base font-bold tracking-[0.12em] text-[#244B38] dark:text-[#f5efe9] sm:text-lg sm:tracking-[0.14em]">
+                <span className="truncate font-[family-name:var(--font-playfair)] text-base font-bold tracking-[0.12em] text-[#34352F] dark:text-[#f5efe9] sm:text-lg sm:tracking-[0.14em]">
                   ANTLERS
                 </span>
               </Link>
@@ -388,7 +388,7 @@ export function AntlersSidebar({
                   type="button"
                   disabled={isAuthenticating}
                   onClick={() => void triggerGoogleSignIn(pathname || "/home")}
-                  className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#244B38] bg-[#244B38] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#315C43] dark:border-[#d99b52]/50 dark:bg-[#d99b52]/15 dark:text-[#faf6f1] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
+                  className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#B85D42] bg-[#B85D42] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#9F4C34] dark:border-[#d99b52]/50 dark:bg-[#d99b52]/15 dark:text-[#faf6f1] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
                 >
                   <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{isAuthenticating ? "..." : "Login"}</span>
@@ -405,7 +405,7 @@ export function AntlersSidebar({
             transition={
               prefersReducedMotion ? { duration: 0.1 } : ANTLERS_SIDEBAR_SPRING
             }
-            className="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-[#E8E8DF] bg-[#F8F8F2] text-[#29332D] dark:border-[#faf6f1]/10 dark:bg-[#16110e] dark:text-[#faf6f1] lg:flex"
+            className="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-[#E8DFD1] bg-[#F8F5EF] text-[#34352F] dark:border-[#faf6f1]/10 dark:bg-[#16110e] dark:text-[#faf6f1] lg:flex"
           >
             {/* Brand Header */}
             <div

@@ -1,65 +1,20 @@
 /* Scoped Home Page atmospheric backgrounds & restrained floating accents */
-.coffee-bean {
-  position: absolute;
-  background-color: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  border-radius: 16px;
+.coffee-divider {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 24px rgba(36, 75, 56, 0.08);
-  border: 1px solid rgba(41, 51, 45, 0.1);
+  margin: 1rem auto 1.5rem;
+  max-width: 300px;
 }
 
-[data-theme="dark"] .coffee-bean {
-  background-color: rgba(250, 246, 241, 0.05);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.16);
-  border: 1px solid rgba(250, 246, 241, 0.12);
+.coffee-divider span {
+  flex-grow: 1;
+  height: 1px;
+  background-color: rgba(142, 187, 192, 0.6);
 }
 
-.coffee-bean-1 {
-  width: 112px;
-  height: 112px;
-  top: 14%;
-  left: 8%;
-  animation: antlersFloat 15s ease-in-out infinite alternate;
-}
-
-.coffee-bean-2 {
-  width: 132px;
-  height: 132px;
-  bottom: 18%;
-  right: 8%;
-  animation: antlersFloat 18s ease-in-out infinite alternate-reverse;
-}
-
-.coffee-bean-3 {
-  width: 96px;
-  height: 96px;
-  top: 58%;
-  right: 16%;
-  animation: antlersFloat 13s ease-in-out infinite alternate;
-}
-
-.coffee-bean-4 {
-  width: 116px;
-  height: 116px;
-  bottom: 24%;
-  left: 12%;
-  animation: antlersFloat 20s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes antlersFloat {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(0, 14px, 0) rotate(4deg);
-  }
-  100% {
-    transform: translate3d(0, 4px, 0) rotate(-4deg);
-  }
+[data-theme="dark"] .coffee-divider span {
+  background-color: rgba(217, 155, 82, 0.55);
 }
 
 .hero-scroll-indicator {
@@ -88,25 +43,7 @@
   }
 }
 
-.coffee-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 1rem auto 1.5rem;
-  max-width: 300px;
-}
-
-.coffee-divider span {
-  flex-grow: 1;
-  height: 1px;
-  background-color: rgba(36, 75, 56, 0.28);
-}
-
-[data-theme="dark"] .coffee-divider span {
-  background-color: rgba(217, 155, 82, 0.55);
-}
-
-/* Original Antlers Collection background (Cloudinary f_auto/q_auto, mobile-safe) */
+/* Discovery Collection Background: Muted Aqua, Warm Linen & Blush wash in Light Mode; original dark backdrop in Dark Mode */
 #available-items {
   position: relative;
   background: url("https://res.cloudinary.com/dozs9nea8/image/upload/f_auto,q_auto,dpr_auto,w_1200,c_limit/antlers3/static/background2") no-repeat center center;
@@ -121,14 +58,14 @@
   }
 }
 
-/* Light Mode: Luminous organic ivory/sage veil over the textured photograph */
 #available-items .glass-bg {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(220, 232, 216, 0.72), transparent 62%),
-    radial-gradient(ellipse 65% 50% at 85% 90%, rgba(234, 227, 213, 0.72), transparent 60%),
-    rgba(248, 248, 242, 0.86);
+    radial-gradient(ellipse 68% 52% at 14% 12%, rgba(236, 245, 246, 0.9), transparent 62%),
+    radial-gradient(ellipse 62% 50% at 88% 18%, rgba(250, 240, 240, 0.88), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 92%, rgba(251, 245, 228, 0.88), transparent 64%),
+    rgba(248, 245, 239, 0.88);
   z-index: 0;
 }
 
@@ -136,20 +73,19 @@
   background: rgba(18, 15, 13, 0.52);
 }
 
-/* Light Mode: Crisp frosted white outer collection frame with solid fallback */
 #available-items .glass-outer-box {
   position: relative;
   z-index: 1;
   background: #ffffff;
-  border: 1px solid rgba(41, 51, 45, 0.1);
+  border: 1px solid rgba(203, 226, 229, 0.85);
   border-radius: 2rem;
-  box-shadow: 0 22px 54px -18px rgba(36, 75, 56, 0.14), 0 4px 16px -4px rgba(41, 51, 45, 0.05);
+  box-shadow: 0 24px 56px -18px rgba(53, 111, 118, 0.14), 0 4px 16px -4px rgba(52, 53, 47, 0.05);
   padding: 2.75rem 1.75rem;
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   #available-items .glass-outer-box {
-    background: rgba(255, 255, 255, 0.84);
+    background: rgba(255, 255, 255, 0.86);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
@@ -169,7 +105,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .coffee-bean,
   .hero-scroll-indicator {
     animation: none !important;
   }

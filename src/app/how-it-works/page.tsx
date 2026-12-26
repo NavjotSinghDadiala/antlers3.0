@@ -26,6 +26,8 @@ const STEPS = [
     description:
       "Explore publicly first—then sign in with your verified Google account in one click when you are ready to participate. No passwords or registration forms.",
     icon: LogIn,
+    badge: "border-[#F0CBBF] bg-[#FCEEE9] text-[#B85D42] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]",
+    border: "border-[#F0CBBF]/80 hover:border-[#D47D61]",
   },
   {
     number: "02",
@@ -33,6 +35,8 @@ const STEPS = [
     description:
       "Search and filter approved community listings by category and type (Lend or Donate) on the Home discovery page.",
     icon: Compass,
+    badge: "border-[#CBE2E5] bg-[#ECF5F6] text-[#356F76] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]",
+    border: "border-[#CBE2E5]/80 hover:border-[#8EBBC0]",
   },
   {
     number: "03",
@@ -40,6 +44,8 @@ const STEPS = [
     description:
       "Send a clear borrow request to the item owner, or submit an eligible item during an open community swap event.",
     icon: HandHelping,
+    badge: "border-[#EFE0B6] bg-[#FBF5E4] text-[#916D1F] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]",
+    border: "border-[#EFE0B6]/80 hover:border-[#D8B45C]",
   },
   {
     number: "04",
@@ -47,6 +53,8 @@ const STEPS = [
     description:
       "Once approved, use transaction-scoped chat to agree on a convenient pickup time and meeting spot, with two-sided handover confirmation.",
     icon: MessageSquare,
+    badge: "border-[#EDD1D2] bg-[#FAF0F0] text-[#9C5B60] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]",
+    border: "border-[#EDD1D2]/80 hover:border-[#D9A7A8]",
   },
   {
     number: "05",
@@ -54,6 +62,8 @@ const STEPS = [
     description:
       "Initiate a return when you are done and confirm handoff together so items stay in circulation across the community.",
     icon: RotateCcw,
+    badge: "border-[#D4DFCC] bg-[#EFF4EB] text-[#435739] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]",
+    border: "border-[#D4DFCC]/80 hover:border-[#87977A]",
   },
 ];
 
@@ -74,31 +84,37 @@ export default function HowItWorksPage() {
         accentWord="Sharing"
         description="Five transparent steps keep borrowing, lending, and returning effortless for everyone in the community."
         imageSrc={ANTLERS_MEDIA.antlers2}
+        lightImageSrc={ANTLERS_MEDIA.editorialDiscoveryShelf}
         imageAlt="How Antlers community sharing works"
+        palette="aqua"
       />
 
-      {/* Five-Step Journey */}
+      {/* Five-Step Multi-Hue Journey */}
       <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
         <div className="space-y-5">
           {STEPS.map((step, index) => {
             const Icon = step.icon;
             return (
               <RevealSection key={step.number} delay={index * 0.04}>
-                <article className="flex flex-col gap-5 rounded-2xl border border-[#E8E8DF] bg-white p-6 shadow-[0_10px_28px_-14px_rgba(36,75,56,0.1)] transition-colors hover:border-[#A9BCA0] dark:border-[#faf6f1]/12 dark:bg-[#1a1411] dark:shadow-lg dark:hover:border-[#d99b52]/35 sm:flex-row sm:items-start sm:p-7">
+                <article
+                  className={`flex flex-col gap-5 rounded-2xl border bg-white p-6 shadow-[0_10px_28px_-14px_rgba(52,53,47,0.1)] transition-colors dark:border-[#faf6f1]/12 dark:bg-[#1a1411] dark:shadow-lg dark:hover:border-[#d99b52]/35 sm:flex-row sm:items-start sm:p-7 ${step.border}`}
+                >
                   <div className="flex items-center gap-3 sm:flex-col sm:items-center">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#DCE8D8] bg-[#E9F1E7] text-[#244B38] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
+                    <span
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${step.badge}`}
+                    >
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <span className="font-[family-name:var(--font-montserrat)] text-xs font-bold tracking-[0.2em] text-[#737D74] dark:text-[#a6988a]">
+                    <span className="font-[family-name:var(--font-montserrat)] text-xs font-bold tracking-[0.2em] text-[#7D7B72] dark:text-[#a6988a]">
                       STEP {step.number}
                     </span>
                   </div>
 
                   <div className="flex-1">
-                    <h2 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#29332D] dark:text-[#faf6f1] sm:text-2xl">
+                    <h2 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#34352F] dark:text-[#faf6f1] sm:text-2xl">
                       {step.title}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6] sm:text-base">
+                    <p className="mt-2 text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6] sm:text-base">
                       {step.description}
                     </p>
                   </div>
@@ -107,16 +123,18 @@ export default function HowItWorksPage() {
             );
           })}
         </div>
+      </section>
 
-        {/* Preserved Borrow & Return State Machine Summary */}
-        <RevealSection className="mt-14 rounded-3xl border border-[#DCE8D8] bg-[#F8F8F2] p-7 shadow-xs dark:border-[#d99b52]/22 dark:bg-[#16110e] sm:p-9">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#687C50] dark:text-[#ecc086]">
+      {/* Alternating Muted Aqua Lifecycle Band */}
+      <section className="antlers-aqua-band border-y border-[#CBE2E5]/80 px-4 py-16 dark:border-[#faf6f1]/10 sm:px-6 lg:px-10">
+        <RevealSection className="mx-auto max-w-5xl rounded-3xl border border-[#CBE2E5] bg-white/92 p-7 shadow-sm dark:border-[#d99b52]/22 dark:bg-[#16110e] sm:p-9">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#356F76] dark:text-[#ecc086]">
             Two-Sided Accountability
           </p>
-          <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#29332D] dark:text-[#faf6f1] sm:text-3xl">
+          <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#34352F] dark:text-[#faf6f1] sm:text-3xl">
             Borrow &amp; Return Lifecycle
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5B665E] dark:text-[#cfc3b6]">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6]">
             Both borrower and lender confirm each physical handoff so there is
             never ambiguity about where an item is.
           </p>
@@ -125,14 +143,14 @@ export default function HowItWorksPage() {
             {BORROW_LIFECYCLE.map((stage, idx) => (
               <li
                 key={stage}
-                className="flex items-start gap-2.5 rounded-xl border border-[#E8E8DF] bg-white p-3.5 text-xs font-medium text-[#29332D] dark:border-[#faf6f1]/10 dark:bg-[#1a1411] dark:text-[#f5efe9]"
+                className="flex items-start gap-2.5 rounded-xl border border-[#CBE2E5]/70 bg-[#ECF5F6]/55 p-3.5 text-xs font-medium text-[#34352F] dark:border-[#faf6f1]/10 dark:bg-[#1a1411] dark:text-[#f5efe9]"
               >
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#244B38] dark:text-[#d99b52]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#356F76] dark:text-[#d99b52]"
                   aria-hidden="true"
                 />
                 <span>
-                  <strong className="block text-[10px] uppercase tracking-wider text-[#737D74] dark:text-[#a6988a]">
+                  <strong className="block text-[10px] uppercase tracking-wider text-[#63625A] dark:text-[#a6988a]">
                     Stage {idx + 1}
                   </strong>
                   {stage}
@@ -144,7 +162,7 @@ export default function HowItWorksPage() {
           <div className="mt-7">
             <Link
               href="/what-we-offer"
-              className="text-sm font-semibold text-[#244B38] underline underline-offset-4 hover:text-[#315C43] dark:text-[#ecc086] dark:hover:text-[#faf6f1]"
+              className="text-sm font-semibold text-[#B85D42] underline underline-offset-4 hover:text-[#9F4C34] dark:text-[#ecc086] dark:hover:text-[#faf6f1]"
             >
               Read more about What We Offer →
             </Link>
@@ -156,6 +174,7 @@ export default function HowItWorksPage() {
         heading="Ready to Try Antlers?"
         description="Browse available community items now, or sign in with Google to share your first listing."
         returnTo="/dashboard?intent=lend"
+        bandClass="antlers-linen-band"
       />
     </div>
   );
