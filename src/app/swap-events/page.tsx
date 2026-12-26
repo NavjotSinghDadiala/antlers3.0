@@ -136,6 +136,17 @@ export default async function SwapEventsPage() {
                         {ev.description}
                       </p>
                     ) : null}
+                    {ev.location || ev.scheduledDay || ev.registrationDeadline ? (
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#a6988a]">
+                        {ev.location ? <span>Location: {ev.location}</span> : null}
+                        {ev.scheduledDay ? (
+                          <span>Schedule: {ev.scheduledDay}</span>
+                        ) : null}
+                        {ev.registrationDeadline ? (
+                          <span>Deadline: {ev.registrationDeadline}</span>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
 
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#faf6f1]/10 pt-4 text-xs text-[#a6988a]">

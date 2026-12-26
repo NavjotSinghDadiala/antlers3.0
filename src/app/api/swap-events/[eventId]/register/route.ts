@@ -40,6 +40,20 @@ export async function POST(
         );
       }
 
+      if (
+        typeof ev.registrationDeadline === "string" &&
+        ev.registrationDeadline.trim()
+      ) {
+        const deadlineMs = Date.parse(ev.registrationDeadline);
+        if (!Number.isNaN(deadlineMs) && Date.now() > deadlineMs) {
+          throw new AppError(
+            "The registration deadline for this swap event has passed.",
+            400,
+            "REGISTRATION_DEADLINE_PASSED"
+          );
+        }
+      }
+
       if (regSnap.exists && regSnap.data()?.status === "REGISTERED") {
         throw new AppError(
           "You are already registered for this swap event.",

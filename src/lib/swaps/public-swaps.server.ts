@@ -52,6 +52,12 @@ export const getPublicSwapEvents = cache(
                 typeof data.scheduledDay === "string"
                   ? data.scheduledDay
                   : undefined,
+              location:
+                typeof data.location === "string" ? data.location : undefined,
+              registrationDeadline:
+                typeof data.registrationDeadline === "string"
+                  ? data.registrationDeadline
+                  : undefined,
               maxParticipants:
                 typeof data.maxParticipants === "number"
                   ? data.maxParticipants

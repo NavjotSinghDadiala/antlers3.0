@@ -13,6 +13,8 @@ const createSwapEventSchema = z.object({
   status: z.enum(["PENDING", "REGISTRATION_OPEN"]).default("REGISTRATION_OPEN"),
   isWeekly: z.boolean().default(true),
   scheduledDay: z.string().trim().max(40).optional(),
+  location: z.string().trim().max(120).optional(),
+  registrationDeadline: z.string().trim().max(40).optional(),
   maxParticipants: z.number().int().min(2).max(500).default(50),
 });
 
@@ -32,6 +34,10 @@ export async function POST(request: Request) {
       status: input.status,
       isWeekly: input.isWeekly,
       ...(input.scheduledDay ? { scheduledDay: input.scheduledDay } : {}),
+      ...(input.location ? { location: input.location } : {}),
+      ...(input.registrationDeadline
+        ? { registrationDeadline: input.registrationDeadline }
+        : {}),
       maxParticipants: input.maxParticipants,
       approvedParticipantCount: 0,
       createdBy: admin.uid,

@@ -29,11 +29,29 @@ interface BorrowDetail {
   lenderId: string;
   lenderName: string;
   lenderConfirmedDelivery: boolean;
+  lenderConfirmedDeliveryAt?: string;
   borrowerConfirmedDelivery: boolean;
+  borrowerConfirmedDeliveryAt?: string;
   lenderConfirmedReturn: boolean;
+  lenderConfirmedReturnAt?: string;
   borrowerConfirmedReturn: boolean;
+  borrowerConfirmedReturnAt?: string;
   pickupLocation?: string;
   durationDays?: number;
+}
+
+function formatStamp(iso?: string): string {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
 }
 
 interface BorrowThreadClientProps {
@@ -190,16 +208,20 @@ export function BorrowThreadClient({
                 <p className="font-semibold uppercase tracking-wider text-[#5d615c]">
                   Handover Confirmations
                 </p>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span>Owner Handover Confirmed</span>
-                  <span className="font-semibold text-[#2f523e]">
-                    {borrow.lenderConfirmedDelivery ? "Yes" : "Pending"}
+                  <span className="text-right font-semibold text-[#2f523e]">
+                    {borrow.lenderConfirmedDelivery
+                      ? `Confirmed${borrow.lenderConfirmedDeliveryAt ? ` · ${formatStamp(borrow.lenderConfirmedDeliveryAt)}` : ""}`
+                      : "Pending"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span>Borrower Receipt Confirmed</span>
-                  <span className="font-semibold text-[#2f523e]">
-                    {borrow.borrowerConfirmedDelivery ? "Yes" : "Pending"}
+                  <span className="text-right font-semibold text-[#2f523e]">
+                    {borrow.borrowerConfirmedDelivery
+                      ? `Confirmed${borrow.borrowerConfirmedDeliveryAt ? ` · ${formatStamp(borrow.borrowerConfirmedDeliveryAt)}` : ""}`
+                      : "Pending"}
                   </span>
                 </div>
 
@@ -210,16 +232,20 @@ export function BorrowThreadClient({
                     <p className="pt-2 font-semibold uppercase tracking-wider text-[#5d615c]">
                       Return Confirmations
                     </p>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span>Borrower Return Confirmed</span>
-                      <span className="font-semibold text-[#2f523e]">
-                        {borrow.borrowerConfirmedReturn ? "Yes" : "Pending"}
+                      <span className="text-right font-semibold text-[#2f523e]">
+                        {borrow.borrowerConfirmedReturn
+                          ? `Confirmed${borrow.borrowerConfirmedReturnAt ? ` · ${formatStamp(borrow.borrowerConfirmedReturnAt)}` : ""}`
+                          : "Pending"}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span>Owner Return Confirmed</span>
-                      <span className="font-semibold text-[#2f523e]">
-                        {borrow.lenderConfirmedReturn ? "Yes" : "Pending"}
+                      <span className="text-right font-semibold text-[#2f523e]">
+                        {borrow.lenderConfirmedReturn
+                          ? `Confirmed${borrow.lenderConfirmedReturnAt ? ` · ${formatStamp(borrow.lenderConfirmedReturnAt)}` : ""}`
+                          : "Pending"}
                       </span>
                     </div>
                   </>

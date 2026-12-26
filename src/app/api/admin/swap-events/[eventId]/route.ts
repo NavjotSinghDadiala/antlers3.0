@@ -5,17 +5,24 @@ import { parseJsonBody } from "@/lib/api/validation";
 import { requireAdmin } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
+import { createNotification } from "@/lib/notifications/notify.server";
 import { PUBLIC_SWAP_EVENTS_CACHE_KEY } from "@/lib/swaps/public-swaps.server";
 
 const updateEventSchema = z.object({
-  status: z.enum([
-    "PENDING",
-    "REGISTRATION_OPEN",
-    "REGISTRATION_CLOSED",
-    "ACTIVE",
-    "COMPLETED",
-    "CANCELLED",
-  ]),
+  status: z
+    .enum([
+      "PENDING",
+      "REGISTRATION_OPEN",
+      "REGISTRATION_CLOSED",
+      "ACTIVE",
+      "COMPLETED",
+      "CANCELLED",
+    ])
+    .optional(),
+  name: z.string().trim().min(3).max(120).optional(),
+  description: z.string().trim().min(10).max(600).optional(),
+  location: z.string().trim().max(120).optional(),
+  registrationDeadline: z.string().trim().max(40).optional(),
 });
 
 export async function PATCH(
@@ -26,7 +33,7 @@ export async function PATCH(
     assertSameOrigin(request);
     const admin = await requireAdmin();
     const { eventId } = await context.params;
-    const { status } = await parseJsonBody(request, updateEventSchema);
+    const input = await parseJsonBody(request, updateEventSchema);
 
     const db = getAdminDb();
     const ref = db.collection("swapEvents").doc(eventId);
@@ -35,15 +42,46 @@ export async function PATCH(
       throw new AppError("Swap event not found.", 404, "EVENT_NOT_FOUND");
     }
 
+    const existing = snap.data() ?? {};
     const now = new Date().toISOString();
-    await ref.update({
-      status,
+    const updates: Record<string, unknown> = {
       updatedBy: admin.uid,
       updatedAt: now,
-    });
+    };
+    if (input.status !== undefined) updates.status = input.status;
+    if (input.name !== undefined) updates.name = input.name;
+    if (input.description !== undefined) updates.description = input.description;
+    if (input.location !== undefined) updates.location = input.location;
+    if (input.registrationDeadline !== undefined) {
+      updates.registrationDeadline = input.registrationDeadline;
+    }
+
+    await ref.update(updates);
     await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY);
 
-    return apiSuccess({ eventId, status }, `Swap event status updated to ${status}.`);
+    // Notify registered participants when an event is cancelled
+    if (input.status === "CANCELLED" && existing.status !== "CANCELLED") {
+      const regSnap = await ref.collection("registrations").limit(100).get();
+      const eventName = String(input.name ?? existing.name ?? "Swap Event");
+      await Promise.all(
+        regSnap.docs.map((doc) =>
+          createNotification({
+            userId: doc.id,
+            title: "Swap Event Cancelled",
+            body: `"${eventName}" has been cancelled by the Antlers team.`,
+            href: "/swap-events",
+            eventKey: `event_cancel:${eventId}:${doc.id}`,
+          })
+        )
+      );
+    }
+
+    return apiSuccess(
+      { eventId, status: input.status ?? existing.status },
+      input.status
+        ? `Swap event status updated to ${input.status}.`
+        : "Swap event updated."
+    );
   } catch (error) {
     return apiError(error);
   }

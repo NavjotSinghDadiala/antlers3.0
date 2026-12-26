@@ -70,8 +70,61 @@ export function AdminDashboardView({
   const [eventName, setEventName] = useState("");
   const [eventDescription, setEventDescription] = useState("");
   const [eventDay, setEventDay] = useState("");
+  const [eventLocation, setEventLocation] = useState("");
+  const [eventDeadline, setEventDeadline] = useState("");
   const [eventMax, setEventMax] = useState("50");
   const [creatingEvent, setCreatingEvent] = useState(false);
+
+  // Admin registered participants viewer state
+  const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
+  const [participantsByEvent, setParticipantsByEvent] = useState<
+    Record<
+      string,
+      Array<{
+        uid: string;
+        displayName: string;
+        email: string;
+        status: string;
+        registeredAt: string;
+      }>
+    >
+  >({});
+  const [loadingParticipants, setLoadingParticipants] = useState<string | null>(
+    null
+  );
+
+  const toggleEventParticipants = async (eventId: string) => {
+    if (expandedEventId === eventId) {
+      setExpandedEventId(null);
+      return;
+    }
+    setExpandedEventId(eventId);
+    setLoadingParticipants(eventId);
+    try {
+      const res = await fetch(
+        `/api/admin/swap-events/${encodeURIComponent(eventId)}/registrations`
+      );
+      const body = (await res.json().catch(() => ({}))) as {
+        data?: {
+          participants?: Array<{
+            uid: string;
+            displayName: string;
+            email: string;
+            status: string;
+            registeredAt: string;
+          }>;
+        };
+      };
+      if (res.ok && Array.isArray(body.data?.participants)) {
+        setParticipantsByEvent((prev) => ({
+          ...prev,
+          [eventId]: body.data!.participants!,
+        }));
+      }
+    } finally {
+      setLoadingParticipants(null);
+    }
+  };
 
   // Close confirmation modal with Escape key for keyboard accessibility
   useEffect(() => {
@@ -167,6 +220,8 @@ export function AdminDashboardView({
           name: eventName,
           description: eventDescription,
           scheduledDay: eventDay || undefined,
+          location: eventLocation || undefined,
+          registrationDeadline: eventDeadline || undefined,
           maxParticipants: Number(eventMax) || 50,
           status: "REGISTRATION_OPEN",
           isWeekly: true,
@@ -802,6 +857,31 @@ export function AdminDashboardView({
                     />
                   </div>
                 </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1a1d1a]">
+                      Location (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={eventLocation}
+                      onChange={(e) => setEventLocation(e.target.value)}
+                      placeholder="e.g. Community Lawn"
+                      className="mt-1.5 w-full rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3.5 py-2 text-sm text-[#1a1d1a] focus:border-[#2f523e] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1a1d1a]">
+                      Reg. Deadline (optional)
+                    </label>
+                    <input
+                      type="date"
+                      value={eventDeadline}
+                      onChange={(e) => setEventDeadline(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3.5 py-2 text-sm text-[#1a1d1a] focus:border-[#2f523e] focus:outline-none"
+                    />
+                  </div>
+                </div>
                 <button
                   type="submit"
                   disabled={creatingEvent}
@@ -886,6 +966,40 @@ export function AdminDashboardView({
                             Close Registration
                           </button>
                         )}
+                        {ev.status !== "COMPLETED" && ev.status !== "CANCELLED" ? (
+                          <button
+                            type="button"
+                            disabled={busyId === ev.id}
+                            onClick={async () => {
+                              setBusyId(ev.id);
+                              try {
+                                const res = await fetch(
+                                  `/api/admin/swap-events/${encodeURIComponent(ev.id)}`,
+                                  {
+                                    method: "PATCH",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ status: "COMPLETED" }),
+                                  }
+                                );
+                                if (res.ok) router.refresh();
+                              } finally {
+                                setBusyId(null);
+                              }
+                            }}
+                            className="cursor-pointer rounded-full border border-[#c4d9cb] bg-[#e7f0ea] px-3 py-1 text-[11px] font-semibold text-[#264734]"
+                          >
+                            Mark Completed
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => void toggleEventParticipants(ev.id)}
+                          className="cursor-pointer rounded-full border border-[#dfd8cc] bg-[#faf8f4] px-3 py-1 text-[11px] font-semibold text-[#1a1d1a]"
+                        >
+                          {expandedEventId === ev.id
+                            ? "Hide Participants"
+                            : "View Participants"}
+                        </button>
                         <button
                           type="button"
                           disabled={busyId === ev.id}
@@ -911,6 +1025,35 @@ export function AdminDashboardView({
                           Cancel Event
                         </button>
                       </div>
+                      {expandedEventId === ev.id ? (
+                        <div className="mt-3 rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3 text-xs">
+                          {loadingParticipants === ev.id ? (
+                            <p className="text-[#5d615c]">
+                              Loading registered participants...
+                            </p>
+                          ) : (participantsByEvent[ev.id]?.length ?? 0) > 0 ? (
+                            <ul className="space-y-1.5">
+                              {participantsByEvent[ev.id]!.map((p) => (
+                                <li
+                                  key={p.uid}
+                                  className="flex flex-wrap items-center justify-between gap-2 border-b border-[#efeae1] pb-1.5 last:border-0 last:pb-0"
+                                >
+                                  <span className="font-semibold text-[#1a1d1a]">
+                                    {p.displayName}
+                                  </span>
+                                  <span className="break-all text-[#5d615c]">
+                                    {p.email}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="text-[#5d615c]">
+                              No registered participants yet.
+                            </p>
+                          )}
+                        </div>
+                      ) : null}
                     </div>
                   ))}
                 </div>

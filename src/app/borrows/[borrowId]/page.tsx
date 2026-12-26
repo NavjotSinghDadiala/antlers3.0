@@ -71,9 +71,25 @@ export default async function BorrowDetailPage({
         lenderId: String(d.lenderId ?? ""),
         lenderName: String(d.lenderName ?? "Owner"),
         lenderConfirmedDelivery: Boolean(d.lenderConfirmedDelivery),
+        lenderConfirmedDeliveryAt:
+          typeof d.lenderConfirmedDeliveryAt === "string"
+            ? d.lenderConfirmedDeliveryAt
+            : undefined,
         borrowerConfirmedDelivery: Boolean(d.borrowerConfirmedDelivery),
+        borrowerConfirmedDeliveryAt:
+          typeof d.borrowerConfirmedDeliveryAt === "string"
+            ? d.borrowerConfirmedDeliveryAt
+            : undefined,
         lenderConfirmedReturn: Boolean(d.lenderConfirmedReturn),
+        lenderConfirmedReturnAt:
+          typeof d.lenderConfirmedReturnAt === "string"
+            ? d.lenderConfirmedReturnAt
+            : undefined,
         borrowerConfirmedReturn: Boolean(d.borrowerConfirmedReturn),
+        borrowerConfirmedReturnAt:
+          typeof d.borrowerConfirmedReturnAt === "string"
+            ? d.borrowerConfirmedReturnAt
+            : undefined,
         pickupLocation:
           typeof d.pickupLocation === "string" ? d.pickupLocation : undefined,
         durationDays:

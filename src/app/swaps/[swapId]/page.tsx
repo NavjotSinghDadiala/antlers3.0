@@ -72,7 +72,15 @@ export default async function SwapDetailPage({
         targetItemName: String(d.targetItemName ?? "Target Item"),
         targetItemImage: String(d.targetItemImage ?? ""),
         proposerConfirmed: Boolean(d.proposerConfirmed),
+        proposerConfirmedAt:
+          typeof d.proposerConfirmedAt === "string"
+            ? d.proposerConfirmedAt
+            : undefined,
         recipientConfirmed: Boolean(d.recipientConfirmed),
+        recipientConfirmedAt:
+          typeof d.recipientConfirmedAt === "string"
+            ? d.recipientConfirmedAt
+            : undefined,
       }}
     />
   );

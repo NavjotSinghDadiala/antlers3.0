@@ -231,6 +231,24 @@ export async function POST(
           eventKey: `handover_done:${borrowId}`,
         }),
       ]);
+    } else if (action === "CONFIRM_HANDOVER" && outcome.nextStatus === "APPROVED") {
+      const waitingUserId =
+        session.uid === outcome.lenderId ? outcome.borrowerId : outcome.lenderId;
+      await createNotification({
+        userId: waitingUserId,
+        title: "Handover Confirmation Required",
+        body: `Your counterparty confirmed physical handover for "${outcome.itemName}". Please confirm receipt to activate.`,
+        href,
+        eventKey: `handover_partial:${borrowId}:${session.uid}`,
+      });
+    } else if (action === "CANCEL") {
+      await createNotification({
+        userId: outcome.lenderId,
+        title: "Borrow Request Cancelled",
+        body: `The borrow request for "${outcome.itemName}" was cancelled by the borrower.`,
+        href,
+        eventKey: `borrow_cancel:${borrowId}`,
+      });
     } else if (action === "REQUEST_RETURN") {
       await createNotification({
         userId: outcome.lenderId,
@@ -238,6 +256,16 @@ export async function POST(
         body: `The borrower is ready to return "${outcome.itemName}".`,
         href,
         eventKey: `return_requested:${borrowId}`,
+      });
+    } else if (action === "CONFIRM_RETURN" && outcome.nextStatus === "RETURN_INITIATED") {
+      const waitingUserId =
+        session.uid === outcome.lenderId ? outcome.borrowerId : outcome.lenderId;
+      await createNotification({
+        userId: waitingUserId,
+        title: "Return Confirmation Required",
+        body: `Your counterparty confirmed return for "${outcome.itemName}". Please confirm to complete the transaction.`,
+        href,
+        eventKey: `return_partial:${borrowId}:${session.uid}`,
       });
     } else if (action === "CONFIRM_RETURN" && outcome.nextStatus === "RETURNED") {
       await Promise.all([

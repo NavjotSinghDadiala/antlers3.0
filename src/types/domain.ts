@@ -100,7 +100,8 @@ export type SwapEventStatus =
   | "REGISTRATION_OPEN"
   | "REGISTRATION_CLOSED"
   | "ACTIVE"
-  | "COMPLETED";
+  | "COMPLETED"
+  | "CANCELLED";
 
 export type SwapItemStatus = "PENDING" | "APPROVED" | "REJECTED" | "ASSIGNED";
 
@@ -117,6 +118,8 @@ export interface SwapEvent {
   status: SwapEventStatus;
   isWeekly: boolean;
   scheduledDay?: string;
+  location?: string;
+  registrationDeadline?: string;
   maxParticipants: number;
   approvedParticipantCount: number;
   startDate?: string;

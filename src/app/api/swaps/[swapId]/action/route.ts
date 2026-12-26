@@ -172,6 +172,30 @@ export async function POST(
         href,
         eventKey: `swap_rejected:${swapId}`,
       });
+    } else if (action === "CONFIRM_EXCHANGE" && outcome.nextStatus === "ACCEPTED") {
+      const waitingUserId =
+        session.uid === outcome.proposerId
+          ? outcome.recipientId
+          : outcome.proposerId;
+      await createNotification({
+        userId: waitingUserId,
+        title: "Swap Exchange Confirmation Required",
+        body: `Your counterparty confirmed physical exchange for "${outcome.offeredItemName}" ↔ "${outcome.targetItemName}". Please confirm to complete.`,
+        href,
+        eventKey: `swap_partial:${swapId}:${session.uid}`,
+      });
+    } else if (action === "CANCEL") {
+      const counterpartyId =
+        session.uid === outcome.proposerId
+          ? outcome.recipientId
+          : outcome.proposerId;
+      await createNotification({
+        userId: counterpartyId,
+        title: "Swap Cancelled",
+        body: `The swap proposal ("${outcome.offeredItemName}" ↔ "${outcome.targetItemName}") was cancelled.`,
+        href,
+        eventKey: `swap_cancel:${swapId}`,
+      });
     } else if (action === "CONFIRM_EXCHANGE" && outcome.nextStatus === "COMPLETED") {
       await Promise.all([
         createNotification({

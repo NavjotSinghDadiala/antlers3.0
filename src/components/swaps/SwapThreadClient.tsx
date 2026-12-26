@@ -32,7 +32,23 @@ interface SwapDetail {
   targetItemName: string;
   targetItemImage: string;
   proposerConfirmed: boolean;
+  proposerConfirmedAt?: string;
   recipientConfirmed: boolean;
+  recipientConfirmedAt?: string;
+}
+
+function formatStamp(iso?: string): string {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
 }
 
 export function SwapThreadClient({
@@ -195,16 +211,20 @@ export function SwapThreadClient({
               </p>
 
               <div className="mt-5 space-y-2 border-t border-[#efeae1] pt-4 text-xs">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span>{swap.proposerName} Confirmed Exchange</span>
-                  <span className="font-semibold text-[#2f523e]">
-                    {swap.proposerConfirmed ? "Yes" : "Pending"}
+                  <span className="text-right font-semibold text-[#2f523e]">
+                    {swap.proposerConfirmed
+                      ? `Confirmed${swap.proposerConfirmedAt ? ` · ${formatStamp(swap.proposerConfirmedAt)}` : ""}`
+                      : "Pending"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span>{swap.recipientName} Confirmed Exchange</span>
-                  <span className="font-semibold text-[#2f523e]">
-                    {swap.recipientConfirmed ? "Yes" : "Pending"}
+                  <span className="text-right font-semibold text-[#2f523e]">
+                    {swap.recipientConfirmed
+                      ? `Confirmed${swap.recipientConfirmedAt ? ` · ${formatStamp(swap.recipientConfirmedAt)}` : ""}`
+                      : "Pending"}
                   </span>
                 </div>
               </div>
