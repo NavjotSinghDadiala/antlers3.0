@@ -49,6 +49,11 @@ export function AdminDashboardView({
   const prefersReducedMotion = useReducedMotion();
 
   const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
+
+  // Sync active tab when navigating between /admin?tab=... links from the sidebar
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
   const [itemFilter, setItemFilter] = useState<"ALL" | "PENDING" | "APPROVED" | "REJECTED">("PENDING");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(null);

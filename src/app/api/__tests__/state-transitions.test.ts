@@ -194,4 +194,142 @@ describe("Borrowing & Swap transactional state machine", () => {
     expect(store.get("items/item-target")?.isAvailable).toBe(false);
     expect(store.get("items/item-offered")?.isAvailable).toBe(false);
   });
+
+  it("completes full two-account Borrow lifecycle: ACCEPT -> dual CONFIRM_HANDOVER -> REQUEST_RETURN -> dual CONFIRM_RETURN", async () => {
+    store.set("borrows/b-full", {
+      borrowerId: BORROWER.uid,
+      lenderId: LENDER.uid,
+      itemId: "item-tent",
+      itemName: "Camping Tent",
+      status: "PENDING",
+    });
+    store.set("items/item-tent", {
+      ownerId: LENDER.uid,
+      status: "APPROVED",
+      isAvailable: true,
+    });
+
+    // 1. Lender accepts
+    mockGetServerSession.mockResolvedValue(LENDER);
+    const acceptRes = await borrowAction(
+      makeJsonReq("http://localhost:3000/api/borrows/b-full/action", { action: "ACCEPT" }),
+      { params: Promise.resolve({ borrowId: "b-full" }) }
+    );
+    expect(acceptRes.status).toBe(200);
+    expect(store.get("borrows/b-full")?.status).toBe("APPROVED");
+    expect(store.get("items/item-tent")?.isAvailable).toBe(false);
+
+    // 2. Lender confirms handover (stays APPROVED until borrower confirms); duplicate blocked 409
+    const ho1 = await borrowAction(
+      makeJsonReq("http://localhost:3000/api/borrows/b-full/action", { action: "CONFIRM_HANDOVER" }),
+      { params: Promise.resolve({ borrowId: "b-full" }) }
+    );
+    expect(ho1.status).toBe(200);
+    expect(store.get("borrows/b-full")?.status).toBe("APPROVED");
+
+    const hoDup = await borrowAction(
+      makeJsonReq("http://localhost:3000/api/borrows/b-full/action", { action: "CONFIRM_HANDOVER" }),
+      { params: Promise.resolve({ borrowId: "b-full" }) }
+    );
+    expect(hoDup.status).toBe(409);
+
+    // 3. Borrower confirms handover -> ACTIVE
+    mockGetServerSession.mockResolvedValue(BORROWER);
+    const ho2 = await borrowAction(
+      makeJsonReq("http://localhost:3000/api/borrows/b-full/action", { action: "CONFIRM_HANDOVER" }),
+      { params: Promise.resolve({ borrowId: "b-full" }) }
+    );
+    expect(ho2.status).toBe(200);
+    expect(store.get("borrows/b-full")?.status).toBe("ACTIVE");
+
+    // 4. Cannot cancel once ACTIVE
+    const badCancel = await borrowAction(
+      makeJsonReq("http://localhost:3000/api/borrows/b-full/action", { action: "CANCEL" }),
+      { params: Promise.resolve({ borrowId: "b-full" }) }
+    );
+    expect(badCancel.status).toBe(400);
+
+    // 5. Borrower requests return -> RETURN_REQUESTED
+    const reqRet = await borrowAction(
+      makeJsonReq("http://localhost:3000/api/borrows/b-full/action", { action: "REQUEST_RETURN" }),
+      { params: Promise.resolve({ borrowId: "b-full" }) }
+    );
+    expect(reqRet.status).toBe(200);
+    expect(store.get("borrows/b-full")?.status).toBe("RETURN_REQUESTED");
+
+    // 6. Borrower confirms return -> RETURN_INITIATED; Lender confirms -> RETURNED & item available again
+    const ret1 = await borrowAction(
+      makeJsonReq("http://localhost:3000/api/borrows/b-full/action", { action: "CONFIRM_RETURN" }),
+      { params: Promise.resolve({ borrowId: "b-full" }) }
+    );
+    expect(ret1.status).toBe(200);
+    expect(store.get("borrows/b-full")?.status).toBe("RETURN_INITIATED");
+
+    mockGetServerSession.mockResolvedValue(LENDER);
+    const ret2 = await borrowAction(
+      makeJsonReq("http://localhost:3000/api/borrows/b-full/action", { action: "CONFIRM_RETURN" }),
+      { params: Promise.resolve({ borrowId: "b-full" }) }
+    );
+    expect(ret2.status).toBe(200);
+    expect(store.get("borrows/b-full")?.status).toBe("RETURNED");
+    expect(store.get("items/item-tent")?.isAvailable).toBe(true);
+  });
+
+  it("completes two-account Swap handover, blocks duplicate confirm (409), and restores both items on CANCEL", async () => {
+    store.set("swaps/s-full", {
+      proposerId: BORROWER.uid,
+      recipientId: LENDER.uid,
+      targetItemId: "item-guitar",
+      offeredItemId: "item-keys",
+      targetItemName: "Guitar",
+      offeredItemName: "Keyboard",
+      status: "ACCEPTED",
+    });
+    store.set("items/item-guitar", { isAvailable: false });
+    store.set("items/item-keys", { isAvailable: false });
+
+    // Proposer confirms exchange; duplicate confirm returns 409
+    mockGetServerSession.mockResolvedValue(BORROWER);
+    const ex1 = await swapAction(
+      makeJsonReq("http://localhost:3000/api/swaps/s-full/action", { action: "CONFIRM_EXCHANGE" }),
+      { params: Promise.resolve({ swapId: "s-full" }) }
+    );
+    expect(ex1.status).toBe(200);
+    expect(store.get("swaps/s-full")?.status).toBe("ACCEPTED");
+
+    const exDup = await swapAction(
+      makeJsonReq("http://localhost:3000/api/swaps/s-full/action", { action: "CONFIRM_EXCHANGE" }),
+      { params: Promise.resolve({ swapId: "s-full" }) }
+    );
+    expect(exDup.status).toBe(409);
+
+    // Recipient confirms exchange -> COMPLETED
+    mockGetServerSession.mockResolvedValue(LENDER);
+    const ex2 = await swapAction(
+      makeJsonReq("http://localhost:3000/api/swaps/s-full/action", { action: "CONFIRM_EXCHANGE" }),
+      { params: Promise.resolve({ swapId: "s-full" }) }
+    );
+    expect(ex2.status).toBe(200);
+    expect(store.get("swaps/s-full")?.status).toBe("COMPLETED");
+
+    // Separate accepted swap cancelled -> restores BOTH items to available
+    store.set("swaps/s-cancel", {
+      proposerId: BORROWER.uid,
+      recipientId: LENDER.uid,
+      targetItemId: "item-a",
+      offeredItemId: "item-b",
+      status: "ACCEPTED",
+    });
+    store.set("items/item-a", { isAvailable: false });
+    store.set("items/item-b", { isAvailable: false });
+
+    const cancelRes = await swapAction(
+      makeJsonReq("http://localhost:3000/api/swaps/s-cancel/action", { action: "CANCEL" }),
+      { params: Promise.resolve({ swapId: "s-cancel" }) }
+    );
+    expect(cancelRes.status).toBe(200);
+    expect(store.get("swaps/s-cancel")?.status).toBe("CANCELLED");
+    expect(store.get("items/item-a")?.isAvailable).toBe(true);
+    expect(store.get("items/item-b")?.isAvailable).toBe(true);
+  });
 });

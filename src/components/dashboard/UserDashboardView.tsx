@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -72,6 +72,15 @@ export function UserDashboardView({
   const [activeTab, setActiveTab] = useState<UserTab>(
     (initialIntent && INTENT_TO_TAB[initialIntent]) || "overview"
   );
+
+  // Sync active tab when navigating between /dashboard?intent=... links from the sidebar
+  useEffect(() => {
+    if (initialIntent && INTENT_TO_TAB[initialIntent]) {
+      setActiveTab(INTENT_TO_TAB[initialIntent]);
+    } else if (initialIntent === null) {
+      setActiveTab("overview");
+    }
+  }, [initialIntent]);
 
   // Real profile readiness computed strictly from actual Firestore profile fields
   const profileChecks = [
