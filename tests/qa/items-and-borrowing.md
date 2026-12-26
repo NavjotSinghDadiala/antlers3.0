@@ -1,0 +1,13 @@
+# QA Test Cases — Item Listings, Cloudinary Uploads & Borrowing Lifecycle
+
+| Test ID | Feature | Preconditions | Steps | Expected Result | Actual Result | Status | Evidence |
+|---|---|---|---|---|---|---|---|
+| ITEM-01 | Reject unsupported MIME types | Authenticated upload | Upload `image/svg+xml` or `application/pdf` | Rejected `400 INVALID_FILE_TYPE` | Verified in Vitest | **PASS** | `src/lib/__tests__/stage14-negative-security.test.ts` |
+| ITEM-02 | Reject oversized file (> 5 MB) | Authenticated upload | Upload 5 MB + 1 byte buffer | Rejected `400 FILE_TOO_LARGE` | Verified in Vitest | **PASS** | `src/lib/__tests__/stage14-negative-security.test.ts` |
+| ITEM-03 | Reject empty / spoofed magic bytes | Authenticated upload | Upload HTML bytes labeled `image/jpeg` | Rejected `400 INVALID_FILE_SIGNATURE` | Verified in Vitest | **PASS** | `src/lib/__tests__/stage14-negative-security.test.ts` |
+| ITEM-04 | Reject untrusted Cloudinary URLs | `CLOUDINARY_CLOUD_NAME` set | Validate third-party / other-cloud / `javascript:` URLs | `isTrustedCloudinaryUrl()` returns `false` | Verified in Vitest | **PASS** | `src/lib/__tests__/stage14-negative-security.test.ts` |
+| ITEM-05 | Non-owner edit/delete blocked | User B vs User A listing | Call `PATCH` and `DELETE /api/items/[itemId]` as User B | Returns `403`; Firestore untouched | Verified in Vitest | **PASS** | `src/app/api/__tests__/security-authorization.test.ts` |
+| ITEM-06 | Delete blocked during active borrow/swap | Active borrow or accepted swap | Call `DELETE /api/items/[itemId]` | Returns `409 ACTIVE_BORROW_EXISTS` / `ACTIVE_SWAP_EXISTS` | Verified in code & route guards | **PASS** | `src/app/api/items/[itemId]/route.ts` |
+| BORR-01 | Borrower cannot accept own request | Pending borrow | Borrower calls `POST /api/borrows/[id]/action` `ACCEPT` | Returns `403 OWNER_ONLY`; stays `PENDING` | Verified in Vitest | **PASS** | `src/app/api/__tests__/state-transitions.test.ts` |
+| BORR-02 | Full two-account Borrow lifecycle | Pending borrow | Lender `ACCEPT` → Lender `CONFIRM_HANDOVER` (dup `409`) → Borrower `CONFIRM_HANDOVER` (`ACTIVE`) → `CANCEL` blocked (`400`) → Borrower `REQUEST_RETURN` → dual `CONFIRM_RETURN` → `RETURNED` | Item reserved on accept, active after dual handover, available again only after dual return | Verified in Vitest | **PASS** | `src/app/api/__tests__/state-transitions.test.ts` |
+| BORR-03 | Live browser create → approve → borrow → return | Two real Google sessions | Execute full UI flow in two browser profiles | End-to-end UI updates & Brevo emails delivered | Requires interactive Google OAuth | **BLOCKED (Manual)** | Manual two-account walkthrough |

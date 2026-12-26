@@ -1,0 +1,11 @@
+# QA Test Cases — Public UX, Dashboards, Mobile Responsiveness & Performance
+
+| Test ID | Feature | Preconditions | Steps | Expected Result | Actual Result | Status | Evidence |
+|---|---|---|---|---|---|---|---|
+| UX-01 | All 9 public routes render HTTP 200 | Production server | Visit `/`, `/home`, `/what-we-offer`, `/how-it-works`, `/community`, `/swap-events`, `/games`, `/blog`, `/signin` in Chrome | All return `200`, `<main>` visible, zero uncaught page errors | Verified in Chrome Playwright E2E | **PASS** | `tests/e2e/public-and-responsive.spec.ts` |
+| UX-02 | 404 recovery page | Production server | Visit `/non-existent-stage14-route` | Returns `404` with Explore Marketplace recovery link | Verified in Chrome Playwright E2E | **PASS** | `tests/e2e/public-and-responsive.spec.ts` |
+| UX-03 | `/home` interactive search & category filter | Production server | Type `"camera"` in search; click `Books` category pill | Search updates; `Books` pill sets `aria-pressed="true"` | Verified in Chrome Playwright E2E | **PASS** | `tests/e2e/public-and-responsive.spec.ts` |
+| MOB-01 | Mobile navigation drawer at 360px | `360x800` viewport | Open mobile drawer on `/home`, verify dialog visible, press `Escape` | Drawer opens cleanly and closes on `Escape` | Verified in Chrome Playwright E2E | **PASS** | `tests/e2e/public-and-responsive.spec.ts` |
+| MOB-02 | Zero horizontal overflow (360–1440px) | 5 viewports (`360`, `390`, `768`, `1280`, `1440`) | Load `/`, `/home`, `/swap-events`, `/what-we-offer`, `/signin` and measure `scrollWidth - innerWidth` | `<= 1px` overflow on every route & viewport | Verified in Chrome Playwright E2E | **PASS** | `tests/e2e/public-and-responsive.spec.ts` |
+| SEO-01 | Head `<meta name="description">` & `<link rel="canonical">` | Production server | Inspect `<head>` on `/` in Chrome | Both present in `<head>` (not streamed to `<body>`) | Verified in Chrome Playwright E2E | **PASS** | `tests/e2e/public-and-responsive.spec.ts` |
+| PERF-01 | Cloudinary direct responsive loader | Unit & build check | Verify `cloudinary-loader.js` rewrites URLs with `f_auto,q_auto:eco,w_<width>,c_limit` | Exact width transform; zero double compression | Verified in Vitest & production build | **PASS** | `src/lib/seo/__tests__/stage7-perf-seo.test.ts` |

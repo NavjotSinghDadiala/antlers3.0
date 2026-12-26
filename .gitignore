@@ -39,9 +39,14 @@ service-account*.json
 *-firebase-adminsdk-*.json
 backups/
 
-# Documentation (local only — push code only, except root README.md, AGENTS.md, RELEASE_RUNBOOK.md)
+# Documentation (local only — push code only, except root README.md, AGENTS.md, RELEASE_RUNBOOK.md, and QA test cases)
 *.md
 !README.md
 !AGENTS.md
 !RELEASE_RUNBOOK.md
+!tests/qa/*.md
 docs/
+
+# Playwright artifacts
+test-results/
+playwright-report/

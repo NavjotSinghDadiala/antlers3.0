@@ -1,0 +1,13 @@
+# QA Test Cases — Swaps, Swap Events, Real-Time Chat & Notifications
+
+| Test ID | Feature | Preconditions | Steps | Expected Result | Actual Result | Status | Evidence |
+|---|---|---|---|---|---|---|---|
+| SWAP-01 | Self-swap blocked | Authenticated user | `POST /api/swaps` with identical `targetItemId` and `offeredItemId` | Returns `400 SAME_ITEM_SWAP` | Verified in Vitest | **PASS** | `src/app/api/__tests__/state-transitions.test.ts` |
+| SWAP-02 | Proposer cannot accept own swap | Pending swap | Proposer calls `ACCEPT` | Returns `403 RECIPIENT_ONLY` | Verified in Vitest | **PASS** | `src/app/api/__tests__/state-transitions.test.ts` |
+| SWAP-03 | Dual exchange confirmation & cancel restore | Accepted swap | Proposer confirms (dup `409`) → Recipient confirms (`COMPLETED`); separate accepted swap `CANCEL` | Both items reserved on accept; restored on cancel | Verified in Vitest | **PASS** | `src/app/api/__tests__/state-transitions.test.ts` |
+| EVNT-01 | Full Swap Event registration lifecycle | Open event, max 1 | User 1 registers (`201`) → dup (`409`) → User 2 overflow (`409`) → Admin lists participants (`200`) → User 1 cancels (`200`, count=0) → Admin completes (`200`) | All status codes & atomic counts match | Verified in Vitest | **PASS** | `src/app/api/__tests__/stage13-workflows.test.ts` |
+| EVNT-02 | Past registration deadline blocked | Event deadline in past | User calls `POST /api/swap-events/[id]/register` | Returns `400 REGISTRATION_DEADLINE_PASSED` | Verified in Vitest | **PASS** | `src/app/api/__tests__/stage13-workflows.test.ts` |
+| CHAT-01 | Unrelated user blocked from Borrow & Swap chat | User C not participant | Call `GET` and `POST` on `/borrows/[id]/messages` & `/swaps/[id]/messages` | All return `403` | Verified in Vitest | **PASS** | `src/app/api/__tests__/security-authorization.test.ts` |
+| CHAT-02 | Live two-tab Firestore `onSnapshot` sync | Two authenticated browsers | Send messages both directions, refresh, test offline/reconnect | Real-time delivery without refresh | Requires interactive Google OAuth | **BLOCKED (Manual)** | Manual two-account test |
+| NOTF-01 | Cross-user notification mutation blocked | User B vs User A notif | `PATCH /api/notifications` with User A's notification ID | Returns `403 FORBIDDEN` | Verified in Vitest | **PASS** | `src/app/api/__tests__/security-authorization.test.ts` |
+| NOTF-02 | Email HTML escaping & Brevo timeout fail-open | Untrusted title + timeout | Call `escapeHtml()` and `sendTransactionalEmail()` under rejected fetch | HTML escaped; timeout returns `{ sent: false }` cleanly | Verified in Vitest | **PASS** | `src/lib/__tests__/stage10-reliability.test.ts` |

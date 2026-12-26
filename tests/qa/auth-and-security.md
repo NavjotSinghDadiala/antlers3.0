@@ -1,0 +1,12 @@
+# QA Test Cases — Authentication, RBAC & Security
+
+| Test ID | Feature | Preconditions | Steps | Expected Result | Actual Result | Status | Evidence |
+|---|---|---|---|---|---|---|---|
+| AUTH-01 | Protected route redirects | Signed out | Visit `/dashboard`, `/admin`, `/items/new` | Redirects to `/signin` with `returnTo` | Verified in Chrome Playwright E2E | **PASS** | `tests/e2e/public-and-responsive.spec.ts` |
+| AUTH-02 | Admin email allowlist | Server RBAC | Evaluate `isAllowlistedAdminEmail()` on allowlisted + spoofed emails | Only `dadialanavjotsingh@gmail.com` & `antlers.sharing@gmail.com` return `true` | 8/8 Vitest assertions passed | **PASS** | `src/lib/auth/__tests__/rbac.test.ts` |
+| AUTH-03 | Normal user blocked from Admin APIs | Signed in as normal user | Call `POST /api/admin/swap-events`, `/moderate`, `/status`, `/registrations` | All return `403 ADMIN_FORBIDDEN` | Verified via Route Handler integration tests | **PASS** | `src/app/api/__tests__/security-authorization.test.ts` |
+| AUTH-04 | Spoofed client `isAdmin: true` rejected | Session with non-allowlisted email | Invoke `requireAdmin()` | Throws `403 ADMIN_FORBIDDEN` | Verified in Vitest | **PASS** | `src/lib/auth/__tests__/rbac.test.ts` |
+| AUTH-05 | CSRF Origin & Referer guard | Cross-origin header | Send `POST` with `Origin: https://evil.example.com` or cross-origin `Referer` | Rejected with `403 CSRF_ORIGIN_MISMATCH` | Verified in Vitest & live HTTP | **PASS** | `src/lib/auth/__tests__/rbac.test.ts` |
+| AUTH-06 | Security headers on `/` | Production build | Inspect response headers on `/` | CSP, COOP (`same-origin-allow-popups`), `X-Frame-Options: DENY`, `nosniff` present | Verified in Chrome Playwright E2E | **PASS** | `tests/e2e/public-and-responsive.spec.ts` |
+| AUTH-07 | Unhandled 500 error correlation | Server throws raw Error | Call `apiError(new Error("SENSITIVE"))` | Returns `500` + `requestId` + `X-Request-Id`, no internal message leaked | Verified in Vitest | **PASS** | `src/lib/__tests__/stage10-reliability.test.ts` |
+| AUTH-08 | Live Google OAuth popup + mode switch | Real Google accounts | Sign in with regular & admin Google accounts, toggle User/Admin mode, refresh, sign out | Session persists across refresh; mode switch preserves login | Requires interactive Google OAuth (automated login blocked by Google anti-bot) | **BLOCKED (Manual)** | Manual browser verification required |
