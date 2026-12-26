@@ -45,6 +45,7 @@ backups/
 !AGENTS.md
 !RELEASE_RUNBOOK.md
 !tests/qa/*.md
+!tests/qa/**/*.md
 docs/
 
 # Playwright artifacts
