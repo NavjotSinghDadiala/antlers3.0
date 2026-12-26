@@ -26,7 +26,7 @@ const updateRoundSchema = z.object({
   meetupDate: z.string().trim().max(60).optional(),
   meetupLocation: z.string().trim().max(140).optional(),
   meetupVenueDetails: z.string().trim().max(400).optional(),
-  maxParticipants: z.number().int().min(2).max(500).optional(),
+  maxParticipants: z.number().int().min(2).max(240).optional(),
   rules: z.string().trim().max(1200).optional(),
 });
 
@@ -48,6 +48,29 @@ export async function PATCH(
     }
 
     const existing = snap.data() ?? {};
+    const currentStatus = String(existing.status ?? "DRAFT");
+
+    const ALLOWED_TRANSITIONS: Record<string, Set<string>> = {
+      DRAFT: new Set(["REGISTRATION_OPEN", "CANCELLED"]),
+      REGISTRATION_OPEN: new Set(["CONTRIBUTION_CLOSED", "CANCELLED"]),
+      CONTRIBUTION_CLOSED: new Set(["REGISTRATION_OPEN", "CANCELLED"]),
+      ALLOCATED: new Set(["MEETUP_ACTIVE", "COMPLETED", "CANCELLED"]),
+      MEETUP_ACTIVE: new Set(["COMPLETED", "CANCELLED"]),
+      COMPLETED: new Set(),
+      CANCELLED: new Set(),
+    };
+
+    if (input.status && input.status !== currentStatus) {
+      const allowed = ALLOWED_TRANSITIONS[currentStatus] ?? new Set();
+      if (!allowed.has(input.status)) {
+        throw new AppError(
+          `Invalid round status transition from ${currentStatus} to ${input.status}.`,
+          400,
+          "INVALID_STATUS_TRANSITION"
+        );
+      }
+    }
+
     if (
       (input.status === "MEETUP_ACTIVE" || input.status === "COMPLETED") &&
       !existing.allocationLocked

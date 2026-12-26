@@ -12,7 +12,7 @@ export interface DerangementAssignment {
   anonymousCode: string;
 }
 
-export const DERANGEMENT_ALGORITHM_VERSION = "sattolo-csprng-v1";
+export const DERANGEMENT_ALGORITHM_VERSION = "uniform-fisher-yates-csprng-v2";
 
 /**
  * Generates an opaque anonymous item code (e.g. "MB-7K9P2Q") using crypto.randomBytes.
@@ -47,13 +47,19 @@ export function computePoolSnapshotHash(entries: EligibleEntry[]): string {
 }
 
 /**
- * Cryptographically secure O(N) derangement generator using Sattolo's algorithm
- * powered by Node's `crypto.randomInt`.
+ * Cryptographically secure uniformly random derangement generator using
+ * Fisher-Yates shuffle powered by Node's `crypto.randomInt` with rejection sampling
+ * over all !N derangements (no single-cycle bias for N >= 4).
+ *
+ * Probability of a valid derangement on each draw is ~1/e (~36.79%) for all N >= 2,
+ * giving E[attempts] ~= 2.718 regardless of N. A Sattolo fallback is retained only
+ * if 128 consecutive draws fail (probability < 10^-25) to guarantee bounded termination.
  *
  * Mathematical guarantees for any N >= 2:
+ * - Uniformly random across ALL !N derangements (both single-cycle and multi-cycle).
  * - Every participant receives exactly 1 item contributed by someone else.
  * - Every approved contribution is assigned exactly once.
- * - Zero self-assignments (no fixed points), even for large N, with zero unbounded retries.
+ * - Zero self-assignments (no fixed points).
  */
 export function generateSecureDerangement(
   entries: EligibleEntry[]
@@ -79,13 +85,38 @@ export function generateSecureDerangement(
     contribSet.add(e.contributionId);
   }
 
-  // Sattolo's algorithm produces a uniformly random single-cycle permutation (guaranteed derangement)
-  const shuffled = [...entries];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = randomInt(0, i); // strictly < i -> guarantees no fixed points
-    const tmp = shuffled[i];
-    shuffled[i] = shuffled[j];
-    shuffled[j] = tmp;
+  // Uniform rejection sampling over all !N derangements using Fisher-Yates + crypto.randomInt
+  const MAX_REJECTION_ATTEMPTS = 128;
+  let shuffled: EligibleEntry[] | null = null;
+
+  for (let attempt = 0; attempt < MAX_REJECTION_ATTEMPTS; attempt++) {
+    const candidate = [...entries];
+    let hasFixedPoint = false;
+    for (let i = candidate.length - 1; i > 0; i--) {
+      const j = randomInt(0, i + 1); // inclusive [0, i] for uniform Fisher-Yates
+      const tmp = candidate[i];
+      candidate[i] = candidate[j];
+      candidate[j] = tmp;
+      if (candidate[i].uid === entries[i].uid) {
+        hasFixedPoint = true;
+        break;
+      }
+    }
+    if (!hasFixedPoint && candidate[0].uid !== entries[0].uid) {
+      shuffled = candidate;
+      break;
+    }
+  }
+
+  // Guaranteed termination fallback (probability of reaching here < 10^-25)
+  if (!shuffled) {
+    shuffled = [...entries];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = randomInt(0, i);
+      const tmp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = tmp;
+    }
   }
 
   const usedCodes = new Set<string>();

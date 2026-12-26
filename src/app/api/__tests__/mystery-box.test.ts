@@ -33,6 +33,8 @@ function makeQuery(col: string, filters: Array<{ field: string; op: string; valu
   };
 }
 
+let txQueue: Promise<unknown> = Promise.resolve();
+
 const mockDb = {
   collection: (col: string) => ({
     doc: (id?: string) => {
@@ -90,7 +92,10 @@ const mockDb = {
         store.delete(ref.__key);
       },
     };
-    return fn(tx);
+    const run = async () => fn(tx);
+    const result = txQueue.then(run, run);
+    txQueue = result.catch(() => {});
+    return result;
   },
 };
 
@@ -440,5 +445,325 @@ describe("Mystery Box End-to-End API Integration & Privacy", () => {
     };
     expect(revealAfter.data.contributorRevealed).toBe(true);
     expect(revealAfter.data.contributorName).toBe(confirmJson.data.contributorName);
+  });
+
+  it("handles real-world failure scenarios: withdraw before/after allocation, rejected replacement, <2 eligible, closed contributions, concurrent allocation, invalid status transitions, and meetup exceptions", async () => {
+    const { POST: createRound } = await import(
+      "@/app/api/admin/mystery-box/rounds/route"
+    );
+    const { PATCH: updateRound } = await import(
+      "@/app/api/admin/mystery-box/rounds/[roundId]/route"
+    );
+    const { POST: joinRound } = await import(
+      "@/app/api/mystery-box/rounds/[roundId]/join/route"
+    );
+    const { POST: withdrawRound } = await import(
+      "@/app/api/mystery-box/rounds/[roundId]/withdraw/route"
+    );
+    const { POST: contribute } = await import(
+      "@/app/api/mystery-box/rounds/[roundId]/contribute/route"
+    );
+    const { POST: moderate } = await import(
+      "@/app/api/admin/mystery-box/contributions/[contributionId]/moderate/route"
+    );
+    const { POST: allocate } = await import(
+      "@/app/api/admin/mystery-box/rounds/[roundId]/allocate/route"
+    );
+    const { POST: meetup } = await import(
+      "@/app/api/admin/mystery-box/rounds/[roundId]/meetup/route"
+    );
+    const { POST: confirmReceipt } = await import(
+      "@/app/api/mystery-box/rounds/[roundId]/confirm-receipt/route"
+    );
+
+    mockGetServerSession.mockResolvedValue(ADMIN_SESSION);
+    const createRes = await createRound(
+      jsonRequest("http://localhost:3000/api/admin/mystery-box/rounds", "POST", {
+        title: "Resilience Audit Round",
+        description: "Testing all failure and recovery paths cleanly.",
+        status: "REGISTRATION_OPEN",
+        registrationClosesAt: "2099-05-01T18:00:00Z",
+        contributionDeadline: "2099-05-05T18:00:00Z",
+        meetupDate: "Sunday, 10 May · 4:00 PM",
+        meetupLocation: "Courtyard Pavilion",
+        maxParticipants: 10,
+      })
+    );
+    const roundId = ((await createRes.json()) as { data: { id: string } }).data.id;
+
+    // 3 users join; user 3 withdraws before allocation
+    for (const idx of [1, 2, 3]) {
+      mockGetServerSession.mockResolvedValue(makeUserSession(idx));
+      expect(
+        (
+          await joinRound(
+            jsonRequest(`http://localhost:3000/api/mystery-box/rounds/${roundId}/join`, "POST"),
+            { params: Promise.resolve({ roundId }) }
+          )
+        ).status
+      ).toBe(201);
+    }
+
+    // User 1 submits & gets rejected -> submits replacement -> approved
+    mockGetServerSession.mockResolvedValue(makeUserSession(1));
+    const c1 = await contribute(
+      jsonRequest(`http://localhost:3000/api/mystery-box/rounds/${roundId}/contribute`, "POST", {
+        itemName: "Initial Gift",
+        description: "First attempt that admin will reject for clearer photos.",
+        category: "books",
+        condition: "Good",
+        images: [{ secureUrl: "https://res.cloudinary.com/dozs9nea8/image/upload/v1/antlers3/items/a.jpg", publicId: "antlers3/items/a" }],
+      }),
+      { params: Promise.resolve({ roundId }) }
+    );
+    expect(c1.status).toBe(201);
+    const c1Id = ((await c1.json()) as { data: { id: string } }).data.id;
+
+    mockGetServerSession.mockResolvedValue(ADMIN_SESSION);
+    expect(
+      (
+        await moderate(
+          jsonRequest(`http://localhost:3000/api/admin/mystery-box/contributions/${c1Id}/moderate`, "POST", {
+            decision: "REJECT",
+            moderationNotes: "Please upload a clearer photo",
+          }),
+          { params: Promise.resolve({ contributionId: c1Id }) }
+        )
+      ).status
+    ).toBe(200);
+
+    // Replacement submission succeeds
+    mockGetServerSession.mockResolvedValue(makeUserSession(1));
+    expect(
+      (
+        await contribute(
+          jsonRequest(`http://localhost:3000/api/mystery-box/rounds/${roundId}/contribute`, "POST", {
+            itemName: "Replacement Gift 1",
+            description: "Clear photo replacement hardcover art book.",
+            category: "books",
+            condition: "Like New",
+            images: [{ secureUrl: "https://res.cloudinary.com/dozs9nea8/image/upload/v1/antlers3/items/a2.jpg", publicId: "antlers3/items/a2" }],
+          }),
+          { params: Promise.resolve({ roundId }) }
+        )
+      ).status
+    ).toBe(201);
+
+    mockGetServerSession.mockResolvedValue(ADMIN_SESSION);
+    expect(
+      (
+        await moderate(
+          jsonRequest(`http://localhost:3000/api/admin/mystery-box/contributions/${c1Id}/moderate`, "POST", {
+            decision: "APPROVE",
+          }),
+          { params: Promise.resolve({ contributionId: c1Id }) }
+        )
+      ).status
+    ).toBe(200);
+
+    // Fewer than 2 eligible participants -> allocate must return 400
+    const underMinAlloc = await allocate(
+      jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}/allocate`, "POST"),
+      { params: Promise.resolve({ roundId }) }
+    );
+    expect(underMinAlloc.status).toBe(400);
+
+    // User 3 submits, gets approved, then withdraws -> approvedContributionCount must decrement
+    mockGetServerSession.mockResolvedValue(makeUserSession(3));
+    const c3 = await contribute(
+      jsonRequest(`http://localhost:3000/api/mystery-box/rounds/${roundId}/contribute`, "POST", {
+        itemName: "Withdrawing Gift 3",
+        description: "User 3 will withdraw before allocation.",
+        category: "books",
+        condition: "Good",
+        images: [{ secureUrl: "https://res.cloudinary.com/dozs9nea8/image/upload/v1/antlers3/items/c3.jpg", publicId: "antlers3/items/c3" }],
+      }),
+      { params: Promise.resolve({ roundId }) }
+    );
+    const c3Id = ((await c3.json()) as { data: { id: string } }).data.id;
+    mockGetServerSession.mockResolvedValue(ADMIN_SESSION);
+    await moderate(
+      jsonRequest(`http://localhost:3000/api/admin/mystery-box/contributions/${c3Id}/moderate`, "POST", {
+        decision: "APPROVE",
+      }),
+      { params: Promise.resolve({ contributionId: c3Id }) }
+    );
+    expect(store.get(`mysteryBoxRounds/${roundId}`)?.approvedContributionCount).toBe(2);
+
+    mockGetServerSession.mockResolvedValue(makeUserSession(3));
+    expect(
+      (
+        await withdrawRound(
+          jsonRequest(`http://localhost:3000/api/mystery-box/rounds/${roundId}/withdraw`, "POST"),
+          { params: Promise.resolve({ roundId }) }
+        )
+      ).status
+    ).toBe(200);
+    expect(store.get(`mysteryBoxRounds/${roundId}`)?.approvedContributionCount).toBe(1);
+
+    // Admin closes contributions -> User 2 cannot contribute while CONTRIBUTION_CLOSED
+    mockGetServerSession.mockResolvedValue(ADMIN_SESSION);
+    await updateRound(
+      jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}`, "PATCH", {
+        status: "CONTRIBUTION_CLOSED",
+      }),
+      { params: Promise.resolve({ roundId }) }
+    );
+    mockGetServerSession.mockResolvedValue(makeUserSession(2));
+    const closedContrib = await contribute(
+      jsonRequest(`http://localhost:3000/api/mystery-box/rounds/${roundId}/contribute`, "POST", {
+        itemName: "Late Gift 2",
+        description: "Attempted while contributions are closed.",
+        category: "books",
+        condition: "Good",
+        images: [{ secureUrl: "https://res.cloudinary.com/dozs9nea8/image/upload/v1/antlers3/items/b.jpg", publicId: "antlers3/items/b" }],
+      }),
+      { params: Promise.resolve({ roundId }) }
+    );
+    expect(closedContrib.status).toBe(400);
+
+    // Admin re-opens registration -> User 2 contributes & gets approved
+    mockGetServerSession.mockResolvedValue(ADMIN_SESSION);
+    await updateRound(
+      jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}`, "PATCH", {
+        status: "REGISTRATION_OPEN",
+      }),
+      { params: Promise.resolve({ roundId }) }
+    );
+    mockGetServerSession.mockResolvedValue(makeUserSession(2));
+    const c2 = await contribute(
+      jsonRequest(`http://localhost:3000/api/mystery-box/rounds/${roundId}/contribute`, "POST", {
+        itemName: "Approved Gift 2",
+        description: "Ceramic pour-over coffee set in great condition.",
+        category: "home_essentials",
+        condition: "Like New",
+        images: [{ secureUrl: "https://res.cloudinary.com/dozs9nea8/image/upload/v1/antlers3/items/b2.jpg", publicId: "antlers3/items/b2" }],
+      }),
+      { params: Promise.resolve({ roundId }) }
+    );
+    expect(c2.status).toBe(201);
+    const c2Id = ((await c2.json()) as { data: { id: string } }).data.id;
+
+    mockGetServerSession.mockResolvedValue(ADMIN_SESSION);
+    await moderate(
+      jsonRequest(`http://localhost:3000/api/admin/mystery-box/contributions/${c2Id}/moderate`, "POST", {
+        decision: "APPROVE",
+      }),
+      { params: Promise.resolve({ contributionId: c2Id }) }
+    );
+
+    // Concurrent allocation requests -> exactly one 200 and one 409
+    const [a1, a2] = await Promise.all([
+      allocate(
+        jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}/allocate`, "POST"),
+        { params: Promise.resolve({ roundId }) }
+      ),
+      allocate(
+        jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}/allocate`, "POST"),
+        { params: Promise.resolve({ roundId }) }
+      ),
+    ]);
+    expect([a1.status, a2.status].sort()).toEqual([200, 409]);
+
+    // Invalid status transition: ALLOCATED -> REGISTRATION_OPEN must fail with 400
+    const badTransition = await updateRound(
+      jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}`, "PATCH", {
+        status: "REGISTRATION_OPEN",
+      }),
+      { params: Promise.resolve({ roundId }) }
+    );
+    expect(badTransition.status).toBe(400);
+
+    // Withdrawal AFTER allocation must fail with 409
+    mockGetServerSession.mockResolvedValue(makeUserSession(1));
+    const lateWithdraw = await withdrawRound(
+      jsonRequest(`http://localhost:3000/api/mystery-box/rounds/${roundId}/withdraw`, "POST"),
+      { params: Promise.resolve({ roundId }) }
+    );
+    expect(lateWithdraw.status).toBe(409);
+
+    // Check-in of withdrawn participant (member_3) must fail with 400
+    mockGetServerSession.mockResolvedValue(ADMIN_SESSION);
+    const withdrawnCheckIn = await meetup(
+      jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}/meetup`, "POST", {
+        action: "CHECK_IN",
+        targetUid: "member_3",
+      }),
+      { params: Promise.resolve({ roundId }) }
+    );
+    expect(withdrawnCheckIn.status).toBe(400);
+
+    // Meetup exception (ITEM_DAMAGED) -> recovery via COLLECT_ITEM -> confirm-receipt blocked before DISTRIBUTE_ITEM
+    const exId = `${roundId}_member_1`;
+    expect(
+      (
+        await meetup(
+          jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}/meetup`, "POST", {
+            action: "MARK_EXCEPTION",
+            exchangeId: exId,
+            exceptionType: "ITEM_DAMAGED",
+            notes: "Box torn, contributor bringing replacement sleeve",
+          }),
+          { params: Promise.resolve({ roundId }) }
+        )
+      ).status
+    ).toBe(200);
+
+    // Recover via COLLECT_ITEM
+    expect(
+      (
+        await meetup(
+          jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}/meetup`, "POST", {
+            action: "COLLECT_ITEM",
+            exchangeId: exId,
+          }),
+          { params: Promise.resolve({ roundId }) }
+        )
+      ).status
+    ).toBe(200);
+
+    // Recipient cannot confirm receipt while ITEM_COLLECTED (not yet distributed)
+    mockGetServerSession.mockResolvedValue(makeUserSession(1));
+    const earlyConfirm = await confirmReceipt(
+      jsonRequest(`http://localhost:3000/api/mystery-box/rounds/${roundId}/confirm-receipt`, "POST"),
+      { params: Promise.resolve({ roundId }) }
+    );
+    expect(earlyConfirm.status).toBe(400);
+
+    // Distribute -> Confirm -> MARK_EXCEPTION on COMPLETED must fail with 409
+    mockGetServerSession.mockResolvedValue(ADMIN_SESSION);
+    await meetup(
+      jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}/meetup`, "POST", {
+        action: "DISTRIBUTE_ITEM",
+        exchangeId: exId,
+      }),
+      { params: Promise.resolve({ roundId }) }
+    );
+    mockGetServerSession.mockResolvedValue(makeUserSession(1));
+    expect(
+      (
+        await confirmReceipt(
+          jsonRequest(`http://localhost:3000/api/mystery-box/rounds/${roundId}/confirm-receipt`, "POST"),
+          { params: Promise.resolve({ roundId }) }
+        )
+      ).status
+    ).toBe(200);
+
+    mockGetServerSession.mockResolvedValue(ADMIN_SESSION);
+    const lateException = await meetup(
+      jsonRequest(`http://localhost:3000/api/admin/mystery-box/rounds/${roundId}/meetup`, "POST", {
+        action: "MARK_EXCEPTION",
+        exchangeId: exId,
+        exceptionType: "RECIPIENT_NO_SHOW",
+      }),
+      { params: Promise.resolve({ roundId }) }
+    );
+    expect(lateException.status).toBe(409);
+
+    // Audit log integrity: multiple immutable entries recorded for this round
+    const auditEntries = Array.from(store.entries()).filter(
+      ([k, v]) => k.startsWith("mysteryBoxAuditLogs/") && v.roundId === roundId
+    );
+    expect(auditEntries.length).toBeGreaterThanOrEqual(6);
   });
 });

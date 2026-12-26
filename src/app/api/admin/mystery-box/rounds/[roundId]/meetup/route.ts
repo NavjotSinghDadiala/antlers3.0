@@ -53,8 +53,12 @@ export async function POST(
         .collection("mysteryBoxParticipants")
         .doc(`${roundId}_${input.targetUid}`);
       const snap = await partRef.get();
-      if (!snap.exists) {
-        throw new AppError("Participant not found in this round.", 404, "PARTICIPANT_NOT_FOUND");
+      if (!snap.exists || snap.data()?.status !== "REGISTERED") {
+        throw new AppError(
+          "Only active registered participants can be checked in.",
+          400,
+          "PARTICIPANT_NOT_REGISTERED"
+        );
       }
 
       await partRef.update({
@@ -93,9 +97,15 @@ export async function POST(
       const updates: Record<string, unknown> = { updatedAt: now };
       let nextStatus = String(ex.status);
 
+      let recoveredFromException = false;
       if (input.action === "COLLECT_ITEM") {
         if (ex.status === "ITEM_COLLECTED" || ex.status === "DISTRIBUTED" || ex.status === "COMPLETED") {
           throw new AppError("This item has already been collected.", 409, "ALREADY_COLLECTED");
+        }
+        if (ex.status === "EXCEPTION") {
+          recoveredFromException = true;
+          updates.exceptionType = "";
+          updates.exceptionNotes = "";
         }
         nextStatus = "ITEM_COLLECTED";
         updates.status = nextStatus;
@@ -114,6 +124,13 @@ export async function POST(
         updates.distributedAt = now;
         updates.distributedBy = admin.uid;
       } else if (input.action === "MARK_EXCEPTION") {
+        if (ex.status === "COMPLETED") {
+          throw new AppError(
+            "Cannot mark an already completed exchange as an exception.",
+            409,
+            "ALREADY_COMPLETED"
+          );
+        }
         if (!input.exceptionType) {
           throw new AppError("exceptionType is required.", 400, "MISSING_EXCEPTION_TYPE");
         }
@@ -130,6 +147,7 @@ export async function POST(
         actorUid: admin.uid,
         exchangeId: input.exchangeId,
         anonymousCode: String(ex.anonymousCode ?? ""),
+        ...(recoveredFromException ? { recoveredFromException: true } : {}),
         ...(input.exceptionType ? { exceptionType: input.exceptionType } : {}),
         ...(input.notes ? { notes: input.notes } : {}),
         createdAt: now,

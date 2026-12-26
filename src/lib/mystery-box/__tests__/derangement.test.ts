@@ -98,6 +98,29 @@ describe("Mystery Box CSPRNG Derangement Engine", () => {
     expect(used.size).toBe(50);
   });
 
+  it("uniformly samples both single-cycle and multi-cycle derangements for N=4 (no Sattolo single-cycle bias)", () => {
+    const entries = makeEntries(4);
+    let twoCyclePairsCount = 0;
+    let fourCycleCount = 0;
+
+    for (let run = 0; run < 200; run++) {
+      const assignments = generateSecureDerangement(entries);
+      const map = new Map(assignments.map((a) => [a.recipientUid, a.contributorUid]));
+      // Check if u1 -> X -> u1 (a 2-cycle)
+      const firstTarget = map.get("user_1")!;
+      if (map.get(firstTarget) === "user_1") {
+        twoCyclePairsCount++;
+      } else {
+        fourCycleCount++;
+      }
+    }
+
+    // For N=4, !4 = 9: 3 two-cycle pairs (33.3%) and 6 four-cycles (66.7%).
+    // Sattolo would yield 0 two-cycle pairs; uniform CSPRNG must produce both.
+    expect(twoCyclePairsCount).toBeGreaterThan(25);
+    expect(fourCycleCount).toBeGreaterThan(80);
+  });
+
   it("computes an order-independent SHA-256 pool snapshot hash", () => {
     const a = makeEntries(5);
     const b = [...a].reverse();

@@ -63,29 +63,35 @@ export async function POST(
       });
     }
 
-    const eligible: EligibleEntry[] = [];
+    const candidateUids: string[] = [];
     for (const doc of contribSnap.docs) {
       const d = doc.data();
       const uid = String(d.contributorUid);
       if (registeredByUid.has(uid)) {
-        eligible.push({ uid, contributionId: doc.id });
+        candidateUids.push(uid);
       }
     }
 
-    if (eligible.length < 2) {
+    if (candidateUids.length < 2) {
       throw new AppError(
-        `At least 2 eligible participants with approved contributions are required (currently ${eligible.length}).`,
+        `At least 2 eligible participants with approved contributions are required (currently ${candidateUids.length}).`,
         400,
         "INSUFFICIENT_PARTICIPANTS"
       );
     }
 
-    // 2. Generate and mathematically validate CSPRNG derangement
-    const assignments = generateSecureDerangement(eligible);
-    const snapshotHash = computePoolSnapshotHash(eligible);
+    // Firestore atomic transactions allow max 500 writes: 2N + 2 <= 482 => N <= 240
+    if (candidateUids.length > 240) {
+      throw new AppError(
+        `Atomic allocation supports up to 240 eligible participants per round (currently ${candidateUids.length}).`,
+        400,
+        "POOL_EXCEEDS_ATOMIC_LIMIT"
+      );
+    }
 
-    // 3. Atomic transaction: verify round is unlocked, lock it, write all allocations + exchanges + audit log
-    const roundTitle = await db.runTransaction(async (tx) => {
+    // 2. Atomic transaction: re-verify every candidate's live participant & contribution state,
+    //    generate & validate uniform CSPRNG derangement, lock round, and write all allocations + exchanges.
+    const txResult = await db.runTransaction(async (tx) => {
       const roundSnap = await tx.get(roundRef);
       if (!roundSnap.exists) {
         throw new AppError("Mystery Box round not found.", 404, "ROUND_NOT_FOUND");
@@ -107,6 +113,41 @@ export async function POST(
           "INVALID_ROUND_STATE"
         );
       }
+
+      // Re-verify live transactional state for every candidate (prevents withdraw/reject race)
+      const verifiedSnaps = await Promise.all(
+        candidateUids.map(async (uid) => {
+          const docId = `${roundId}_${uid}`;
+          const [pSnap, cSnap] = await Promise.all([
+            tx.get(db.collection("mysteryBoxParticipants").doc(docId)),
+            tx.get(db.collection("mysteryBoxContributions").doc(docId)),
+          ]);
+          return { uid, docId, pSnap, cSnap };
+        })
+      );
+
+      const eligible: EligibleEntry[] = [];
+      for (const item of verifiedSnaps) {
+        if (
+          item.pSnap.exists &&
+          item.pSnap.data()?.status === "REGISTERED" &&
+          item.cSnap.exists &&
+          item.cSnap.data()?.status === "APPROVED"
+        ) {
+          eligible.push({ uid: item.uid, contributionId: item.docId });
+        }
+      }
+
+      if (eligible.length < 2) {
+        throw new AppError(
+          `At least 2 eligible participants with approved contributions are required (currently ${eligible.length}).`,
+          400,
+          "INSUFFICIENT_PARTICIPANTS"
+        );
+      }
+
+      const assignments = generateSecureDerangement(eligible);
+      const snapshotHash = computePoolSnapshotHash(eligible);
 
       // Write all allocations & exchanges atomically
       for (const a of assignments) {
@@ -153,23 +194,28 @@ export async function POST(
         createdAt: now,
       });
 
-      return String(r.title ?? "Mystery Box Round");
+      return {
+        roundTitle: String(r.title ?? "Mystery Box Round"),
+        eligibleCount: eligible.length,
+        assignments,
+        snapshotHash,
+      };
     });
 
     await invalidatePublicCache(PUBLIC_MYSTERY_ROUNDS_CACHE_KEY);
 
-    // 4. Notify every allocated participant ("Your mystery is ready.") — ZERO contributor identity leaked!
+    // 3. Notify every allocated participant ("Your mystery is ready.") — ZERO contributor identity leaked!
     await Promise.all(
-      assignments.map((a) => {
+      txResult.assignments.map((a) => {
         const rec = registeredByUid.get(a.recipientUid);
         return createNotification({
           userId: a.recipientUid,
           title: "Your Mystery Is Ready!",
-          body: `Random allocation for "${roundTitle}" is complete. Open your Mystery Box to reveal your surprise item!`,
+          body: `Random allocation for "${txResult.roundTitle}" is complete. Open your Mystery Box to reveal your surprise item!`,
           href: `/games/mystery-box/${roundId}/reveal`,
           eventKey: `mb_allocated:${roundId}:${a.recipientUid}`,
           emailTo: rec?.email,
-          emailSubject: `Antlers Mystery Box — Your mystery for ${roundTitle} is ready!`,
+          emailSubject: `Antlers Mystery Box — Your mystery for ${txResult.roundTitle} is ready!`,
         });
       })
     );
@@ -177,12 +223,12 @@ export async function POST(
     return apiSuccess(
       {
         roundId,
-        participantCount: eligible.length,
+        participantCount: txResult.eligibleCount,
         algorithmVersion: DERANGEMENT_ALGORITHM_VERSION,
-        snapshotHash,
+        snapshotHash: txResult.snapshotHash,
         allocatedAt: now,
       },
-      `Random allocation generated and locked for ${eligible.length} participants.`
+      `Random allocation generated and locked for ${txResult.eligibleCount} participants.`
     );
   } catch (error) {
     return apiError(error);

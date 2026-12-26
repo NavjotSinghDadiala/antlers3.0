@@ -27,12 +27,16 @@ export async function POST(
     const partRef = db
       .collection("mysteryBoxParticipants")
       .doc(`${roundId}_${session.uid}`);
+    const contribRef = db
+      .collection("mysteryBoxContributions")
+      .doc(`${roundId}_${session.uid}`);
     const now = new Date().toISOString();
 
     const outcome = await db.runTransaction(async (tx) => {
-      const [roundSnap, partSnap] = await Promise.all([
+      const [roundSnap, partSnap, contribSnap] = await Promise.all([
         tx.get(roundRef),
         tx.get(partRef),
+        tx.get(contribRef),
       ]);
 
       if (!roundSnap.exists) {
@@ -88,8 +92,17 @@ export async function POST(
         updatedAt: now,
       });
 
+      const hasApprovedContribution =
+        contribSnap.exists && contribSnap.data()?.status === "APPROVED";
+
       tx.update(roundRef, {
         participantCount: count + 1,
+        ...(hasApprovedContribution
+          ? {
+              approvedContributionCount:
+                Number(r.approvedContributionCount ?? 0) + 1,
+            }
+          : {}),
         updatedAt: now,
       });
 

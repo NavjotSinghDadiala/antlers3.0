@@ -93,7 +93,7 @@ export async function POST(
       }
 
       const r = roundSnap.data() ?? {};
-      if (r.allocationLocked || (r.status !== "REGISTRATION_OPEN" && r.status !== "CONTRIBUTION_CLOSED")) {
+      if (r.allocationLocked || r.status !== "REGISTRATION_OPEN") {
         throw new AppError(
           "Contributions are closed for this Mystery Box round.",
           400,

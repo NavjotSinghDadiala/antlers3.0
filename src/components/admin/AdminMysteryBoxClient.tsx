@@ -598,7 +598,7 @@ export function AdminMysteryBoxClient({ initialRounds, adminEmail }: Props) {
                 <input
                   type="number"
                   min={2}
-                  max={500}
+                  max={240}
                   value={formMaxParticipants}
                   onChange={(e) => setFormMaxParticipants(Number(e.target.value))}
                   className="w-full rounded-xl border border-[#dfd5c7] bg-[#faf7f2] px-3.5 py-2.5 text-sm text-[#1f1a16]"
@@ -1049,9 +1049,10 @@ export function AdminMysteryBoxClient({ initialRounds, adminEmail }: Props) {
                           Run CSPRNG Random Allocation
                         </h3>
                         <p className="mt-1 text-sm text-[#5c534a]">
-                          Generates a single-cycle Sattolo derangement using Node{" "}
-                          <code>crypto.randomInt</code>: zero self-assignments, strict
-                          1-to-1 bijection, opaque anonymous codes, and permanent lock.
+                          Generates a uniformly random CSPRNG derangement using Node{" "}
+                          <code>crypto.randomInt</code> across all valid derangements:
+                          zero self-assignments, strict 1-to-1 bijection, opaque
+                          anonymous codes, and permanent atomic lock.
                         </p>
 
                         {details.eligibility.eligibleCount < 2 ? (

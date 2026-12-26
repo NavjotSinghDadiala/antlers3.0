@@ -78,4 +78,18 @@ test.describe("Mystery Box — Public Experience, Responsiveness & Access Guards
     await page.goto("/admin/mystery-box", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/signin/);
   });
+
+  test("Mystery Box landing renders cleanly with prefers-reduced-motion enabled", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/games/mystery-box", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+  });
 });

@@ -25,7 +25,7 @@ const createRoundSchema = z.object({
   meetupDate: z.string().trim().min(4, "Meetup date required.").max(60),
   meetupLocation: z.string().trim().min(2, "Meetup location required.").max(140),
   meetupVenueDetails: z.string().trim().max(400).optional(),
-  maxParticipants: z.number().int().min(2).max(500).default(50),
+  maxParticipants: z.number().int().min(2).max(240).default(50),
   rules: z.string().trim().max(1200).optional(),
 });
 
