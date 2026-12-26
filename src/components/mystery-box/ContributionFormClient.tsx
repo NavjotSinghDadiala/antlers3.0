@@ -82,6 +82,7 @@ export function ContributionFormClient({
       for (const file of files.slice(0, remaining)) {
         const fd = new FormData();
         fd.append("file", file);
+        fd.append("scope", "mystery-box");
         const res = await fetch("/api/uploads/item-image", {
           method: "POST",
           body: fd,

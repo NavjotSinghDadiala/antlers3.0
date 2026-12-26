@@ -62,12 +62,23 @@ export async function POST(
     uploadedPublicIds = input.images.map((i) => i.publicId);
 
     // Strictly validate that every image URL comes from this project's Cloudinary account
+    // and never embeds the contributor's UID in the URL/publicId (privacy invariant).
     for (const img of input.images) {
       if (!isTrustedCloudinaryUrl(img.secureUrl)) {
         throw new AppError(
           "Untrusted image URL. Please upload photographs through Antlers.",
           400,
           "UNTRUSTED_IMAGE_URL"
+        );
+      }
+      if (
+        img.secureUrl.includes(session.uid) ||
+        img.publicId.includes(session.uid)
+      ) {
+        throw new AppError(
+          "Please upload Mystery Box photographs using the Mystery Box uploader.",
+          400,
+          "NON_ANONYMOUS_IMAGE_PATH"
         );
       }
     }

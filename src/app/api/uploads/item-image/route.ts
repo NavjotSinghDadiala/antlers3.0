@@ -17,6 +17,7 @@ export async function POST(request: Request) {
 
     const formData = await request.formData();
     const file = formData.get("file");
+    const scope = formData.get("scope");
 
     if (!(file instanceof File)) {
       throw new AppError("An image file is required.", 400, "MISSING_FILE");
@@ -25,10 +26,17 @@ export async function POST(request: Request) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
+    // Mystery Box uploads use an anonymous opaque folder so the contributor's
+    // Firebase UID is never embedded in the public Cloudinary URL shown on Reveal.
+    const folder =
+      scope === "mystery-box"
+        ? "antlers3/mystery-box"
+        : `antlers3/items/${session.uid}`;
+
     const uploaded = await uploadImageBuffer({
       buffer,
       mimeType: file.type,
-      folder: `antlers3/items/${session.uid}`,
+      folder,
     });
 
     return apiSuccess(uploaded, "Image uploaded.", 201);
