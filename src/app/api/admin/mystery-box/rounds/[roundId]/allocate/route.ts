@@ -2,6 +2,10 @@ import { assertSameOrigin } from "@/lib/api/origin";
 import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { requireAdmin } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import {
   computePoolSnapshotHash,
@@ -92,7 +96,10 @@ export async function POST(
     // 2. Atomic transaction: re-verify every candidate's live participant & contribution state,
     //    generate & validate uniform CSPRNG derangement, lock round, and write all allocations + exchanges.
     const txResult = await db.runTransaction(async (tx) => {
-      const roundSnap = await tx.get(roundRef);
+      const [roundSnap, outboxIntent] = await Promise.all([
+        tx.get(roundRef),
+        prepareCacheInvalidationInTx(tx, PUBLIC_MYSTERY_ROUNDS_CACHE_KEY),
+      ]);
       if (!roundSnap.exists) {
         throw new AppError("Mystery Box round not found.", 404, "ROUND_NOT_FOUND");
       }
@@ -193,16 +200,20 @@ export async function POST(
         snapshotHash,
         createdAt: now,
       });
+      const outboxVersion = commitCacheInvalidationInTx(tx, outboxIntent, now);
 
       return {
         roundTitle: String(r.title ?? "Mystery Box Round"),
         eligibleCount: eligible.length,
         assignments,
         snapshotHash,
+        outboxVersion,
       };
     });
 
-    await invalidatePublicCache(PUBLIC_MYSTERY_ROUNDS_CACHE_KEY);
+    await invalidatePublicCache(PUBLIC_MYSTERY_ROUNDS_CACHE_KEY, {
+      expectedOutboxVersion: txResult.outboxVersion,
+    });
 
     // 3. Notify every allocated participant ("Your mystery is ready.") — ZERO contributor identity leaked!
     await Promise.all(

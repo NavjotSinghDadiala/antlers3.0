@@ -8,6 +8,10 @@ import {
   deleteCloudinaryAsset,
   isTrustedCloudinaryUrl,
 } from "@/lib/integrations/cloudinary";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 
 const uploadedImageSchema = z.object({
@@ -124,7 +128,14 @@ export async function PATCH(
       updates.imageUrl = input.images[0].secureUrl;
     }
 
-    await ref.update(updates);
+    const outboxVersion = await db.runTransaction(async (tx) => {
+      const outboxIntent = await prepareCacheInvalidationInTx(
+        tx,
+        "antlers3:public:items"
+      );
+      tx.update(ref, updates);
+      return commitCacheInvalidationInTx(tx, outboxIntent, now);
+    });
 
     // Clean up removed Cloudinary assets safely after Firestore update succeeds
     if (input.images !== undefined) {
@@ -132,7 +143,9 @@ export async function PATCH(
       await Promise.all(removed.map((pid) => deleteCloudinaryAsset(pid)));
     }
 
-    await invalidatePublicCache("antlers3:public:items");
+    await invalidatePublicCache("antlers3:public:items", {
+      expectedOutboxVersion: outboxVersion,
+    });
 
     return apiSuccess(
       { id: itemId, ...updates },
@@ -215,7 +228,15 @@ export async function DELETE(
       );
     }
 
-    await ref.delete();
+    const deleteNow = new Date().toISOString();
+    const deleteOutboxVersion = await db.runTransaction(async (tx) => {
+      const outboxIntent = await prepareCacheInvalidationInTx(
+        tx,
+        "antlers3:public:items"
+      );
+      tx.delete(ref);
+      return commitCacheInvalidationInTx(tx, outboxIntent, deleteNow);
+    });
 
     // Clean up associated Cloudinary assets
     const images = Array.isArray(existing.images)
@@ -228,7 +249,9 @@ export async function DELETE(
         .map((pid) => deleteCloudinaryAsset(pid))
     );
 
-    await invalidatePublicCache("antlers3:public:items");
+    await invalidatePublicCache("antlers3:public:items", {
+      expectedOutboxVersion: deleteOutboxVersion,
+    });
 
     return apiSuccess({ id: itemId, deleted: true }, "Listing deleted.");
   } catch (error) {

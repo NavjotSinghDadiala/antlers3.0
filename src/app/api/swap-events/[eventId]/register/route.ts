@@ -2,6 +2,10 @@ import { assertSameOrigin } from "@/lib/api/origin";
 import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { requireAuth } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import { createNotification } from "@/lib/notifications/notify.server";
 import { PUBLIC_SWAP_EVENTS_CACHE_KEY } from "@/lib/swaps/public-swaps.server";
@@ -21,9 +25,10 @@ export async function POST(
     const now = new Date().toISOString();
 
     const result = await db.runTransaction(async (tx) => {
-      const [eventSnap, regSnap] = await Promise.all([
+      const [eventSnap, regSnap, outboxIntent] = await Promise.all([
         tx.get(eventRef),
         tx.get(regRef),
+        prepareCacheInvalidationInTx(tx, PUBLIC_SWAP_EVENTS_CACHE_KEY),
       ]);
 
       if (!eventSnap.exists) {
@@ -87,11 +92,13 @@ export async function POST(
         approvedParticipantCount: currentCount + 1,
         updatedAt: now,
       });
+      const outboxVersion = commitCacheInvalidationInTx(tx, outboxIntent, now);
 
       return {
         eventId,
         eventName: String(ev.name ?? "Swap Event"),
         count: currentCount + 1,
+        outboxVersion,
       };
     });
 
@@ -103,7 +110,9 @@ export async function POST(
       eventKey: `event_reg:${eventId}:${session.uid}:${now}`,
     });
 
-    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY);
+    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY, {
+      expectedOutboxVersion: result.outboxVersion,
+    });
 
     return apiSuccess(result, "Registered for swap event.", 201);
   } catch (error) {
@@ -125,10 +134,11 @@ export async function DELETE(
     const regRef = eventRef.collection("registrations").doc(session.uid);
     const now = new Date().toISOString();
 
-    await db.runTransaction(async (tx) => {
-      const [eventSnap, regSnap] = await Promise.all([
+    const cancelOutboxVersion = await db.runTransaction(async (tx) => {
+      const [eventSnap, regSnap, outboxIntent] = await Promise.all([
         tx.get(eventRef),
         tx.get(regRef),
+        prepareCacheInvalidationInTx(tx, PUBLIC_SWAP_EVENTS_CACHE_KEY),
       ]);
 
       if (!eventSnap.exists) {
@@ -147,9 +157,12 @@ export async function DELETE(
         approvedParticipantCount: currentCount,
         updatedAt: now,
       });
+      return commitCacheInvalidationInTx(tx, outboxIntent, now);
     });
 
-    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY);
+    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY, {
+      expectedOutboxVersion: cancelOutboxVersion,
+    });
 
     return apiSuccess({ eventId, registered: false }, "Registration cancelled.");
   } catch (error) {

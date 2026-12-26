@@ -4,6 +4,10 @@ import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import { requireAdmin } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import { createNotification } from "@/lib/notifications/notify.server";
 import { PUBLIC_SWAP_EVENTS_CACHE_KEY } from "@/lib/swaps/public-swaps.server";
@@ -37,12 +41,6 @@ export async function PATCH(
 
     const db = getAdminDb();
     const ref = db.collection("swapEvents").doc(eventId);
-    const snap = await ref.get();
-    if (!snap.exists) {
-      throw new AppError("Swap event not found.", 404, "EVENT_NOT_FOUND");
-    }
-
-    const existing = snap.data() ?? {};
     const now = new Date().toISOString();
     const updates: Record<string, unknown> = {
       updatedBy: admin.uid,
@@ -56,8 +54,23 @@ export async function PATCH(
       updates.registrationDeadline = input.registrationDeadline;
     }
 
-    await ref.update(updates);
-    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY);
+    const { existing, outboxVersion } = await db.runTransaction(async (tx) => {
+      const [snap, outboxIntent] = await Promise.all([
+        tx.get(ref),
+        prepareCacheInvalidationInTx(tx, PUBLIC_SWAP_EVENTS_CACHE_KEY),
+      ]);
+      if (!snap.exists) {
+        throw new AppError("Swap event not found.", 404, "EVENT_NOT_FOUND");
+      }
+      const data = snap.data() ?? {};
+      tx.update(ref, updates);
+      const version = commitCacheInvalidationInTx(tx, outboxIntent, now);
+      return { existing: data, outboxVersion: version };
+    });
+
+    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY, {
+      expectedOutboxVersion: outboxVersion,
+    });
 
     // Notify registered participants when an event is cancelled
     if (input.status === "CANCELLED" && existing.status !== "CANCELLED") {

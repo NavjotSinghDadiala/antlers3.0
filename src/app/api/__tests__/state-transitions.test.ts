@@ -17,6 +17,7 @@ const mockDb = {
         exists: boolean;
         data: () => Record<string, unknown> | undefined;
       }>;
+      set: (ref: { __key: string }, data: Record<string, unknown>) => void;
       update: (ref: { __key: string }, data: Record<string, unknown>) => void;
     }) => Promise<T>
   ) => {
@@ -24,6 +25,9 @@ const mockDb = {
       get: async (ref: { __key: string }) => {
         const val = store.get(ref.__key);
         return { exists: Boolean(val), data: () => val };
+      },
+      set: (ref: { __key: string }, data: Record<string, unknown>) => {
+        store.set(ref.__key, { ...data });
       },
       update: (ref: { __key: string }, data: Record<string, unknown>) => {
         const prev = store.get(ref.__key) ?? {};

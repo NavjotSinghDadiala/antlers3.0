@@ -4,6 +4,10 @@ import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import { requireAuth } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import { createNotification } from "@/lib/notifications/notify.server";
 
@@ -52,7 +56,10 @@ export async function POST(
       }
 
       const itemRef = db.collection("items").doc(String(b.itemId));
-      const itemSnap = await tx.get(itemRef);
+      const [itemSnap, outboxIntent] = await Promise.all([
+        tx.get(itemRef),
+        prepareCacheInvalidationInTx(tx, "antlers3:public:items"),
+      ]);
       const itemData = itemSnap.exists ? itemSnap.data() ?? {} : null;
 
       let nextStatus = String(b.status);
@@ -181,6 +188,7 @@ export async function POST(
       }
 
       tx.update(borrowRef, updates);
+      const outboxVersion = commitCacheInvalidationInTx(tx, outboxIntent, now);
 
       return {
         borrowId,
@@ -189,10 +197,13 @@ export async function POST(
         borrowerId: String(b.borrowerId),
         borrowerEmail: typeof b.borrowerEmail === "string" ? b.borrowerEmail : undefined,
         lenderId: String(b.lenderId),
+        outboxVersion,
       };
     });
 
-    await invalidatePublicCache("antlers3:public:items");
+    await invalidatePublicCache("antlers3:public:items", {
+      expectedOutboxVersion: outcome.outboxVersion,
+    });
 
     // Emit milestone notifications post-commit
     const href = `/borrows/${borrowId}`;

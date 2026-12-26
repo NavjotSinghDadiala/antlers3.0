@@ -4,6 +4,10 @@ import { apiError, apiSuccess } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import { requireAdmin } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import {
   mapRoundDoc,
@@ -81,15 +85,24 @@ export async function POST(request: Request) {
       updatedAt: now,
     };
 
-    await docRef.set(record);
-    await db.collection("mysteryBoxAuditLogs").doc().set({
-      roundId: docRef.id,
-      action: "ROUND_CREATED",
-      actorUid: admin.uid,
-      status: input.status,
-      createdAt: now,
+    const outboxVersion = await db.runTransaction(async (tx) => {
+      const outboxIntent = await prepareCacheInvalidationInTx(
+        tx,
+        PUBLIC_MYSTERY_ROUNDS_CACHE_KEY
+      );
+      tx.set(docRef, record);
+      tx.set(db.collection("mysteryBoxAuditLogs").doc(), {
+        roundId: docRef.id,
+        action: "ROUND_CREATED",
+        actorUid: admin.uid,
+        status: input.status,
+        createdAt: now,
+      });
+      return commitCacheInvalidationInTx(tx, outboxIntent, now);
     });
-    await invalidatePublicCache(PUBLIC_MYSTERY_ROUNDS_CACHE_KEY);
+    await invalidatePublicCache(PUBLIC_MYSTERY_ROUNDS_CACHE_KEY, {
+      expectedOutboxVersion: outboxVersion,
+    });
 
     return apiSuccess(
       { id: docRef.id, ...record },

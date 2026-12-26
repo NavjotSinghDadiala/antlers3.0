@@ -284,14 +284,21 @@ export function createPublicCacheManager(
     }
   }
 
-  async function invalidatePublicCache(key: string): Promise<InvalidationResult> {
+  async function invalidatePublicCache(
+    key: string,
+    opts?: { expectedOutboxVersion?: number }
+  ): Promise<InvalidationResult> {
     localEpoch.set(key, (localEpoch.get(key) ?? 0) + 1);
     inFlight.delete(key);
 
+    const expectedVersion = opts?.expectedOutboxVersion;
     const client = getClient();
     if (!client) {
       pendingInvalidations.delete(key);
-      return { ok: true, attempts: 0, outboxRecorded: false };
+      if (outbox && expectedVersion !== undefined) {
+        await outbox.markCompleted(key, expectedVersion);
+      }
+      return { ok: true, attempts: 0, outboxRecorded: expectedVersion !== undefined };
     }
 
     const maxAttempts = 2;
@@ -299,7 +306,11 @@ export function createPublicCacheManager(
       const ok = await tryRedisInvalidate(client, key);
       if (ok) {
         pendingInvalidations.delete(key);
-        return { ok: true, attempts: attempt, outboxRecorded: false };
+        // Only mark the co-committed outbox intent complete AFTER Redis invalidation succeeds!
+        if (outbox && expectedVersion !== undefined) {
+          await outbox.markCompleted(key, expectedVersion);
+        }
+        return { ok: true, attempts: attempt, outboxRecorded: expectedVersion !== undefined };
       }
       if (attempt < maxAttempts && retryDelayMs > 0) {
         await sleep(retryDelayMs);
@@ -307,15 +318,17 @@ export function createPublicCacheManager(
     }
 
     pendingInvalidations.add(key);
-    let outboxRecorded = false;
-    if (outbox) {
+    // If the route already co-committed the durable outbox intent atomically in its
+    // Firestore transaction, keep that PENDING intent intact; otherwise record one now.
+    let outboxRecorded = expectedVersion !== undefined;
+    if (outbox && expectedVersion === undefined) {
       const version = await outbox.recordPending(key);
       outboxRecorded = version !== null;
     }
 
     logger.error(
-      "Redis cache invalidation failed after retry; durable outbox intent recorded",
-      { key, outboxRecorded }
+      "Redis cache invalidation failed after retry; durable outbox intent remains PENDING",
+      { key, outboxRecorded, expectedVersion }
     );
     return { ok: false, attempts: maxAttempts, outboxRecorded };
   }

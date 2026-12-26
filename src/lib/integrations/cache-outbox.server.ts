@@ -13,34 +13,63 @@ export function outboxDocIdFor(cacheKey: string): string {
   return cacheKey.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 120);
 }
 
+export interface PreparedOutboxIntent {
+  ref: FirebaseFirestore.DocumentReference;
+  cacheKey: string;
+  nextVersion: number;
+  completedVersion: number;
+}
+
 /**
- * Helper for transactional mutation routes that want to record a durable
- * invalidation intent atomically inside their own Firestore `runTransaction`.
+ * Phase 1 (READ phase of a Firestore transaction — MUST run before any tx.set/update/delete):
+ * Reads the current outbox doc for `cacheKey` and computes the next monotonic `intentVersion`.
+ */
+export async function prepareCacheInvalidationInTx(
+  tx: FirebaseFirestore.Transaction,
+  cacheKey: string
+): Promise<PreparedOutboxIntent> {
+  const db = getAdminDb();
+  const ref = db.collection(CACHE_OUTBOX_COLLECTION).doc(outboxDocIdFor(cacheKey));
+  const snap = await tx.get(ref);
+  const prevVersion = snap.exists ? Number(snap.data()?.intentVersion ?? 0) : 0;
+  const completedVersion = snap.exists ? Number(snap.data()?.completedVersion ?? 0) : 0;
+  return {
+    ref,
+    cacheKey,
+    nextVersion: prevVersion + 1,
+    completedVersion,
+  };
+}
+
+/**
+ * Phase 2 (WRITE phase of a Firestore transaction — AFTER all tx.get calls):
+ * Atomically writes the PENDING invalidation intent alongside the business mutation.
+ * Returns the committed `intentVersion` to pass to `invalidatePublicCache(key, { expectedOutboxVersion })`.
+ */
+export function commitCacheInvalidationInTx(
+  tx: FirebaseFirestore.Transaction,
+  prepared: PreparedOutboxIntent,
+  nowIso: string = new Date().toISOString()
+): number {
+  tx.set(prepared.ref, {
+    cacheKey: prepared.cacheKey,
+    intentVersion: prepared.nextVersion,
+    status: "PENDING",
+    completedVersion: prepared.completedVersion,
+    updatedAt: nowIso,
+  });
+  return prepared.nextVersion;
+}
+
+/**
+ * Convenience wrapper when the transaction has no subsequent reads after this call.
  */
 export async function enqueueCacheInvalidationInTx(
   tx: FirebaseFirestore.Transaction,
   cacheKey: string
 ): Promise<number> {
-  const db = getAdminDb();
-  const ref = db.collection(CACHE_OUTBOX_COLLECTION).doc(outboxDocIdFor(cacheKey));
-  const snap = await tx.get(ref);
-  const prevVersion = snap.exists ? Number(snap.data()?.intentVersion ?? 0) : 0;
-  const nextVersion = prevVersion + 1;
-  const now = new Date().toISOString();
-
-  tx.set(
-    ref,
-    {
-      cacheKey,
-      intentVersion: nextVersion,
-      status: "PENDING",
-      completedVersion: snap.exists ? Number(snap.data()?.completedVersion ?? 0) : 0,
-      updatedAt: now,
-    },
-    { merge: true }
-  );
-
-  return nextVersion;
+  const prepared = await prepareCacheInvalidationInTx(tx, cacheKey);
+  return commitCacheInvalidationInTx(tx, prepared);
 }
 
 /**

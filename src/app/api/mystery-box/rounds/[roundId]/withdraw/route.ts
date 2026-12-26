@@ -3,6 +3,10 @@ import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { requireAuth } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import { PUBLIC_MYSTERY_ROUNDS_CACHE_KEY } from "@/lib/mystery-box/rounds.server";
 
@@ -31,11 +35,12 @@ export async function POST(
       .doc(`${roundId}_${session.uid}`);
     const now = new Date().toISOString();
 
-    await db.runTransaction(async (tx) => {
-      const [roundSnap, partSnap, contribSnap] = await Promise.all([
+    const outboxVersion = await db.runTransaction(async (tx) => {
+      const [roundSnap, partSnap, contribSnap, outboxIntent] = await Promise.all([
         tx.get(roundRef),
         tx.get(partRef),
         tx.get(contribRef),
+        prepareCacheInvalidationInTx(tx, PUBLIC_MYSTERY_ROUNDS_CACHE_KEY),
       ]);
 
       if (!roundSnap.exists) {
@@ -75,9 +80,12 @@ export async function POST(
           : {}),
         updatedAt: now,
       });
+      return commitCacheInvalidationInTx(tx, outboxIntent, now);
     });
 
-    await invalidatePublicCache(PUBLIC_MYSTERY_ROUNDS_CACHE_KEY);
+    await invalidatePublicCache(PUBLIC_MYSTERY_ROUNDS_CACHE_KEY, {
+      expectedOutboxVersion: outboxVersion,
+    });
 
     return apiSuccess({ roundId, status: "WITHDRAWN" }, "Withdrawn from Mystery Box round.");
   } catch (error) {

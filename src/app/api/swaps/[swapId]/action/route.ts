@@ -4,6 +4,10 @@ import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import { requireAuth } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import { createNotification } from "@/lib/notifications/notify.server";
 
@@ -45,9 +49,10 @@ export async function POST(
 
       const targetRef = db.collection("items").doc(String(s.targetItemId));
       const offeredRef = db.collection("items").doc(String(s.offeredItemId));
-      const [targetSnap, offeredSnap] = await Promise.all([
+      const [targetSnap, offeredSnap, outboxIntent] = await Promise.all([
         tx.get(targetRef),
         tx.get(offeredRef),
+        prepareCacheInvalidationInTx(tx, "antlers3:public:items"),
       ]);
 
       let nextStatus = String(s.status);
@@ -139,6 +144,7 @@ export async function POST(
       }
 
       tx.update(swapRef, updates);
+      const outboxVersion = commitCacheInvalidationInTx(tx, outboxIntent, now);
 
       return {
         swapId,
@@ -148,10 +154,13 @@ export async function POST(
         recipientId: String(s.recipientId),
         offeredItemName: String(s.offeredItemName ?? "Item"),
         targetItemName: String(s.targetItemName ?? "Item"),
+        outboxVersion,
       };
     });
 
-    await invalidatePublicCache("antlers3:public:items");
+    await invalidatePublicCache("antlers3:public:items", {
+      expectedOutboxVersion: outcome.outboxVersion,
+    });
 
     const href = `/swaps/${swapId}`;
     if (action === "ACCEPT") {

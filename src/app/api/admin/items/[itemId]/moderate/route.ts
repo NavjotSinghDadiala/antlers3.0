@@ -3,6 +3,10 @@ import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import { requireAdmin } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import { createNotification } from "@/lib/notifications/notify.server";
 
@@ -40,26 +44,37 @@ export async function POST(
 
     const db = getAdminDb();
     const itemRef = db.collection("items").doc(itemId);
-    const snap = await itemRef.get();
-
-    if (!snap.exists) {
-      throw new AppError("Listing not found.", 404, "ITEM_NOT_FOUND");
-    }
-
-    const existing = snap.data() ?? {};
     const now = new Date().toISOString();
     const nextStatus = decision === "APPROVE" ? "APPROVED" : "REJECTED";
 
-    await itemRef.update({
-      status: nextStatus,
-      rejectionReason:
-        decision === "REJECT" ? rejectionReason || "Rejected by moderator" : null,
-      moderatedBy: admin.uid,
-      moderatedAt: now,
-      updatedAt: now,
+    const { existing, outboxVersion } = await db.runTransaction(async (tx) => {
+      const [snap, outboxIntent] = await Promise.all([
+        tx.get(itemRef),
+        prepareCacheInvalidationInTx(tx, "antlers3:public:items"),
+      ]);
+
+      if (!snap.exists) {
+        throw new AppError("Listing not found.", 404, "ITEM_NOT_FOUND");
+      }
+
+      const data = snap.data() ?? {};
+
+      tx.update(itemRef, {
+        status: nextStatus,
+        rejectionReason:
+          decision === "REJECT" ? rejectionReason || "Rejected by moderator" : null,
+        moderatedBy: admin.uid,
+        moderatedAt: now,
+        updatedAt: now,
+      });
+
+      const version = commitCacheInvalidationInTx(tx, outboxIntent, now);
+      return { existing: data, outboxVersion: version };
     });
 
-    await invalidatePublicCache("antlers3:public:items");
+    await invalidatePublicCache("antlers3:public:items", {
+      expectedOutboxVersion: outboxVersion,
+    });
 
     if (typeof existing.ownerId === "string" && existing.ownerId) {
       const ownerSnap = await db.collection("users").doc(existing.ownerId).get().catch(() => null);

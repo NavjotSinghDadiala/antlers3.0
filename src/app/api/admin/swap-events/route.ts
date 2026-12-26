@@ -4,6 +4,10 @@ import { apiError, apiSuccess } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import { requireAdmin } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import { PUBLIC_SWAP_EVENTS_CACHE_KEY } from "@/lib/swaps/public-swaps.server";
 
@@ -45,8 +49,17 @@ export async function POST(request: Request) {
       updatedAt: now,
     };
 
-    await docRef.set(eventRecord);
-    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY);
+    const outboxVersion = await db.runTransaction(async (tx) => {
+      const outboxIntent = await prepareCacheInvalidationInTx(
+        tx,
+        PUBLIC_SWAP_EVENTS_CACHE_KEY
+      );
+      tx.set(docRef, eventRecord);
+      return commitCacheInvalidationInTx(tx, outboxIntent, now);
+    });
+    await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY, {
+      expectedOutboxVersion: outboxVersion,
+    });
 
     return apiSuccess(
       { id: docRef.id, ...eventRecord },

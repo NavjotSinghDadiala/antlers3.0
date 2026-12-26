@@ -4,6 +4,10 @@ import { apiError, apiSuccess, AppError } from "@/lib/api/response";
 import { parseJsonBody } from "@/lib/api/validation";
 import { requireAdmin } from "@/lib/auth/rbac";
 import { getAdminDb } from "@/lib/firebase/admin";
+import {
+  commitCacheInvalidationInTx,
+  prepareCacheInvalidationInTx,
+} from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import { PUBLIC_MYSTERY_ROUNDS_CACHE_KEY } from "@/lib/mystery-box/rounds.server";
 import { createNotification } from "@/lib/notifications/notify.server";
@@ -45,7 +49,10 @@ export async function POST(
       const c = snap.data() ?? {};
       const roundId = String(c.roundId);
       const roundRef = db.collection("mysteryBoxRounds").doc(roundId);
-      const roundSnap = await tx.get(roundRef);
+      const [roundSnap, outboxIntent] = await Promise.all([
+        tx.get(roundRef),
+        prepareCacheInvalidationInTx(tx, PUBLIC_MYSTERY_ROUNDS_CACHE_KEY),
+      ]);
       if (!roundSnap.exists) {
         throw new AppError("Mystery Box round not found.", 404, "ROUND_NOT_FOUND");
       }
@@ -91,6 +98,7 @@ export async function POST(
         notes: moderationNotes ?? "",
         createdAt: now,
       });
+      const outboxVersion = commitCacheInvalidationInTx(tx, outboxIntent, now);
 
       return {
         roundId,
@@ -102,10 +110,13 @@ export async function POST(
             : undefined,
         itemName: String(c.itemName ?? "Contribution"),
         nextStatus,
+        outboxVersion,
       };
     });
 
-    await invalidatePublicCache(PUBLIC_MYSTERY_ROUNDS_CACHE_KEY);
+    await invalidatePublicCache(PUBLIC_MYSTERY_ROUNDS_CACHE_KEY, {
+      expectedOutboxVersion: outcome.outboxVersion,
+    });
 
     await createNotification({
       userId: outcome.contributorUid,
