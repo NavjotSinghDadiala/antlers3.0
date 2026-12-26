@@ -10,6 +10,8 @@ const mockCollectionGet = vi.fn();
 const mockDb = {
   collection: vi.fn((colName: string) => ({
     doc: vi.fn((docId: string) => ({
+      __colName: colName,
+      __docId: docId,
       get: () => mockDocGet(colName, docId),
       update: (data: unknown) => mockDocUpdate(colName, docId, data),
       delete: () => mockDocDelete(colName, docId),
@@ -25,14 +27,49 @@ const mockDb = {
     where: vi.fn(() => ({
       where: vi.fn(() => ({
         limit: vi.fn(() => ({
-          get: () => Promise.resolve({ docs: [], size: 0 }),
+          __isQuery: true,
+          get: () => Promise.resolve({ docs: [], empty: true, size: 0 }),
         })),
       })),
       limit: vi.fn(() => ({
-        get: () => Promise.resolve({ docs: [], size: 0 }),
+        __isQuery: true,
+        get: () => Promise.resolve({ docs: [], empty: true, size: 0 }),
       })),
     })),
   })),
+  runTransaction: vi.fn(
+    async <T>(
+      fn: (tx: {
+        get: (target: {
+          __isQuery?: boolean;
+          __colName?: string;
+          __docId?: string;
+          get?: () => Promise<unknown>;
+        }) => Promise<unknown>;
+        set: (ref: unknown, data: unknown) => void;
+        update: (ref: { __colName: string; __docId: string }, data: unknown) => void;
+        delete: (ref: { __colName: string; __docId: string }) => void;
+      }) => Promise<T>
+    ) => {
+      const tx = {
+        get: async (target: {
+          __isQuery?: boolean;
+          __colName?: string;
+          __docId?: string;
+          get?: () => Promise<unknown>;
+        }) => {
+          if (target.__isQuery && target.get) return target.get();
+          return mockDocGet(target.__colName, target.__docId);
+        },
+        set: vi.fn(),
+        update: (ref: { __colName: string; __docId: string }, data: unknown) =>
+          mockDocUpdate(ref.__colName, ref.__docId, data),
+        delete: (ref: { __colName: string; __docId: string }) =>
+          mockDocDelete(ref.__colName, ref.__docId),
+      };
+      return fn(tx);
+    }
+  ),
   batch: vi.fn(() => ({
     update: vi.fn(),
     commit: vi.fn(),

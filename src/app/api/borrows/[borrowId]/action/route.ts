@@ -72,7 +72,7 @@ export async function POST(
         if (b.status !== "PENDING") {
           throw new AppError("Only pending requests can be accepted.", 400, "INVALID_TRANSITION");
         }
-        if (!itemData || itemData.isAvailable === false) {
+        if (!itemData || itemData.status !== "APPROVED" || itemData.isAvailable === false) {
           throw new AppError(
             "This item is no longer available to accept another request.",
             409,
