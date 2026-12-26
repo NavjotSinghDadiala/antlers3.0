@@ -95,7 +95,7 @@ describe("Security Audit Remediation Regression Tests", () => {
     expect(isSafeCloudinaryPublicId("")).toBe(false);
   });
 
-  it("PERF-CACHE-001: getOrSetPublicCache coalesces concurrent misses (single-flight) and clears L1 on invalidatePublicCache", async () => {
+  it("PERF-CACHE-001: getOrSetPublicCache coalesces concurrent misses (single-flight) without stale L1 retention", async () => {
     const key = `antlers3:test:singleflight:${Date.now()}`;
     let calls = 0;
     const loader = vi.fn(async () => {
@@ -111,12 +111,7 @@ describe("Security Audit Remediation Regression Tests", () => {
     expect(calls).toBe(1);
     expect(results.every((r) => r.version === 1)).toBe(true);
 
-    // L1 hit serves immediately without re-running loader
-    const warm = await getOrSetPublicCache(key, 60, loader);
-    expect(warm.version).toBe(1);
-    expect(calls).toBe(1);
-
-    // Invalidation clears L1 immediately
+    // Without Redis configured, no stale local L1 persists across calls
     await invalidatePublicCache(key);
     const refreshed = await getOrSetPublicCache(key, 60, loader);
     expect(refreshed.version).toBe(2);

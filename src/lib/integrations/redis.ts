@@ -1,14 +1,13 @@
 import { Redis } from "@upstash/redis";
 import { logger } from "@/lib/logger";
 
-let redisClient: Redis | null = null;
+export interface PublicCacheRedisLike {
+  get<T>(key: string): Promise<T | null>;
+  set(key: string, value: unknown, opts?: { ex?: number }): Promise<unknown>;
+  del(key: string): Promise<unknown>;
+}
 
-// Short-lived bounded in-process L1 cache + single-flight coalescing strictly for
-// non-sensitive public read caches (never auth, RBAC, or private user data).
-const L1_MAX_ENTRIES = 50;
-const L1_DEFAULT_TTL_MS = 15_000;
-const l1Cache = new Map<string, { value: unknown; expiresAt: number }>();
-const inFlight = new Map<string, Promise<unknown>>();
+let redisClient: Redis | null = null;
 
 export function isRedisConfigured(): boolean {
   return Boolean(
@@ -16,7 +15,7 @@ export function isRedisConfigured(): boolean {
   );
 }
 
-function getRedisClient(): Redis | null {
+function getDefaultRedisClient(): PublicCacheRedisLike | null {
   if (!isRedisConfigured()) {
     return null;
   }
@@ -31,89 +30,111 @@ function getRedisClient(): Redis | null {
   return redisClient;
 }
 
-function setL1Cache(key: string, value: unknown, ttlSeconds: number) {
-  const ttlMs = Math.min(L1_DEFAULT_TTL_MS, Math.max(1000, ttlSeconds * 1000));
-  if (l1Cache.size >= L1_MAX_ENTRIES && !l1Cache.has(key)) {
-    const oldestKey = l1Cache.keys().next().value;
-    if (oldestKey) l1Cache.delete(oldestKey);
-  }
-  l1Cache.set(key, { value, expiresAt: Date.now() + ttlMs });
-}
-
 /**
- * Fail-open cache helper for non-sensitive public data (e.g. public catalog,
- * public swap event summary). Never use for auth, RBAC, or private transactions.
- * Uses bounded 15s L1 memory cache + single-flight coalescing + Upstash Redis L2.
+ * Creates an isolated per-instance public cache coordinator backed by shared Redis L2.
+ *
+ * Architectural guarantees for multi-instance serverless (Vercel):
+ * 1. NO cross-instance stale L1 memory cache: Redis L2 is the single shared cache tier,
+ *    so invalidating a key on Instance A immediately invalidates reads on Instance B.
+ * 2. Per-instance single-flight coalescing (`inFlight`): 100 concurrent cold misses on
+ *    one instance execute `loader()` once, eliminating cache stampedes.
+ * 3. Invalidation-epoch guard: if `invalidatePublicCache(key)` runs while `loader()` is
+ *    in flight, the stale result is NOT written back to Redis (prevents 300s poisoning).
+ * 4. Strict fail-open: Redis outages, timeouts, or serialization errors never crash
+ *    requests or leave stuck promises in `inFlight`.
+ *
+ * NEVER use for auth sessions, RBAC roles, or private user data.
  */
-export async function getOrSetPublicCache<T>(
-  key: string,
-  ttlSeconds: number,
-  loader: () => Promise<T>
-): Promise<T> {
-  const now = Date.now();
-  const l1Hit = l1Cache.get(key);
-  if (l1Hit && l1Hit.expiresAt > now) {
-    return l1Hit.value as T;
-  }
+export function createPublicCacheManager(
+  getClient: () => PublicCacheRedisLike | null
+) {
+  const inFlight = new Map<string, Promise<unknown>>();
+  const invalidationEpoch = new Map<string, number>();
 
-  const pending = inFlight.get(key);
-  if (pending) {
-    return pending as Promise<T>;
-  }
+  async function getOrSetPublicCache<T>(
+    key: string,
+    ttlSeconds: number,
+    loader: () => Promise<T>
+  ): Promise<T> {
+    const pending = inFlight.get(key);
+    if (pending) {
+      return pending as Promise<T>;
+    }
 
-  const work = (async (): Promise<T> => {
-    const client = getRedisClient();
-    if (client) {
-      try {
-        const cached = await client.get<T>(key);
-        if (cached !== null && cached !== undefined) {
-          setL1Cache(key, cached, ttlSeconds);
-          return cached;
+    const startEpoch = invalidationEpoch.get(key) ?? 0;
+
+    const work = (async (): Promise<T> => {
+      const client = getClient();
+      if (client) {
+        try {
+          const cached = await client.get<T>(key);
+          if (
+            cached !== null &&
+            cached !== undefined &&
+            (invalidationEpoch.get(key) ?? 0) === startEpoch
+          ) {
+            return cached;
+          }
+        } catch (error) {
+          logger.warn("Redis cache read failed; falling back to origin", {
+            key,
+            error: error instanceof Error ? error.message : String(error),
+          });
         }
-      } catch (error) {
-        logger.warn("Redis cache read failed; falling back to origin", {
-          key,
-          error: error instanceof Error ? error.message : String(error),
-        });
+      }
+
+      const fresh = await loader();
+
+      // Only write to shared Redis if the key was NOT invalidated while loader() was running
+      if (client && (invalidationEpoch.get(key) ?? 0) === startEpoch) {
+        try {
+          await client.set(key, fresh, { ex: ttlSeconds });
+        } catch (error) {
+          logger.warn("Redis cache write failed", {
+            key,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      }
+
+      return fresh;
+    })();
+
+    inFlight.set(key, work);
+    try {
+      return await work;
+    } finally {
+      if (inFlight.get(key) === work) {
+        inFlight.delete(key);
       }
     }
+  }
 
-    const fresh = await loader();
-    setL1Cache(key, fresh, ttlSeconds);
-
-    if (client) {
-      try {
-        await client.set(key, fresh, { ex: ttlSeconds });
-      } catch (error) {
-        logger.warn("Redis cache write failed", {
-          key,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
-    }
-
-    return fresh;
-  })();
-
-  inFlight.set(key, work);
-  try {
-    return await work;
-  } finally {
+  async function invalidatePublicCache(key: string): Promise<void> {
+    invalidationEpoch.set(key, (invalidationEpoch.get(key) ?? 0) + 1);
     inFlight.delete(key);
+
+    const client = getClient();
+    if (!client) return;
+
+    try {
+      await client.del(key);
+    } catch (error) {
+      logger.warn("Redis cache invalidation failed", {
+        key,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
+
+  return {
+    getOrSetPublicCache,
+    invalidatePublicCache,
+    _getInFlightSize: () => inFlight.size,
+  };
 }
 
-export async function invalidatePublicCache(key: string): Promise<void> {
-  l1Cache.delete(key);
-  const client = getRedisClient();
-  if (!client) return;
+const defaultManager = createPublicCacheManager(getDefaultRedisClient);
 
-  try {
-    await client.del(key);
-  } catch (error) {
-    logger.warn("Redis cache invalidation failed", {
-      key,
-      error: error instanceof Error ? error.message : String(error),
-    });
-  }
-}
+export const getOrSetPublicCache = defaultManager.getOrSetPublicCache;
+export const invalidatePublicCache = defaultManager.invalidatePublicCache;
