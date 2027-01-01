@@ -11,6 +11,8 @@ interface PublicCtaBandProps {
   description: string;
   returnTo?: string;
   bandClass?: string;
+  primaryCtaLabel?: string;
+  primaryCtaHref?: string;
 }
 
 export function PublicCtaBand({
@@ -19,6 +21,8 @@ export function PublicCtaBand({
   description,
   returnTo = "/dashboard",
   bandClass = "antlers-linen-band",
+  primaryCtaLabel = "Explore Collection",
+  primaryCtaHref = "/home",
 }: PublicCtaBandProps) {
   const { isAuthenticated, isAuthenticating, triggerGoogleSignIn } = useAuth();
 
@@ -46,11 +50,11 @@ export function PublicCtaBand({
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/home"
+              href={primaryCtaHref}
               className="inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
             >
               <Compass className="h-4 w-4" aria-hidden="true" />
-              <span>Explore Collection</span>
+              <span>{primaryCtaLabel}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
 

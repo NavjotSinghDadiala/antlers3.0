@@ -84,6 +84,7 @@ export async function POST(
           : undefined;
       const itemName = String(existing.name ?? "your listing");
 
+      const prevUpdatedAt = String(existing.updatedAt ?? "init");
       await createNotification({
         userId: existing.ownerId,
         title: decision === "APPROVE" ? "Listing Approved" : "Listing Rejected",
@@ -92,12 +93,26 @@ export async function POST(
             ? `"${itemName}" is now live on Antlers Discover.`
             : `"${itemName}" was rejected: ${rejectionReason || "Does not meet listing guidelines."}`,
         href: decision === "APPROVE" ? `/items/${itemId}` : "/dashboard?intent=lend",
-        eventKey: `item_moderated:${itemId}:${nextStatus}:${now}`,
+        eventKey: `item_moderated:${itemId}:${nextStatus}:${prevUpdatedAt}`,
         emailTo: ownerEmail,
         emailSubject:
           decision === "APPROVE"
             ? `Antlers — "${itemName}" is now live!`
             : `Antlers — Update on "${itemName}"`,
+        category: "Listing Moderation",
+        statusLabel: decision === "APPROVE" ? "Approved" : "Rejected",
+        statusTone: decision === "APPROVE" ? "success" : "danger",
+        ctaLabel: decision === "APPROVE" ? "View Live Listing" : "Manage Listings",
+        details: [
+          { label: "Item", value: itemName },
+          {
+            label: "Status",
+            value: decision === "APPROVE" ? "Approved & Live" : "Rejected",
+          },
+          ...(decision === "REJECT" && rejectionReason
+            ? [{ label: "Reason", value: rejectionReason }]
+            : []),
+        ],
       });
     }
 

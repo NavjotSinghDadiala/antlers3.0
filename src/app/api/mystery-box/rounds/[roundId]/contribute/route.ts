@@ -180,6 +180,9 @@ export async function POST(
         id: docId,
         roundTitle: String(r.title ?? "Mystery Box Round"),
         isReplacement: existingSnap.exists,
+        prevCycleKey: existingSnap.exists
+          ? String(existingSnap.data()?.updatedAt ?? "replacement")
+          : "initial",
       };
     });
 
@@ -195,7 +198,17 @@ export async function POST(
         : "Mystery Contribution Submitted",
       body: `Your item "${input.itemName}" for "${outcome.roundTitle}" is awaiting admin approval.`,
       href: `/games/mystery-box/${roundId}/my-box`,
-      eventKey: `mb_contrib:${docId}:${now}`,
+      eventKey: `mb_contrib:${docId}:${outcome.prevCycleKey}`,
+      emailTo: session.email,
+      category: "Mystery Box",
+      statusLabel: "Pending Approval",
+      statusTone: "warning",
+      ctaLabel: "View My Box",
+      details: [
+        { label: "Round", value: outcome.roundTitle },
+        { label: "Item", value: input.itemName },
+        { label: "Status", value: "Pending Moderator Approval" },
+      ],
     });
 
     return apiSuccess(

@@ -116,6 +116,7 @@ export async function POST(
         roundId,
         roundTitle: String(r.title ?? "Mystery Box Round"),
         participantCount: count + 1,
+        prevCycleKey: String(partSnap.exists ? (partSnap.data()?.updatedAt ?? "rejoin") : "initial"),
         outboxVersion,
       };
     });
@@ -129,9 +130,18 @@ export async function POST(
       title: "Joined Mystery Box!",
       body: `You're in for "${outcome.roundTitle}". Submit your one mystery contribution before the deadline to enter the random allocation.`,
       href: `/games/mystery-box/${roundId}/contribute`,
-      eventKey: `mb_join:${roundId}:${session.uid}:${now}`,
+      eventKey: `mb_join:${roundId}:${session.uid}:${outcome.prevCycleKey}`,
       emailTo: session.email,
       emailSubject: `Antlers Mystery Box — Welcome to ${outcome.roundTitle}!`,
+      category: "Mystery Box",
+      statusLabel: "Registered",
+      statusTone: "mystery",
+      ctaLabel: "Submit Your Contribution",
+      details: [
+        { label: "Round", value: outcome.roundTitle },
+        { label: "Status", value: "Registered" },
+        { label: "Next Step", value: "Submit one item for moderation" },
+      ],
     });
 
     return apiSuccess(outcome, "Successfully joined Mystery Box round.", 201);

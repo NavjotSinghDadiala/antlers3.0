@@ -227,6 +227,15 @@ export async function POST(
           eventKey: `mb_allocated:${roundId}:${a.recipientUid}`,
           emailTo: rec?.email,
           emailSubject: `Antlers Mystery Box — Your mystery for ${txResult.roundTitle} is ready!`,
+          category: "Mystery Box",
+          statusLabel: "Allocated",
+          statusTone: "mystery",
+          ctaLabel: "Open Your Mystery Box",
+          details: [
+            { label: "Round", value: txResult.roundTitle },
+            { label: "Status", value: "Random Allocation Complete" },
+            { label: "Privacy", value: "Contributor remains anonymous until receipt" },
+          ],
         });
       })
     );

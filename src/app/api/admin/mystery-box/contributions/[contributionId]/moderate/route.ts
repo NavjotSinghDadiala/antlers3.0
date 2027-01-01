@@ -110,6 +110,7 @@ export async function POST(
             : undefined,
         itemName: String(c.itemName ?? "Contribution"),
         nextStatus,
+        prevUpdatedAt: String(c.updatedAt ?? "init"),
         outboxVersion,
       };
     });
@@ -132,12 +133,33 @@ export async function POST(
         outcome.nextStatus === "APPROVED"
           ? `/games/mystery-box/${outcome.roundId}/my-box`
           : `/games/mystery-box/${outcome.roundId}/contribute`,
-      eventKey: `mb_mod:${contributionId}:${outcome.nextStatus}:${now}`,
+      eventKey: `mb_mod:${contributionId}:${outcome.nextStatus}:${outcome.prevUpdatedAt}`,
       emailTo: outcome.contributorEmail,
       emailSubject:
         outcome.nextStatus === "APPROVED"
           ? `Antlers Mystery Box — "${outcome.itemName}" Approved!`
           : `Antlers Mystery Box — Action Needed for "${outcome.itemName}"`,
+      category: "Mystery Box",
+      statusLabel: outcome.nextStatus === "APPROVED" ? "Approved" : "Action Needed",
+      statusTone: outcome.nextStatus === "APPROVED" ? "success" : "danger",
+      ctaLabel:
+        outcome.nextStatus === "APPROVED"
+          ? "View My Box"
+          : "Submit Replacement",
+      details: [
+        { label: "Round", value: outcome.roundTitle },
+        { label: "Item", value: outcome.itemName },
+        {
+          label: "Status",
+          value:
+            outcome.nextStatus === "APPROVED"
+              ? "Approved — Eligible for Allocation"
+              : "Replacement Required",
+        },
+        ...(outcome.nextStatus !== "APPROVED" && moderationNotes
+          ? [{ label: "Moderator Note", value: moderationNotes }]
+          : []),
+      ],
     });
 
     return apiSuccess(

@@ -1,12 +1,15 @@
-import { createHash } from "crypto";
+import {
+  buildEmailOutboxDocId,
+  buildEmailOutboxRecord,
+  claimAndProcessEmailJob,
+  EMAIL_OUTBOX_COLLECTION,
+} from "@/lib/email/outbox.server";
 import {
   escapeEmailHtml,
-  renderAntlersEmailHtml,
   type EmailDetailRow,
   type EmailStatusTone,
 } from "@/lib/email/templates.server";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
-import { sendTransactionalEmail } from "@/lib/integrations/brevo";
 import { logger } from "@/lib/logger";
 
 export function escapeHtml(input: string): string {
@@ -122,70 +125,66 @@ export async function createNotification(
 
   try {
     const db = getAdminDb();
-    const docId = createHash("sha256")
-      .update(`${params.userId}:${params.eventKey}`)
-      .digest("hex")
-      .slice(0, 32);
-
-    const ref = db.collection("notifications").doc(docId);
-    const existing = await ref.get();
-    if (existing.exists) {
-      return; // Idempotent: already recorded for this event
-    }
-
+    const docId = buildEmailOutboxDocId(params.userId, params.eventKey);
+    const notifRef = db.collection("notifications").doc(docId);
+    const outboxRef = db.collection(EMAIL_OUTBOX_COLLECTION).doc(docId);
+    const shouldSendEmail = params.sendEmail !== false;
     const now = new Date().toISOString();
-    await ref.set({
-      userId: params.userId,
-      title: params.title,
-      body: params.body,
-      href: params.href ?? "/dashboard",
-      eventKey: params.eventKey,
-      isRead: false,
-      createdAt: now,
+    const meta = shouldSendEmail ? inferEmailMeta(params) : null;
+
+    // Atomically co-commit the in-app notification and the PENDING emailOutbox
+    // job in a single Firestore transaction. Eliminates the crash window between
+    // notification creation and email enqueue while preserving deterministic
+    // eventKey deduplication across retries and concurrent callers.
+    const { emailEnqueued } = await db.runTransaction(async (tx) => {
+      const [notifSnap, outboxSnap] = await Promise.all([
+        tx.get(notifRef),
+        shouldSendEmail ? tx.get(outboxRef) : Promise.resolve(null),
+      ]);
+
+      if (!notifSnap.exists) {
+        tx.set(notifRef, {
+          userId: params.userId,
+          title: params.title,
+          body: params.body,
+          href: params.href ?? "/dashboard",
+          eventKey: params.eventKey,
+          isRead: false,
+          createdAt: now,
+        });
+      }
+
+      if (shouldSendEmail && meta && outboxSnap && !outboxSnap.exists) {
+        const record = buildEmailOutboxRecord(
+          {
+            userId: params.userId,
+            eventKey: params.eventKey,
+            subject: params.emailSubject || `Antlers — ${params.title}`,
+            toEmail: params.emailTo,
+            template: {
+              category: meta.category,
+              title: params.title,
+              body: params.body,
+              statusLabel: meta.statusLabel,
+              statusTone: meta.statusTone,
+              details: params.details,
+              ctaLabel: meta.ctaLabel,
+              ctaHref: params.href ?? "/dashboard",
+            },
+          },
+          now
+        );
+        tx.set(outboxRef, record);
+        return { emailEnqueued: true };
+      }
+
+      return { emailEnqueued: false };
     });
 
-    const shouldSendEmail = params.sendEmail !== false;
-    if (!shouldSendEmail) return;
-
-    let recipientEmail = params.emailTo;
-    let recipientName: string | undefined;
-
-    if (!recipientEmail) {
-      const userSnap = await db
-        .collection("users")
-        .doc(params.userId)
-        .get()
-        .catch(() => null);
-      if (userSnap?.exists) {
-        const u = userSnap.data() ?? {};
-        if (typeof u.email === "string" && u.email.includes("@")) {
-          recipientEmail = u.email;
-        }
-        if (typeof u.displayName === "string" && u.displayName.trim()) {
-          recipientName = u.displayName.trim();
-        }
-      }
-    }
-
-    if (recipientEmail) {
-      const meta = inferEmailMeta(params);
-      const htmlContent = renderAntlersEmailHtml({
-        category: meta.category,
-        title: params.title,
-        body: params.body,
-        statusLabel: meta.statusLabel,
-        statusTone: meta.statusTone,
-        details: params.details,
-        ctaLabel: meta.ctaLabel,
-        ctaHref: params.href ?? "/dashboard",
-        recipientName,
-      });
-
-      await sendTransactionalEmail({
-        toEmail: recipientEmail,
-        subject: params.emailSubject || `Antlers — ${params.title}`,
-        htmlContent,
-      }).catch(() => undefined);
+    if (emailEnqueued) {
+      await claimAndProcessEmailJob(docId, { ignoreBackoff: true }).catch(
+        () => undefined
+      );
     }
   } catch (err) {
     logger.warn("Notification creation failed (non-fatal)", {

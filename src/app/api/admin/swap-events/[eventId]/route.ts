@@ -84,6 +84,14 @@ export async function PATCH(
             body: `"${eventName}" has been cancelled by the Antlers team.`,
             href: "/swap-events",
             eventKey: `event_cancel:${eventId}:${doc.id}`,
+            category: "Swap Events",
+            statusLabel: "Cancelled",
+            statusTone: "danger",
+            ctaLabel: "View Swap Events",
+            details: [
+              { label: "Event", value: eventName },
+              { label: "Status", value: "Cancelled" },
+            ],
           })
         )
       );

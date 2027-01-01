@@ -571,4 +571,250 @@ describe("Concurrency Safety: Item PATCH/DELETE vs Borrow ACCEPT", () => {
     const afterReturn = await getPublicApprovedItems();
     expect(afterReturn.items.map((i) => i.id)).toContain("item_1");
   });
+
+  it("CONFIRM_RETURN restores isAvailable=true when no conflicting active borrow or accepted swap exists", async () => {
+    const { POST: borrowAction } = await import("@/app/api/borrows/[borrowId]/action/route");
+
+    store.set("items/item_1", {
+      ...store.get("items/item_1")!,
+      isAvailable: false,
+    });
+    store.set("borrows/borrow_1", {
+      itemId: "item_1",
+      itemName: "Acoustic Guitar",
+      lenderId: "owner_1",
+      borrowerId: "borrower_1",
+      status: "RETURN_INITIATED",
+      borrowerConfirmedReturn: true,
+      lenderConfirmedReturn: false,
+    });
+
+    const res = await borrowAction(
+      makeReq("http://localhost:3000/api/borrows/borrow_1/action", "POST", {
+        action: "CONFIRM_RETURN",
+      }),
+      { params: Promise.resolve({ borrowId: "borrow_1" }) }
+    );
+
+    expect(res.status).toBe(200);
+    expect(store.get("borrows/borrow_1")?.status).toBe("RETURNED");
+    expect(store.get("items/item_1")?.isAvailable).toBe(true);
+  });
+
+  it("CONFIRM_RETURN keeps isAvailable=false when another active borrow or accepted swap exists for the same item", async () => {
+    const { POST: borrowAction } = await import("@/app/api/borrows/[borrowId]/action/route");
+
+    store.set("items/item_1", {
+      ...store.get("items/item_1")!,
+      isAvailable: false,
+    });
+    store.set("borrows/borrow_1", {
+      itemId: "item_1",
+      itemName: "Acoustic Guitar",
+      lenderId: "owner_1",
+      borrowerId: "borrower_1",
+      status: "RETURN_INITIATED",
+      borrowerConfirmedReturn: true,
+      lenderConfirmedReturn: false,
+    });
+    // Conflicting accepted swap referencing item_1
+    store.set("swaps/swap_conflict", {
+      targetItemId: "item_1",
+      offeredItemId: "item_99",
+      status: "ACCEPTED",
+    });
+
+    const res = await borrowAction(
+      makeReq("http://localhost:3000/api/borrows/borrow_1/action", "POST", {
+        action: "CONFIRM_RETURN",
+      }),
+      { params: Promise.resolve({ borrowId: "borrow_1" }) }
+    );
+
+    expect(res.status).toBe(200);
+    expect(store.get("borrows/borrow_1")?.status).toBe("RETURNED");
+    // Must remain unavailable due to conflicting ACCEPTED swap
+    expect(store.get("items/item_1")?.isAvailable).toBe(false);
+  });
+
+  it("CANCEL of an APPROVED borrow keeps isAvailable=false when another active borrow exists for the same item", async () => {
+    const { POST: borrowAction } = await import("@/app/api/borrows/[borrowId]/action/route");
+
+    store.set("items/item_1", {
+      ...store.get("items/item_1")!,
+      isAvailable: false,
+    });
+    store.set("borrows/borrow_1", {
+      itemId: "item_1",
+      itemName: "Acoustic Guitar",
+      lenderId: "owner_1",
+      borrowerId: "borrower_1",
+      status: "APPROVED",
+    });
+    // Another active borrow on the same item
+    store.set("borrows/borrow_other", {
+      itemId: "item_1",
+      itemName: "Acoustic Guitar",
+      lenderId: "owner_1",
+      borrowerId: "borrower_2",
+      status: "ACTIVE",
+    });
+
+    mockGetServerSession.mockResolvedValue({
+      uid: "borrower_1",
+      email: "borrower1@example.com",
+      displayName: "Borrower One",
+      photoURL: null,
+      emailVerified: true,
+      role: "USER",
+      isAdmin: false,
+    });
+
+    const res = await borrowAction(
+      makeReq("http://localhost:3000/api/borrows/borrow_1/action", "POST", {
+        action: "CANCEL",
+      }),
+      { params: Promise.resolve({ borrowId: "borrow_1" }) }
+    );
+
+    expect(res.status).toBe(200);
+    expect(store.get("borrows/borrow_1")?.status).toBe("CANCELLED");
+    expect(store.get("items/item_1")?.isAvailable).toBe(false);
+  });
+
+  it("CONFIRM_RETURN starts first, a conflicting ACCEPTED swap commits mid-flight -> OCC retries CONFIRM_RETURN and keeps isAvailable=false", async () => {
+    const { POST: borrowAction } = await import("@/app/api/borrows/[borrowId]/action/route");
+
+    store.set("items/item_1", {
+      ...store.get("items/item_1")!,
+      isAvailable: false,
+    });
+    store.set("borrows/borrow_1", {
+      itemId: "item_1",
+      itemName: "Acoustic Guitar",
+      lenderId: "owner_1",
+      borrowerId: "borrower_1",
+      status: "RETURN_INITIATED",
+      borrowerConfirmedReturn: true,
+      lenderConfirmedReturn: false,
+    });
+
+    onBeforeCommitHook = async (txId, attempt) => {
+      if (txId === 1 && attempt === 1) {
+        // Simulate a concurrent reservation committing mid-flight before CONFIRM_RETURN commits
+        store.set("swaps/swap_midflight", {
+          targetItemId: "item_1",
+          offeredItemId: "item_99",
+          status: "ACCEPTED",
+        });
+        bumpVersion("swaps/swap_midflight");
+      }
+    };
+
+    const res = await borrowAction(
+      makeReq("http://localhost:3000/api/borrows/borrow_1/action", "POST", {
+        action: "CONFIRM_RETURN",
+      }),
+      { params: Promise.resolve({ borrowId: "borrow_1" }) }
+    );
+
+    expect(conflictRetriesObserved).toBeGreaterThanOrEqual(1);
+    expect(res.status).toBe(200);
+    expect(store.get("borrows/borrow_1")?.status).toBe("RETURNED");
+    // Invariant: OCC retry observed the newly committed ACCEPTED swap and kept item unavailable
+    expect(store.get("items/item_1")?.isAvailable).toBe(false);
+  });
+
+  it("CANCEL of ACCEPTED swap keeps item with active borrow unavailable while restoring the non-conflicting item", async () => {
+    const { POST: swapAction } = await import("@/app/api/swaps/[swapId]/action/route");
+
+    store.set("items/item_1", {
+      ...store.get("items/item_1")!,
+      isAvailable: false,
+    });
+    store.set("items/item_2", {
+      name: "DSLR Camera",
+      ownerId: "user_2",
+      status: "APPROVED",
+      isAvailable: false,
+    });
+    store.set("swaps/swap_1", {
+      proposerId: "owner_1",
+      recipientId: "user_2",
+      offeredItemId: "item_1",
+      offeredItemName: "Acoustic Guitar",
+      targetItemId: "item_2",
+      targetItemName: "DSLR Camera",
+      status: "ACCEPTED",
+    });
+    // Conflicting active borrow on target item (item_2), none on offered item (item_1)
+    store.set("borrows/borrow_conflict_2", {
+      itemId: "item_2",
+      lenderId: "user_2",
+      borrowerId: "borrower_9",
+      status: "ACTIVE",
+    });
+
+    const res = await swapAction(
+      makeReq("http://localhost:3000/api/swaps/swap_1/action", "POST", {
+        action: "CANCEL",
+      }),
+      { params: Promise.resolve({ swapId: "swap_1" }) }
+    );
+
+    expect(res.status).toBe(200);
+    expect(store.get("swaps/swap_1")?.status).toBe("CANCELLED");
+    expect(store.get("items/item_1")?.isAvailable).toBe(true);
+    expect(store.get("items/item_2")?.isAvailable).toBe(false);
+  });
+
+  it("CANCEL of ACCEPTED swap starts first, conflicting ACTIVE borrow commits mid-flight -> OCC retries and keeps reserved item unavailable", async () => {
+    const { POST: swapAction } = await import("@/app/api/swaps/[swapId]/action/route");
+
+    store.set("items/item_1", {
+      ...store.get("items/item_1")!,
+      isAvailable: false,
+    });
+    store.set("items/item_2", {
+      name: "DSLR Camera",
+      ownerId: "user_2",
+      status: "APPROVED",
+      isAvailable: false,
+    });
+    store.set("swaps/swap_1", {
+      proposerId: "owner_1",
+      recipientId: "user_2",
+      offeredItemId: "item_1",
+      offeredItemName: "Acoustic Guitar",
+      targetItemId: "item_2",
+      targetItemName: "DSLR Camera",
+      status: "ACCEPTED",
+    });
+
+    onBeforeCommitHook = async (txId, attempt) => {
+      if (txId === 1 && attempt === 1) {
+        // Conflicting ACCEPTED swap on item_1 commits mid-flight
+        store.set("swaps/swap_other", {
+          targetItemId: "item_1",
+          offeredItemId: "item_99",
+          status: "ACCEPTED",
+        });
+        bumpVersion("swaps/swap_other");
+      }
+    };
+
+    const res = await swapAction(
+      makeReq("http://localhost:3000/api/swaps/swap_1/action", "POST", {
+        action: "CANCEL",
+      }),
+      { params: Promise.resolve({ swapId: "swap_1" }) }
+    );
+
+    expect(conflictRetriesObserved).toBeGreaterThanOrEqual(1);
+    expect(res.status).toBe(200);
+    expect(store.get("swaps/swap_1")?.status).toBe("CANCELLED");
+    // item_1 stays unavailable due to swap_other; item_2 is safely restored
+    expect(store.get("items/item_1")?.isAvailable).toBe(false);
+    expect(store.get("items/item_2")?.isAvailable).toBe(true);
+  });
 });

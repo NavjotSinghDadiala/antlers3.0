@@ -132,6 +132,16 @@ export async function POST(request: Request) {
       body: `${session.displayName} offered "${created.offeredItemName}" in exchange for "${created.targetItemName}".`,
       href: `/swaps/${created.id}`,
       eventKey: `swap_created:${created.id}`,
+      category: "Item Swaps",
+      statusLabel: "Action Needed",
+      statusTone: "warning",
+      ctaLabel: "Review Swap Proposal",
+      details: [
+        { label: "Offered Item", value: created.offeredItemName },
+        { label: "Your Item", value: created.targetItemName },
+        { label: "Proposed By", value: session.displayName },
+        { label: "Status", value: "Pending Response" },
+      ],
     });
 
     return apiSuccess(created, "Swap proposal sent.", 201);

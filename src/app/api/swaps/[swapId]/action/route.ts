@@ -47,13 +47,101 @@ export async function POST(
         );
       }
 
-      const targetRef = db.collection("items").doc(String(s.targetItemId));
-      const offeredRef = db.collection("items").doc(String(s.offeredItemId));
-      const [targetSnap, offeredSnap, outboxIntent] = await Promise.all([
+      const targetItemId = String(s.targetItemId);
+      const offeredItemId = String(s.offeredItemId);
+      const targetRef = db.collection("items").doc(targetItemId);
+      const offeredRef = db.collection("items").doc(offeredItemId);
+      const needsCancelReservationCheck = action === "CANCEL";
+
+      const [
+        targetSnap,
+        offeredSnap,
+        outboxIntent,
+        targetActiveBorrowsSnap,
+        offeredActiveBorrowsSnap,
+        targetAsTargetSwapsSnap,
+        targetAsOfferedSwapsSnap,
+        offeredAsTargetSwapsSnap,
+        offeredAsOfferedSwapsSnap,
+      ] = await Promise.all([
         tx.get(targetRef),
         tx.get(offeredRef),
         prepareCacheInvalidationInTx(tx, "antlers3:public:items"),
+        needsCancelReservationCheck
+          ? tx.get(
+              db
+                .collection("borrows")
+                .where("itemId", "==", targetItemId)
+                .where("status", "in", [
+                  "APPROVED",
+                  "ACTIVE",
+                  "RETURN_REQUESTED",
+                  "RETURN_INITIATED",
+                ])
+                .limit(1)
+            )
+          : Promise.resolve(null),
+        needsCancelReservationCheck
+          ? tx.get(
+              db
+                .collection("borrows")
+                .where("itemId", "==", offeredItemId)
+                .where("status", "in", [
+                  "APPROVED",
+                  "ACTIVE",
+                  "RETURN_REQUESTED",
+                  "RETURN_INITIATED",
+                ])
+                .limit(1)
+            )
+          : Promise.resolve(null),
+        needsCancelReservationCheck
+          ? tx.get(
+              db
+                .collection("swaps")
+                .where("targetItemId", "==", targetItemId)
+                .where("status", "==", "ACCEPTED")
+                .limit(5)
+            )
+          : Promise.resolve(null),
+        needsCancelReservationCheck
+          ? tx.get(
+              db
+                .collection("swaps")
+                .where("offeredItemId", "==", targetItemId)
+                .where("status", "==", "ACCEPTED")
+                .limit(5)
+            )
+          : Promise.resolve(null),
+        needsCancelReservationCheck
+          ? tx.get(
+              db
+                .collection("swaps")
+                .where("targetItemId", "==", offeredItemId)
+                .where("status", "==", "ACCEPTED")
+                .limit(5)
+            )
+          : Promise.resolve(null),
+        needsCancelReservationCheck
+          ? tx.get(
+              db
+                .collection("swaps")
+                .where("offeredItemId", "==", offeredItemId)
+                .where("status", "==", "ACCEPTED")
+                .limit(5)
+            )
+          : Promise.resolve(null),
       ]);
+
+      const targetHasOtherReservation =
+        Boolean(targetActiveBorrowsSnap && !targetActiveBorrowsSnap.empty) ||
+        Boolean(targetAsTargetSwapsSnap?.docs.some((doc) => doc.id !== swapId)) ||
+        Boolean(targetAsOfferedSwapsSnap?.docs.some((doc) => doc.id !== swapId));
+
+      const offeredHasOtherReservation =
+        Boolean(offeredActiveBorrowsSnap && !offeredActiveBorrowsSnap.empty) ||
+        Boolean(offeredAsTargetSwapsSnap?.docs.some((doc) => doc.id !== swapId)) ||
+        Boolean(offeredAsOfferedSwapsSnap?.docs.some((doc) => doc.id !== swapId));
 
       let nextStatus = String(s.status);
       const updates: Record<string, unknown> = { updatedAt: now };
@@ -107,8 +195,12 @@ export async function POST(
         nextStatus = "CANCELLED";
         updates.status = nextStatus;
         if (s.status === "ACCEPTED") {
-          if (targetSnap.exists) tx.update(targetRef, { isAvailable: true, updatedAt: now });
-          if (offeredSnap.exists) tx.update(offeredRef, { isAvailable: true, updatedAt: now });
+          if (targetSnap.exists && !targetHasOtherReservation) {
+            tx.update(targetRef, { isAvailable: true, updatedAt: now });
+          }
+          if (offeredSnap.exists && !offeredHasOtherReservation) {
+            tx.update(offeredRef, { isAvailable: true, updatedAt: now });
+          }
         }
       } else if (action === "CONFIRM_EXCHANGE") {
         if (s.status !== "ACCEPTED") {
@@ -172,6 +264,15 @@ export async function POST(
         eventKey: `swap_accepted:${swapId}`,
         emailTo: outcome.proposerEmail,
         emailSubject: `Antlers — Your swap proposal was accepted!`,
+        category: "Item Swaps",
+        statusLabel: "Accepted",
+        statusTone: "success",
+        ctaLabel: "Coordinate Handoff",
+        details: [
+          { label: "Your Item", value: outcome.offeredItemName },
+          { label: "Exchanging For", value: outcome.targetItemName },
+          { label: "Status", value: "Accepted — Coordinate Exchange" },
+        ],
       });
     } else if (action === "REJECT") {
       await createNotification({
@@ -180,6 +281,15 @@ export async function POST(
         body: `Your swap proposal for "${outcome.targetItemName}" was declined.`,
         href,
         eventKey: `swap_rejected:${swapId}`,
+        category: "Item Swaps",
+        statusLabel: "Declined",
+        statusTone: "danger",
+        ctaLabel: "View Swap Thread",
+        details: [
+          { label: "Offered Item", value: outcome.offeredItemName },
+          { label: "Target Item", value: outcome.targetItemName },
+          { label: "Status", value: "Declined" },
+        ],
       });
     } else if (action === "CONFIRM_EXCHANGE" && outcome.nextStatus === "ACCEPTED") {
       const waitingUserId =
@@ -192,6 +302,14 @@ export async function POST(
         body: `Your counterparty confirmed physical exchange for "${outcome.offeredItemName}" ↔ "${outcome.targetItemName}". Please confirm to complete.`,
         href,
         eventKey: `swap_partial:${swapId}:${session.uid}`,
+        category: "Item Swaps",
+        statusLabel: "Action Needed",
+        statusTone: "warning",
+        ctaLabel: "Confirm Exchange",
+        details: [
+          { label: "Exchange", value: `${outcome.offeredItemName} ↔ ${outcome.targetItemName}` },
+          { label: "Next Step", value: "Confirm physical handoff" },
+        ],
       });
     } else if (action === "CANCEL") {
       const counterpartyId =
@@ -204,6 +322,14 @@ export async function POST(
         body: `The swap proposal ("${outcome.offeredItemName}" ↔ "${outcome.targetItemName}") was cancelled.`,
         href,
         eventKey: `swap_cancel:${swapId}`,
+        category: "Item Swaps",
+        statusLabel: "Cancelled",
+        statusTone: "danger",
+        ctaLabel: "View Swap Thread",
+        details: [
+          { label: "Exchange", value: `${outcome.offeredItemName} ↔ ${outcome.targetItemName}` },
+          { label: "Status", value: "Cancelled" },
+        ],
       });
     } else if (action === "CONFIRM_EXCHANGE" && outcome.nextStatus === "COMPLETED") {
       await Promise.all([
@@ -215,6 +341,15 @@ export async function POST(
           eventKey: `swap_completed:${swapId}`,
           emailTo: outcome.proposerEmail,
           emailSubject: `Antlers — Swap completed!`,
+          category: "Item Swaps",
+          statusLabel: "Completed",
+          statusTone: "success",
+          ctaLabel: "View Completed Swap",
+          details: [
+            { label: "You Gave", value: outcome.offeredItemName },
+            { label: "You Received", value: outcome.targetItemName },
+            { label: "Status", value: "Completed" },
+          ],
         }),
         createNotification({
           userId: outcome.recipientId,
@@ -222,6 +357,15 @@ export async function POST(
           body: `Both participants confirmed the exchange for "${outcome.offeredItemName}".`,
           href,
           eventKey: `swap_completed:${swapId}`,
+          category: "Item Swaps",
+          statusLabel: "Completed",
+          statusTone: "success",
+          ctaLabel: "View Completed Swap",
+          details: [
+            { label: "You Gave", value: outcome.targetItemName },
+            { label: "You Received", value: outcome.offeredItemName },
+            { label: "Status", value: "Completed" },
+          ],
         }),
       ]);
     }

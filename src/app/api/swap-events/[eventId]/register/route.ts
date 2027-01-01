@@ -97,7 +97,10 @@ export async function POST(
       return {
         eventId,
         eventName: String(ev.name ?? "Swap Event"),
+        location: typeof ev.location === "string" ? ev.location : undefined,
+        scheduledDay: typeof ev.scheduledDay === "string" ? ev.scheduledDay : undefined,
         count: currentCount + 1,
+        prevEventUpdatedAt: String(ev.updatedAt ?? "init"),
         outboxVersion,
       };
     });
@@ -107,7 +110,19 @@ export async function POST(
       title: "Registered for Swap Event",
       body: `You are registered for "${result.eventName}".`,
       href: "/swap-events",
-      eventKey: `event_reg:${eventId}:${session.uid}:${now}`,
+      eventKey: `event_reg:${eventId}:${session.uid}:${result.prevEventUpdatedAt}`,
+      emailTo: session.email,
+      emailSubject: `Antlers — Registered for ${result.eventName}`,
+      category: "Swap Events",
+      statusLabel: "Registered",
+      statusTone: "success",
+      ctaLabel: "View Swap Events",
+      details: [
+        { label: "Event", value: result.eventName },
+        ...(result.scheduledDay ? [{ label: "Schedule", value: result.scheduledDay }] : []),
+        ...(result.location ? [{ label: "Location", value: result.location }] : []),
+        { label: "Status", value: "Registered" },
+      ],
     });
 
     await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY, {
@@ -134,7 +149,7 @@ export async function DELETE(
     const regRef = eventRef.collection("registrations").doc(session.uid);
     const now = new Date().toISOString();
 
-    const cancelOutboxVersion = await db.runTransaction(async (tx) => {
+    const cancelOutcome = await db.runTransaction(async (tx) => {
       const [eventSnap, regSnap, outboxIntent] = await Promise.all([
         tx.get(eventRef),
         tx.get(regRef),
@@ -150,6 +165,7 @@ export async function DELETE(
       }
 
       const ev = eventSnap.data() ?? {};
+      const regData = regSnap.data() ?? {};
       const currentCount = Math.max(0, Number(ev.approvedParticipantCount ?? 0) - 1);
 
       tx.delete(regRef);
@@ -157,11 +173,34 @@ export async function DELETE(
         approvedParticipantCount: currentCount,
         updatedAt: now,
       });
-      return commitCacheInvalidationInTx(tx, outboxIntent, now);
+      const outboxVersion = commitCacheInvalidationInTx(tx, outboxIntent, now);
+      return {
+        outboxVersion,
+        eventName: String(ev.name ?? "Swap Event"),
+        registeredAtKey: String(regData.registeredAt ?? regData.updatedAt ?? "current"),
+      };
     });
 
     await invalidatePublicCache(PUBLIC_SWAP_EVENTS_CACHE_KEY, {
-      expectedOutboxVersion: cancelOutboxVersion,
+      expectedOutboxVersion: cancelOutcome.outboxVersion,
+    });
+
+    await createNotification({
+      userId: session.uid,
+      title: "Swap Event Registration Cancelled",
+      body: `Your registration for "${cancelOutcome.eventName}" has been cancelled.`,
+      href: "/swap-events",
+      eventKey: `event_reg_cancel:${eventId}:${session.uid}:${cancelOutcome.registeredAtKey}`,
+      emailTo: session.email,
+      emailSubject: `Antlers — Registration cancelled: ${cancelOutcome.eventName}`,
+      category: "Swap Events",
+      statusLabel: "Cancelled",
+      statusTone: "danger",
+      ctaLabel: "Browse Swap Events",
+      details: [
+        { label: "Event", value: cancelOutcome.eventName },
+        { label: "Status", value: "Registration Cancelled" },
+      ],
     });
 
     return apiSuccess({ eventId, registered: false }, "Registration cancelled.");

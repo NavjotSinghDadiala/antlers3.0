@@ -106,6 +106,15 @@ export async function POST(
         body: `Your Mystery Box ("${outcome.itemName}") was contributed by ${outcome.contributorName}!`,
         href: `/games/mystery-box/${roundId}/reveal`,
         eventKey: `mb_reveal_identity:${exchangeId}`,
+        category: "Mystery Box",
+        statusLabel: "Revealed",
+        statusTone: "success",
+        ctaLabel: "View Mystery Reveal",
+        details: [
+          { label: "Mystery Item", value: outcome.itemName },
+          { label: "Contributed By", value: outcome.contributorName },
+          { label: "Status", value: "Receipt Confirmed" },
+        ],
       }),
       createNotification({
         userId: outcome.contributorUid,
@@ -115,6 +124,14 @@ export async function POST(
         eventKey: `mb_gift_received:${exchangeId}`,
         emailTo: outcome.contributorEmail,
         emailSubject: `Antlers Mystery Box — Your gift "${outcome.itemName}" was received!`,
+        category: "Mystery Box",
+        statusLabel: "Completed",
+        statusTone: "success",
+        ctaLabel: "View My Box",
+        details: [
+          { label: "Your Gift", value: outcome.itemName },
+          { label: "Status", value: "Received & Confirmed" },
+        ],
       }),
     ]);
 

@@ -9,6 +9,7 @@ import {
 } from "@/lib/integrations/cache-outbox.server";
 import { invalidatePublicCache } from "@/lib/integrations/redis";
 import { PUBLIC_MYSTERY_ROUNDS_CACHE_KEY } from "@/lib/mystery-box/rounds.server";
+import { createNotification } from "@/lib/notifications/notify.server";
 
 export async function POST(
   request: Request,
@@ -35,7 +36,7 @@ export async function POST(
       .doc(`${roundId}_${session.uid}`);
     const now = new Date().toISOString();
 
-    const outboxVersion = await db.runTransaction(async (tx) => {
+    const outcome = await db.runTransaction(async (tx) => {
       const [roundSnap, partSnap, contribSnap, outboxIntent] = await Promise.all([
         tx.get(roundRef),
         tx.get(partRef),
@@ -64,6 +65,7 @@ export async function POST(
         );
       }
 
+      const partData = partSnap.data() ?? {};
       const hadApprovedContribution =
         contribSnap.exists && contribSnap.data()?.status === "APPROVED";
 
@@ -80,11 +82,34 @@ export async function POST(
           : {}),
         updatedAt: now,
       });
-      return commitCacheInvalidationInTx(tx, outboxIntent, now);
+      const outboxVersion = commitCacheInvalidationInTx(tx, outboxIntent, now);
+      return {
+        outboxVersion,
+        roundTitle: String(r.title ?? "Mystery Box Round"),
+        joinedCycleKey: String(partData.updatedAt ?? partData.joinedAt ?? "current"),
+      };
     });
 
     await invalidatePublicCache(PUBLIC_MYSTERY_ROUNDS_CACHE_KEY, {
-      expectedOutboxVersion: outboxVersion,
+      expectedOutboxVersion: outcome.outboxVersion,
+    });
+
+    await createNotification({
+      userId: session.uid,
+      title: "Withdrawn from Mystery Box",
+      body: `You have withdrawn from "${outcome.roundTitle}". You can rejoin before registration closes if spots remain.`,
+      href: "/games/mystery-box",
+      eventKey: `mb_withdraw:${roundId}:${session.uid}:${outcome.joinedCycleKey}`,
+      emailTo: session.email,
+      emailSubject: `Antlers Mystery Box — Withdrawn from ${outcome.roundTitle}`,
+      category: "Mystery Box",
+      statusLabel: "Withdrawn",
+      statusTone: "warning",
+      ctaLabel: "View Mystery Box",
+      details: [
+        { label: "Round", value: outcome.roundTitle },
+        { label: "Status", value: "Withdrawn" },
+      ],
     });
 
     return apiSuccess({ roundId, status: "WITHDRAWN" }, "Withdrawn from Mystery Box round.");

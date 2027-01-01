@@ -100,7 +100,7 @@ export default async function SwapEventsPage() {
 
         {/* Real Firestore Swap Events List OR Honest Empty State */}
         <RevealSection className="mt-12">
-          <div className="mb-6 flex items-center justify-between">
+          <div id="scheduled-events" className="mb-6 flex items-center justify-between scroll-mt-24">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#916D1F] dark:text-[#ecc086]">
                 Live Schedule
@@ -194,9 +194,11 @@ export default async function SwapEventsPage() {
       <PublicCtaBand
         eyebrow="Participate"
         heading="Ready for the Next Swap Round?"
-        description="Sign in with Google to access your Swap Game workspace and get notified when registration opens."
+        description="Sign in with Google to register for open Swap Events and track your match."
         returnTo="/dashboard?intent=swap"
         bandClass="antlers-linen-band"
+        primaryCtaLabel="View Live Schedule"
+        primaryCtaHref="#scheduled-events"
       />
     </div>
   );

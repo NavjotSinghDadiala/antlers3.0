@@ -55,12 +55,61 @@ export async function POST(
         );
       }
 
-      const itemRef = db.collection("items").doc(String(b.itemId));
-      const [itemSnap, outboxIntent] = await Promise.all([
+      const itemId = String(b.itemId);
+      const itemRef = db.collection("items").doc(itemId);
+      const needsAvailabilityCheck =
+        action === "CONFIRM_RETURN" || action === "CANCEL";
+
+      const [
+        itemSnap,
+        outboxIntent,
+        activeBorrowsSnap,
+        activeTargetSwapsSnap,
+        activeOfferedSwapsSnap,
+      ] = await Promise.all([
         tx.get(itemRef),
         prepareCacheInvalidationInTx(tx, "antlers3:public:items"),
+        needsAvailabilityCheck
+          ? tx.get(
+              db
+                .collection("borrows")
+                .where("itemId", "==", itemId)
+                .where("status", "in", [
+                  "APPROVED",
+                  "ACTIVE",
+                  "RETURN_REQUESTED",
+                  "RETURN_INITIATED",
+                ])
+                .limit(5)
+            )
+          : Promise.resolve(null),
+        needsAvailabilityCheck
+          ? tx.get(
+              db
+                .collection("swaps")
+                .where("targetItemId", "==", itemId)
+                .where("status", "==", "ACCEPTED")
+                .limit(1)
+            )
+          : Promise.resolve(null),
+        needsAvailabilityCheck
+          ? tx.get(
+              db
+                .collection("swaps")
+                .where("offeredItemId", "==", itemId)
+                .where("status", "==", "ACCEPTED")
+                .limit(1)
+            )
+          : Promise.resolve(null),
       ]);
       const itemData = itemSnap.exists ? itemSnap.data() ?? {} : null;
+
+      const hasOtherActiveReservation =
+        Boolean(
+          activeBorrowsSnap?.docs.some((doc) => doc.id !== borrowId)
+        ) ||
+        Boolean(activeTargetSwapsSnap && !activeTargetSwapsSnap.empty) ||
+        Boolean(activeOfferedSwapsSnap && !activeOfferedSwapsSnap.empty);
 
       let nextStatus = String(b.status);
       const updates: Record<string, unknown> = { updatedAt: now };
@@ -106,7 +155,7 @@ export async function POST(
         }
         nextStatus = "CANCELLED";
         updates.status = nextStatus;
-        if (b.status === "APPROVED" && itemSnap.exists) {
+        if (b.status === "APPROVED" && itemSnap.exists && !hasOtherActiveReservation) {
           tx.update(itemRef, { isAvailable: true, updatedAt: now });
         }
       } else if (action === "CONFIRM_HANDOVER") {
@@ -178,7 +227,7 @@ export async function POST(
           nextStatus = "RETURNED";
           updates.status = nextStatus;
           updates.returnedAt = now;
-          if (itemSnap.exists) {
+          if (itemSnap.exists && !hasOtherActiveReservation) {
             tx.update(itemRef, { isAvailable: true, updatedAt: now });
           }
         } else {
@@ -238,7 +287,7 @@ export async function POST(
         category: "Borrowing",
         statusLabel: "Declined",
         statusTone: "danger",
-        ctaLabel: "Browse Other Items",
+        ctaLabel: "View Request",
         details: [
           { label: "Item", value: outcome.itemName },
           { label: "Status", value: "Declined" },

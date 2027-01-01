@@ -4,32 +4,69 @@ import type { AuthenticatedSession } from "@/lib/auth/session";
 const mockGetServerSession = vi.fn<() => Promise<AuthenticatedSession | null>>();
 const store = new Map<string, Record<string, unknown>>();
 
+type QueryFilter = { field: string; op: string; value: unknown };
+type QueryRef = { __isQuery: true; __col: string; __filters: QueryFilter[] };
+type DocRef = { __key: string; id: string };
+
+function evalQuery(col: string, filters: QueryFilter[]) {
+  const prefix = `${col}/`;
+  const docs: Array<{ id: string; data: () => Record<string, unknown> }> = [];
+  for (const [k, val] of store.entries()) {
+    if (!k.startsWith(prefix)) continue;
+    const match = filters.every((f) => {
+      const fv = val[f.field];
+      if (f.op === "==") return fv === f.value;
+      if (f.op === "in" && Array.isArray(f.value)) return f.value.includes(fv);
+      return false;
+    });
+    if (match) {
+      docs.push({ id: k.slice(prefix.length), data: () => ({ ...val }) });
+    }
+  }
+  return { docs, empty: docs.length === 0, size: docs.length };
+}
+
 const mockDb = {
   collection: (col: string) => ({
-    doc: (id: string) => ({
+    doc: (id: string): DocRef => ({
       __key: `${col}/${id}`,
       id,
     }),
+    where: (field: string, op: string, value: unknown) => {
+      const filters: QueryFilter[] = [{ field, op, value }];
+      const buildQuery = () => ({
+        __isQuery: true as const,
+        __col: col,
+        __filters: [...filters],
+        where: (f2: string, o2: string, v2: unknown) => {
+          filters.push({ field: f2, op: o2, value: v2 });
+          return buildQuery();
+        },
+        limit: () => buildQuery(),
+        get: async () => evalQuery(col, filters),
+      });
+      return buildQuery();
+    },
   }),
   runTransaction: async <T>(
     fn: (tx: {
-      get: (ref: { __key: string }) => Promise<{
-        exists: boolean;
-        data: () => Record<string, unknown> | undefined;
-      }>;
-      set: (ref: { __key: string }, data: Record<string, unknown>) => void;
-      update: (ref: { __key: string }, data: Record<string, unknown>) => void;
+      get: (ref: DocRef | QueryRef) => Promise<unknown>;
+      set: (ref: DocRef, data: Record<string, unknown>) => void;
+      update: (ref: DocRef, data: Record<string, unknown>) => void;
     }) => Promise<T>
   ) => {
     const tx = {
-      get: async (ref: { __key: string }) => {
+      get: async (ref: DocRef | QueryRef) => {
+        if ("__isQuery" in ref) {
+          return evalQuery(ref.__col, ref.__filters);
+        }
         const val = store.get(ref.__key);
         return { exists: Boolean(val), data: () => val };
       },
-      set: (ref: { __key: string }, data: Record<string, unknown>) => {
+      set: (ref: DocRef, data: Record<string, unknown>) => {
         store.set(ref.__key, { ...data });
       },
-      update: (ref: { __key: string }, data: Record<string, unknown>) => {
+      update: (ref: DocRef, data: Record<string, unknown>) => {
         const prev = store.get(ref.__key) ?? {};
         store.set(ref.__key, { ...prev, ...data });
       },

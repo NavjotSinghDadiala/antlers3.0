@@ -9,6 +9,7 @@ import {
   deleteCloudinaryAsset,
   isTrustedCloudinaryUrl,
 } from "@/lib/integrations/cloudinary";
+import { createNotification } from "@/lib/notifications/notify.server";
 
 const VALID_CATEGORIES = [
   "electronics",
@@ -103,6 +104,26 @@ export async function POST(request: Request) {
     };
 
     await docRef.set(record);
+
+    await createNotification({
+      userId: session.uid,
+      title: "Listing Submitted for Moderation",
+      body: `"${input.name}" has been received and is queued for moderator approval.`,
+      href: "/dashboard?intent=lend",
+      eventKey: `item_submitted:${docRef.id}`,
+      emailTo: session.email,
+      emailSubject: `Antlers — "${input.name}" submitted for review`,
+      category: "Listing Moderation",
+      statusLabel: "Pending Review",
+      statusTone: "warning",
+      ctaLabel: "View Your Listings",
+      details: [
+        { label: "Item", value: input.name },
+        { label: "Category", value: input.category.replace(/_/g, " ") },
+        { label: "Type", value: input.listingType ?? "LEND" },
+        { label: "Status", value: "Pending Moderation" },
+      ],
+    });
 
     return apiSuccess(
       { id: docRef.id, ...record },

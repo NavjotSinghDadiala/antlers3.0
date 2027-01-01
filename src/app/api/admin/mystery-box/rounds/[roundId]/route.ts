@@ -146,6 +146,7 @@ export async function PATCH(
           ? `Thank you for being part of "${roundTitle}"! Visit your Mystery Box page to view your completed memory.`
           : `Meetup details for "${roundTitle}" were updated. Please check the new schedule and venue.`;
 
+      const prevUpdatedAt = String(existing.updatedAt ?? "init");
       await Promise.all(
         partSnap.docs.map((doc) =>
           createNotification({
@@ -153,7 +154,30 @@ export async function PATCH(
             title,
             body,
             href: `/games/mystery-box/${roundId}/my-box`,
-            eventKey: `mb_round_update:${roundId}:${input.status ?? "meetup"}:${now}:${doc.data().uid}`,
+            eventKey: `mb_round_update:${roundId}:${input.status ?? "meetup"}:${prevUpdatedAt}:${doc.data().uid}`,
+            category: "Mystery Box",
+            statusLabel: shouldNotifyCancel
+              ? "Cancelled"
+              : shouldNotifyComplete
+                ? "Completed"
+                : "Schedule Updated",
+            statusTone: shouldNotifyCancel
+              ? "danger"
+              : shouldNotifyComplete
+                ? "success"
+                : "mystery",
+            ctaLabel: "View Round Details",
+            details: [
+              { label: "Round", value: roundTitle },
+              {
+                label: "Update",
+                value: shouldNotifyCancel
+                  ? "Round Cancelled"
+                  : shouldNotifyComplete
+                    ? "Round Completed"
+                    : "Meetup Details Updated",
+              },
+            ],
           })
         )
       );

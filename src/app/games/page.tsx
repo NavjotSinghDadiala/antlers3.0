@@ -345,10 +345,12 @@ export default async function GamesPage() {
       </section>
 
       <PublicCtaBand
-        eyebrow="Swap Game"
+        eyebrow="Antlers Games"
         heading="Join the Next Community Exchange"
-        description="Sign in with Google to participate in scheduled Swap Events or explore items shared on Discover."
-        returnTo="/dashboard?intent=swap"
+        description="Sign in with Google to participate in Mystery Box rounds and scheduled Swap Events."
+        returnTo="/games/mystery-box"
+        primaryCtaLabel="Enter Mystery Box"
+        primaryCtaHref="/games/mystery-box"
       />
     </div>
   );

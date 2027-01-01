@@ -4,6 +4,7 @@ import { parseJsonBody } from "@/lib/api/validation";
 import { isAllowlistedAdminEmail } from "@/lib/auth/admin-allowlist.server";
 import { requireAdmin } from "@/lib/auth/rbac";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { createNotification } from "@/lib/notifications/notify.server";
 
 const updateUserStatusSchema = z.object({
   status: z.enum(["ACTIVE", "SUSPENDED", "BANNED"]),
@@ -58,6 +59,8 @@ export async function POST(
       );
     }
 
+    const previousStatus = String(snap.data()?.status ?? "ACTIVE").toUpperCase();
+    const prevUpdatedAt = String(snap.data()?.updatedAt ?? "init");
     const now = new Date().toISOString();
     await userRef.update({
       status,
@@ -67,6 +70,42 @@ export async function POST(
 
     if (status === "BANNED" || status === "SUSPENDED") {
       await getAdminAuth().revokeRefreshTokens(uid).catch(() => undefined);
+    }
+
+    if (status !== previousStatus) {
+      const isReactivated = status === "ACTIVE";
+      const title = isReactivated
+        ? "Account Reactivated"
+        : status === "SUSPENDED"
+          ? "Account Suspended"
+          : "Account Banned";
+      const body = isReactivated
+        ? "Your Antlers account has been reactivated. You can now sign in and participate in the community again."
+        : status === "SUSPENDED"
+          ? "Your Antlers account has been temporarily suspended by an administrator. Please review our community guidelines."
+          : "Your Antlers account has been permanently banned due to a policy violation.";
+
+      await createNotification({
+        userId: uid,
+        title,
+        body,
+        href: isReactivated ? "/dashboard" : "/community",
+        eventKey: `account_status:${uid}:${previousStatus}:${status}:${prevUpdatedAt}`,
+        emailTo: targetEmail || undefined,
+        emailSubject: `Antlers — ${title}`,
+        category: "Account Security",
+        statusLabel: isReactivated
+          ? "Active"
+          : status === "SUSPENDED"
+            ? "Suspended"
+            : "Banned",
+        statusTone: isReactivated ? "success" : "danger",
+        ctaLabel: isReactivated ? "Open Dashboard" : "Community Guidelines",
+        details: [
+          { label: "Account Status", value: status },
+          { label: "Previous Status", value: previousStatus },
+        ],
+      });
     }
 
     return apiSuccess(

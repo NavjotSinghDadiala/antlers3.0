@@ -171,6 +171,14 @@ export async function POST(
           body: `Your contributed item has been verified and tagged (${outcome.anonymousCode}) at the meetup.`,
           href: `/games/mystery-box/${roundId}/my-box`,
           eventKey: `mb_collected_contrib:${outcome.exchangeId}`,
+          category: "Mystery Box",
+          statusLabel: "Checked In",
+          statusTone: "mystery",
+          ctaLabel: "View My Box",
+          details: [
+            { label: "Anonymous Tag", value: outcome.anonymousCode },
+            { label: "Status", value: "Collected at Meetup Desk" },
+          ],
         }),
         createNotification({
           userId: outcome.recipientUid,
@@ -178,6 +186,14 @@ export async function POST(
           body: `Item ${outcome.anonymousCode} is checked in at the meetup desk and ready for collection.`,
           href: `/games/mystery-box/${roundId}/reveal`,
           eventKey: `mb_ready_recipient:${outcome.exchangeId}`,
+          category: "Mystery Box",
+          statusLabel: "Ready for Pickup",
+          statusTone: "mystery",
+          ctaLabel: "View Pickup Details",
+          details: [
+            { label: "Pickup Tag", value: outcome.anonymousCode },
+            { label: "Status", value: "Ready at Meetup Desk" },
+          ],
         }),
       ]);
     } else if (input.action === "DISTRIBUTE_ITEM") {
@@ -187,6 +203,14 @@ export async function POST(
         body: `Your Mystery Box (${outcome.anonymousCode}) has been handed to you. Confirm receipt now to unlock who contributed it!`,
         href: `/games/mystery-box/${roundId}/reveal`,
         eventKey: `mb_distributed:${outcome.exchangeId}`,
+        category: "Mystery Box",
+        statusLabel: "Action Needed",
+        statusTone: "warning",
+        ctaLabel: "Confirm Receipt",
+        details: [
+          { label: "Pickup Tag", value: outcome.anonymousCode },
+          { label: "Next Step", value: "Confirm receipt to reveal contributor" },
+        ],
       });
     }
 
