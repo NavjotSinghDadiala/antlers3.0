@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -89,15 +90,38 @@ export default function HowItWorksPage() {
         palette="aqua"
       />
 
-      {/* Five-Step Multi-Hue Journey */}
-      <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
-        <div className="space-y-5">
+      {/* Five-Step Multi-Hue Journey with Atmospheric Photographic Backdrop */}
+      <section className="relative overflow-hidden px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+        <Image
+          src={ANTLERS_MEDIA.editorialCommunityTable}
+          alt=""
+          aria-hidden="true"
+          fill
+          loading="lazy"
+          sizes="100vw"
+          className="pointer-events-none object-cover object-center opacity-22 dark:hidden"
+        />
+        <Image
+          src={ANTLERS_MEDIA.background1}
+          alt=""
+          aria-hidden="true"
+          fill
+          loading="lazy"
+          sizes="100vw"
+          className="pointer-events-none hidden object-cover object-center opacity-25 dark:block"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F8F5EF]/86 via-[#FAF7F2]/80 to-[#ECF5F6]/88 dark:from-[#120f0d]/85 dark:via-[#16110e]/78 dark:to-[#120f0d]/90"
+        />
+
+        <div className="relative z-10 mx-auto max-w-5xl space-y-5">
           {STEPS.map((step, index) => {
             const Icon = step.icon;
             return (
               <RevealSection key={step.number} delay={index * 0.04}>
                 <article
-                  className={`flex flex-col gap-5 rounded-2xl border bg-white p-6 shadow-[0_10px_28px_-14px_rgba(52,53,47,0.1)] transition-colors dark:border-[#faf6f1]/12 dark:bg-[#1a1411] dark:shadow-lg dark:hover:border-[#d99b52]/35 sm:flex-row sm:items-start sm:p-7 ${step.border}`}
+                  className={`flex flex-col gap-5 rounded-2xl border bg-white/92 p-6 shadow-[0_10px_28px_-14px_rgba(52,53,47,0.12)] backdrop-blur-sm transition-colors dark:border-[#faf6f1]/12 dark:bg-[#1a1411]/90 dark:shadow-lg dark:hover:border-[#d99b52]/35 sm:flex-row sm:items-start sm:p-7 ${step.border}`}
                 >
                   <div className="flex items-center gap-3 sm:flex-col sm:items-center">
                     <span

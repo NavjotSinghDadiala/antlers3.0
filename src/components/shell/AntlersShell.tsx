@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { AntlersFooter } from "@/components/shell/AntlersFooter";
 import { AntlersSidebar } from "@/components/shell/AntlersSidebar";
 import { PageTransition } from "@/lib/motion/PageTransition";
 import { ScrollProgressBar } from "@/lib/motion/ScrollProgressBar";
@@ -11,6 +12,7 @@ const SIDEBAR_STORAGE_KEY = "antlers_sidebar_collapsed";
 export function AntlersShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isLanding = pathname === "/";
+  const hideFooter = pathname === "/signin";
 
   // Sidebar starts collapsed by default on desktop; users can expand manually
   const [collapsed, setCollapsed] = useState(true);
@@ -63,9 +65,12 @@ export function AntlersShell({ children }: { children: ReactNode }) {
         onSetDrawerOpen={setDrawerOpen}
       />
 
-      <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
-        <PageTransition>{children}</PageTransition>
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
+          <PageTransition>{children}</PageTransition>
+        </main>
+        {!hideFooter ? <AntlersFooter /> : null}
+      </div>
     </div>
   );
 }

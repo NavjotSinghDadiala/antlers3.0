@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Calendar, CheckCircle2, Gamepad2, Lock, RefreshCw } from "lucide-react";
 import { PublicCtaBand } from "@/components/public/PublicCtaBand";
 import { PublicPageHero } from "@/components/public/PublicPageHero";
@@ -62,7 +63,31 @@ export default async function SwapEventsPage() {
         palette="gold"
       />
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+      <section className="relative overflow-hidden px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+        <Image
+          src={ANTLERS_MEDIA.editorialSwapCelebration}
+          alt=""
+          aria-hidden="true"
+          fill
+          loading="lazy"
+          sizes="100vw"
+          className="pointer-events-none object-cover object-center opacity-20 dark:hidden"
+        />
+        <Image
+          src={ANTLERS_MEDIA.antlers4}
+          alt=""
+          aria-hidden="true"
+          fill
+          loading="lazy"
+          sizes="100vw"
+          className="pointer-events-none hidden object-cover object-center opacity-24 dark:block"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FBF5E4]/86 via-[#F8F5EF]/82 to-[#F6F0E6]/90 dark:from-[#16110e]/85 dark:via-[#1a1411]/80 dark:to-[#120f0d]/92"
+        />
+
+        <div className="relative z-10 mx-auto max-w-6xl">
         {/* How the Swap Game Works */}
         <RevealSection className="grid grid-cols-1 gap-8 rounded-3xl border border-[#EFE0B6] bg-white p-7 shadow-[0_16px_42px_-16px_rgba(145,109,31,0.14)] dark:border-[#faf6f1]/12 dark:bg-[#1a1411] dark:shadow-xl sm:p-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
@@ -189,6 +214,7 @@ export default async function SwapEventsPage() {
             </div>
           )}
         </RevealSection>
+        </div>
       </section>
 
       <PublicCtaBand

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -158,8 +159,33 @@ export default async function GamesPage() {
         palette="lavender"
       />
 
+      {/* Atmospheric Photographic Body Backdrop for Mystery Box + Games Grid + How to Play */}
+      <div className="relative overflow-hidden">
+        <Image
+          src={ANTLERS_MEDIA.editorialHeroSunlit}
+          alt=""
+          aria-hidden="true"
+          fill
+          loading="lazy"
+          sizes="100vw"
+          className="pointer-events-none object-cover object-center opacity-22 dark:hidden"
+        />
+        <Image
+          src={ANTLERS_MEDIA.background2}
+          alt=""
+          aria-hidden="true"
+          fill
+          loading="lazy"
+          sizes="100vw"
+          className="pointer-events-none hidden object-cover object-center opacity-28 dark:block"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F3EFF9]/86 via-[#FAF0F0]/80 to-[#F8F5EF]/90 dark:from-[#0b0d1f]/86 dark:via-[#14122b]/82 dark:to-[#120f0d]/92"
+        />
+
       {/* FEATURED EXPERIENCE: MYSTERY BOX — Lavender, Blush & Champagne Gold (Light) / Midnight Velvet & Gold (Dark) */}
-      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-10">
+      <section className="relative z-10 mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-10">
         <RevealSection className="relative overflow-hidden rounded-3xl border border-[#DDD3EE] bg-[radial-gradient(ellipse_at_top_right,#FAF0F0_0%,#F3EFF9_50%,#FBF5E4_100%)] p-7 shadow-[0_24px_60px_-18px_rgba(107,85,142,0.18)] dark:border-[#e8c574]/35 dark:bg-[radial-gradient(ellipse_at_top_right,#4b132a_0%,#171430_52%,#0b0d1f_100%)] dark:shadow-2xl sm:p-10 lg:p-12">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -214,7 +240,7 @@ export default async function GamesPage() {
       </section>
 
       {/* Games Grid */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+      <section className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
         <RevealSection className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {ANTLERS_GAMES.map((game) => {
             const Icon = game.icon;
@@ -343,6 +369,7 @@ export default async function GamesPage() {
           </div>
         </RevealSection>
       </section>
+      </div>
 
       <PublicCtaBand
         eyebrow="Antlers Games"

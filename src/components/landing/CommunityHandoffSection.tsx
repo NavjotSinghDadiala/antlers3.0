@@ -96,10 +96,6 @@ export function CommunityHandoffSection() {
             )}
           </div>
         </RevealSection>
-
-        <footer className="mt-12 text-center text-xs text-[#7D7B72] dark:text-[#a6988a]">
-          © {new Date().getFullYear()} Antlers — Where Everything Begins.
-        </footer>
       </div>
     </section>
   );

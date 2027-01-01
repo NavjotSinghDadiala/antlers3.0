@@ -4,141 +4,115 @@
 
 @theme inline {
   /* =========================================================================
-     ANTLERS 3.0 — DUAL-THEME DESIGN TOKENS
-     Light Mode V2: Botanical Editorial — Earth, Bloom & Colour
-     Dark Mode:     Preserved Warm Charcoal, Espresso & Burnished Amber
+     ANTLERS 3.0 — BROWN EDITORIAL DESIGN SYSTEM (60-30-10 RULE)
+       60% Warm Parchment : #F2E9DC (Light) / Walnut-Espresso surfaces (Dark)
+       30% Deep Espresso  : #2B211C / #1B1410
+       10% Burnt Amber    : #C08045 (Hover #A86B34)
+     NOTE: Landing page (/) keeps its original styling untouched.
      ========================================================================= */
 
-  /* Dark Heritage Tokens (Preserved) */
+  /* 3 Core Brand Colours */
+  --color-parchment: #f2e9dc;
+  --color-parchment-light: #faf6f0;
+  --color-parchment-muted: #e8dccb;
+  --color-espresso: #2b211c;
+  --color-espresso-deep: #1b1410;
+  --color-espresso-mid: #3a2d26;
+  --color-amber: #c08045;
+  --color-amber-deep: #a86b34;
+  --color-amber-light: #d7a06a;
+
+  /* Preserved Landing Page Aliases */
   --color-ink: #120f0d;
-  --color-espresso: #1a1411;
   --color-walnut: #261d17;
-  --color-walnut-deep: #4a2e1f;
-  --color-bark: #3b261a;
-  --color-parchment: #f5efe9;
   --color-sand: #e9dfd6;
-  --color-stone: #d8cabd;
   --color-alabaster: #faf6f1;
-  --color-mist: #cfc3b6;
-  --color-muted-dark: #a6988a;
-  --color-muted-light: #5c493d;
-  --color-antler: #d99b52;
-  --color-antler-deep: #a87947;
-  --color-antler-light: #ecc086;
+  --color-antler: #c08045;
 
-  /* Light Mode V2 — Core Neutrals */
-  --color-paper-white: #ffffff;
-  --color-warm-linen: #f6f0e6;
-  --color-soft-cream: #f8f5ef;
-  --color-warm-stone: #e8dfd1;
-  --color-warm-charcoal: #34352f;
-  --color-warm-muted: #63625a;
-
-  /* Light Mode V2 — 6 Accent Families */
-  --color-terracotta: #d47d61;
-  --color-terracotta-deep: #b85d42;
-  --color-terracotta-soft: #fceee9;
-
-  --color-dusty-rose: #d9a7a8;
-  --color-dusty-rose-deep: #9c5b60;
-  --color-dusty-rose-soft: #faf0f0;
-
-  --color-lavender: #b8a8d2;
-  --color-lavender-deep: #6b558e;
-  --color-lavender-soft: #f3eff9;
-
-  --color-aqua: #8ebbc0;
-  --color-aqua-deep: #356f76;
-  --color-aqua-soft: #ecf5f6;
-
-  --color-harvest-gold: #d8b45c;
-  --color-harvest-gold-deep: #916d1f;
-  --color-harvest-gold-soft: #fbf5e4;
-
-  --color-sage: #87977a;
-  --color-sage-deep: #435739;
-  --color-sage-soft: #eff4eb;
-
-  /* Semantic Surface Aliases */
   --color-surface: var(--antlers-surface);
   --color-surface-elevated: var(--antlers-surface-elevated);
 
-  /* Typography */
-  --font-sans: var(--font-poppins), "Poppins", ui-sans-serif, system-ui, sans-serif;
+  /* 2 Fonts: Playfair Display (Headlines) + Montserrat (Body, Nav, UI, Labels) */
+  --font-sans: var(--font-montserrat), var(--font-poppins), "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
   --font-brand: var(--font-montserrat), "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
 }
 
 /* ============================================================================
-   LIGHT MODE V2 — Botanical Editorial: Earth, Bloom & Colour (Default)
+   ROOT TOKENS (Preserving Landing Page Body Backgrounds)
    ============================================================================ */
 :root {
   color-scheme: light;
 
+  /* 8-Point Spacing Grid: 8, 16, 24, 32, 48, 64, 96 */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --space-12: 96px;
+
   --antlers-bg: #ffffff;
-  --antlers-bg-cream: #f8f5ef;
-  --antlers-bg-linen: #f6f0e6;
-  --antlers-surface: #ffffff;
-  --antlers-surface-elevated: #f8f5ef;
-  --antlers-surface-muted: #f6f0e6;
+  --antlers-bg-cream: #faf6f0;
+  --antlers-bg-linen: #f2e9dc;
+  --antlers-surface: #faf6f0;
+  --antlers-surface-elevated: #ffffff;
+  --antlers-surface-muted: #e8dccb;
 
-  --antlers-text: #34352f;
-  --antlers-text-secondary: #63625a;
-  --antlers-text-muted: #7d7b72;
+  --antlers-text: #2b211c;
+  --antlers-text-secondary: #5c4a40;
+  --antlers-text-muted: #7a6659;
 
-  /* Primary editorial CTA accent: Terracotta */
-  --antlers-accent: #b85d42;
-  --antlers-accent-hover: #9f4c34;
-  --antlers-accent-soft: #fceee9;
-  --antlers-accent-ring: #f0cbbf;
+  --antlers-accent: #c08045;
+  --antlers-accent-hover: #a86b34;
+  --antlers-accent-soft: rgba(192, 128, 69, 0.13);
+  --antlers-accent-ring: rgba(192, 128, 69, 0.45);
 
-  --antlers-border: rgba(52, 53, 47, 0.11);
-  --antlers-border-strong: rgba(184, 93, 66, 0.28);
-  --antlers-border-dark: rgba(52, 53, 47, 0.12);
-  --antlers-border-warm: rgba(212, 125, 97, 0.28);
-  --antlers-border-light: rgba(52, 53, 47, 0.09);
+  --antlers-border: rgba(43, 33, 28, 0.14);
+  --antlers-border-strong: rgba(192, 128, 69, 0.4);
+  --antlers-border-dark: rgba(43, 33, 28, 0.16);
+  --antlers-border-warm: rgba(192, 128, 69, 0.3);
+  --antlers-border-light: rgba(43, 33, 28, 0.1);
 
-  --antlers-glass-bg: rgba(255, 255, 255, 0.82);
-  --antlers-glass-fallback: #f8f5ef;
-  --antlers-glass-border: rgba(52, 53, 47, 0.1);
-  --antlers-shadow-soft: 0 12px 32px -14px rgba(52, 53, 47, 0.1), 0 2px 8px -2px rgba(52, 53, 47, 0.05);
-  --antlers-shadow-elevated: 0 24px 56px -18px rgba(184, 93, 66, 0.14), 0 6px 16px -4px rgba(52, 53, 47, 0.06);
+  --antlers-glass-bg: rgba(250, 246, 240, 0.82);
+  --antlers-glass-fallback: #faf6f0;
+  --antlers-glass-border: rgba(43, 33, 28, 0.14);
+  --antlers-shadow-soft: 0 12px 32px -12px rgba(43, 33, 28, 0.14), 0 2px 8px -2px rgba(43, 33, 28, 0.06);
+  --antlers-shadow-elevated: 0 24px 56px -16px rgba(43, 33, 28, 0.22), 0 6px 16px -4px rgba(43, 33, 28, 0.08);
 }
 
-/* ============================================================================
-   DARK MODE — Preserved Warm Charcoal, Espresso & Burnished Amber System
-   ============================================================================ */
 [data-theme="dark"] {
   color-scheme: dark;
 
   --antlers-bg: #120f0d;
-  --antlers-bg-cream: #16110e;
-  --antlers-bg-linen: #1a1411;
-  --antlers-surface: #1a1411;
-  --antlers-surface-elevated: #261d17;
-  --antlers-surface-muted: #16110e;
+  --antlers-bg-cream: #231a16;
+  --antlers-bg-linen: #2b211c;
+  --antlers-surface: #231a16;
+  --antlers-surface-elevated: #2b211c;
+  --antlers-surface-muted: #1b1410;
 
-  --antlers-text: #faf6f1;
-  --antlers-text-secondary: #cfc3b6;
-  --antlers-text-muted: #a6988a;
+  --antlers-text: #f2e9dc;
+  --antlers-text-secondary: #d4c3b0;
+  --antlers-text-muted: #a89482;
 
-  --antlers-accent: #d99b52;
-  --antlers-accent-hover: #ecc086;
-  --antlers-accent-soft: rgba(217, 155, 82, 0.14);
-  --antlers-accent-ring: rgba(217, 155, 82, 0.35);
+  --antlers-accent: #c08045;
+  --antlers-accent-hover: #d7a06a;
+  --antlers-accent-soft: rgba(192, 128, 69, 0.16);
+  --antlers-accent-ring: rgba(192, 128, 69, 0.5);
 
-  --antlers-border: rgba(245, 239, 233, 0.12);
-  --antlers-border-strong: rgba(217, 155, 82, 0.34);
-  --antlers-border-dark: rgba(245, 239, 233, 0.12);
-  --antlers-border-warm: rgba(168, 121, 71, 0.28);
-  --antlers-border-light: rgba(245, 239, 233, 0.1);
+  --antlers-border: rgba(242, 233, 220, 0.14);
+  --antlers-border-strong: rgba(192, 128, 69, 0.45);
+  --antlers-border-dark: rgba(242, 233, 220, 0.14);
+  --antlers-border-warm: rgba(192, 128, 69, 0.34);
+  --antlers-border-light: rgba(242, 233, 220, 0.1);
 
-  --antlers-glass-bg: rgba(26, 20, 17, 0.84);
-  --antlers-glass-fallback: #1a1411;
-  --antlers-glass-border: rgba(245, 239, 233, 0.12);
-  --antlers-shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.28);
-  --antlers-shadow-elevated: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --antlers-glass-bg: rgba(43, 33, 28, 0.8);
+  --antlers-glass-fallback: #2b211c;
+  --antlers-glass-border: rgba(242, 233, 220, 0.16);
+  --antlers-shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --antlers-shadow-elevated: 0 24px 60px rgba(0, 0, 0, 0.52);
 }
 
 html,
@@ -152,12 +126,12 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* overflow-x: clip prevents horizontal scrollbars WITHOUT breaking position: sticky */
   overflow-x: clip;
   transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   html,
   body {
     scroll-behavior: auto;
@@ -166,50 +140,75 @@ body {
 }
 
 ::selection {
-  background-color: rgba(212, 125, 97, 0.24);
-  color: #34352f;
+  background-color: rgba(192, 128, 69, 0.26);
+  color: #2b211c;
 }
 
 [data-theme="dark"] ::selection {
-  background-color: rgba(217, 155, 82, 0.32);
-  color: #faf6f1;
+  background-color: rgba(192, 128, 69, 0.36);
+  color: #f2e9dc;
 }
 
 /* ============================================================================
-   EDITORIAL MULTI-HUE SECTION BACKGROUNDS (Zero Flat Lifeless Canvases)
+   TYPOGRAPHY SCALE: 124px Headlines / 30px Body / 26px Labels (Clamp-Scaled)
    ============================================================================ */
+.dusk-headline {
+  font-family: var(--font-playfair), "Playfair Display", Georgia, serif;
+  font-size: clamp(2.75rem, 6.4vw, 7.75rem);
+  /* 124px desktop target */
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
 
-/* Primary editorial canvas: paper white + warm cream with soft terracotta, blush & aqua light */
+/* Primary editorial canvas: paper white + warm cream with soft terracotta, blush & aqua light + subtle dot texture */
 .antlers-organic-canvas {
-  background-color: #ffffff;
+  background-color: #f8f5ef;
   color: #34352f;
   background-image:
-    radial-gradient(ellipse 68% 48% at 10% 8%, rgba(250, 240, 240, 0.85), transparent 60%),
-    radial-gradient(ellipse 64% 46% at 90% 16%, rgba(236, 245, 246, 0.8), transparent 58%),
-    radial-gradient(ellipse 75% 50% at 50% 96%, rgba(246, 240, 230, 0.85), transparent 66%),
-    linear-gradient(180deg, #ffffff 0%, #f8f5ef 52%, #ffffff 100%);
+    radial-gradient(ellipse 68% 48% at 10% 8%, rgba(250, 240, 240, 0.9), transparent 60%),
+    radial-gradient(ellipse 64% 46% at 90% 16%, rgba(236, 245, 246, 0.88), transparent 58%),
+    radial-gradient(ellipse 75% 50% at 50% 96%, rgba(246, 240, 230, 0.92), transparent 66%),
+    radial-gradient(rgba(52, 53, 47, 0.055) 1px, transparent 1px),
+    linear-gradient(180deg, #faf7f2 0%, #f6f0e6 52%, #f8f5ef 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 100% 100%;
 }
 
 [data-theme="dark"] .antlers-organic-canvas {
   background-color: #120f0d;
   color: #faf6f1;
   background-image:
-    radial-gradient(ellipse 65% 45% at 16% 12%, rgba(217, 155, 82, 0.08), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 86% 24%, rgba(168, 121, 71, 0.06), transparent 58%),
-    linear-gradient(180deg, #120f0d 0%, #16110e 52%, #120f0d 100%);
+    radial-gradient(ellipse 65% 45% at 16% 12%, rgba(217, 155, 82, 0.13), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 86% 24%, rgba(168, 121, 71, 0.1), transparent 58%),
+    radial-gradient(ellipse 55% 42% at 50% 85%, rgba(217, 155, 82, 0.07), transparent 60%),
+    radial-gradient(rgba(250, 246, 241, 0.045) 1px, transparent 1px),
+    linear-gradient(180deg, #120f0d 0%, #1a1411 52%, #120f0d 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 100% 100%;
 }
 
-/* Warm Linen & Sunlit Terracotta Band */
+/* ============================================================================
+   60-30-10 WARM PARCHMENT / DEEP ESPRESSO / BURNT AMBER INTERNAL CANVASES
+   ============================================================================ */
+.antlers-organic-canvas,
+.antlers-aqua-band,
+.antlers-sage-band,
+.antlers-linen-band,
 .antlers-ivory-band,
-.antlers-linen-band {
-  background-color: #f6f0e6;
-  color: #34352f;
+.antlers-blush-band,
+.antlers-gold-band,
+.antlers-lavender-band {
+  background-color: #f2e9dc;
+  color: #2b211c;
   background-image:
-    radial-gradient(circle at 14% 20%, rgba(212, 125, 97, 0.14), transparent 46%),
-    radial-gradient(circle at 86% 80%, rgba(216, 180, 92, 0.16), transparent 50%),
-    linear-gradient(180deg, #f8f5ef 0%, #f6f0e6 50%, #f8f5ef 100%);
+    radial-gradient(ellipse 68% 48% at 12% 8%, rgba(250, 246, 240, 0.95), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 88% 18%, rgba(192, 128, 69, 0.09), transparent 58%),
+    linear-gradient(180deg, #faf6f0 0%, #f2e9dc 52%, #f2e9dc 100%);
 }
 
+[data-theme="dark"] .antlers-organic-canvas,
+[data-theme="dark"] .antlers-aqua-band,
+[data-theme="dark"] .antlers-sage-band,
+[data-theme="dark"] .antlers-linen-band,
 [data-theme="dark"] .antlers-ivory-band,
 [data-theme="dark"] .antlers-linen-band {
   background-color: #16110e;
@@ -257,15 +256,23 @@ body {
   background-color: #f3eff9;
   color: #34352f;
   background-image:
-    radial-gradient(ellipse 62% 52% at 20% 18%, rgba(184, 168, 210, 0.3), transparent 60%),
-    radial-gradient(ellipse 58% 48% at 84% 78%, rgba(217, 167, 168, 0.24), transparent 58%),
+    radial-gradient(ellipse 62% 52% at 18% 16%, rgba(184, 168, 210, 0.38), transparent 60%),
+    radial-gradient(ellipse 58% 48% at 84% 78%, rgba(217, 167, 168, 0.32), transparent 58%),
+    radial-gradient(rgba(107, 85, 142, 0.06) 1px, transparent 1px),
     linear-gradient(180deg, #f9f7fc 0%, #f3eff9 52%, #faf0f0 100%);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
 }
 
 [data-theme="dark"] .antlers-lavender-band {
   background-color: #0d1024;
   color: #fdf8f0;
-  background-image: none;
+  background-image:
+    radial-gradient(ellipse 62% 48% at 16% 14%, rgba(232, 197, 116, 0.12), transparent 58%),
+    radial-gradient(ellipse 58% 46% at 84% 30%, rgba(168, 36, 59, 0.16), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 45% 88%, rgba(107, 85, 142, 0.18), transparent 60%),
+    radial-gradient(rgba(245, 223, 176, 0.06) 1px, transparent 1px),
+    linear-gradient(180deg, #0b0d1f 0%, #14122b 52%, #120f0d 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 100% 100%;
 }
 
 /* Harvest Gold Celebratory Events Band */
@@ -273,15 +280,22 @@ body {
   background-color: #fbf5e4;
   color: #34352f;
   background-image:
-    radial-gradient(ellipse 62% 50% at 18% 16%, rgba(216, 180, 92, 0.24), transparent 60%),
-    radial-gradient(ellipse 56% 48% at 86% 80%, rgba(212, 125, 97, 0.16), transparent 58%),
+    radial-gradient(ellipse 62% 50% at 18% 16%, rgba(216, 180, 92, 0.3), transparent 60%),
+    radial-gradient(ellipse 56% 48% at 86% 80%, rgba(212, 125, 97, 0.2), transparent 58%),
+    radial-gradient(rgba(145, 109, 31, 0.06) 1px, transparent 1px),
     linear-gradient(180deg, #fdfaf0 0%, #fbf5e4 52%, #f8f5ef 100%);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
 }
 
 [data-theme="dark"] .antlers-gold-band {
   background-color: #16110e;
   color: #faf6f1;
-  background-image: linear-gradient(180deg, #16110e 0%, #120f0d 100%);
+  background-image:
+    radial-gradient(ellipse 62% 48% at 18% 16%, rgba(217, 155, 82, 0.14), transparent 58%),
+    radial-gradient(ellipse 58% 45% at 82% 76%, rgba(168, 121, 71, 0.11), transparent 58%),
+    radial-gradient(rgba(250, 246, 241, 0.045) 1px, transparent 1px),
+    linear-gradient(180deg, #16110e 0%, #1d1612 52%, #120f0d 100%);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
 }
 
 /* Botanical Sage Nature & Borrowing Band */
@@ -302,29 +316,25 @@ body {
 
 /* Subtle architectural grid + multi-hue organic wash for auth & workspace views */
 .antlers-grid-bg {
-  background-color: #f8f5ef;
-  color: #34352f;
+  background-color: #f2e9dc;
+  color: #2b211c;
   background-image:
-    radial-gradient(circle at 16% 18%, rgba(217, 167, 168, 0.34), transparent 48%),
-    radial-gradient(circle at 86% 16%, rgba(142, 187, 192, 0.3), transparent 46%),
-    radial-gradient(circle at 52% 92%, rgba(216, 180, 92, 0.24), transparent 50%),
-    linear-gradient(to right, rgba(52, 53, 47, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(52, 53, 47, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+    radial-gradient(circle at 18% 18%, rgba(192, 128, 69, 0.14), transparent 46%),
+    linear-gradient(to right, rgba(43, 33, 28, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(43, 33, 28, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
 }
 
 [data-theme="dark"] .antlers-grid-bg {
-  background-color: #120f0d;
-  color: #faf6f1;
+  background-color: #1b1410;
+  color: #f2e9dc;
   background-image:
-    radial-gradient(circle at 20% 20%, rgba(217, 155, 82, 0.12), transparent 44%),
-    radial-gradient(circle at 80% 10%, rgba(168, 121, 71, 0.08), transparent 40%),
-    linear-gradient(to right, rgba(245, 239, 233, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(245, 239, 233, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+    radial-gradient(circle at 20% 20%, rgba(192, 128, 69, 0.14), transparent 44%),
+    linear-gradient(to right, rgba(242, 233, 220, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 233, 220, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
 }
 
-/* Selective frosted glassmorphism with solid fallback when backdrop-filter is unsupported */
 .glass-panel {
   background: var(--antlers-glass-fallback);
   border: 1px solid var(--antlers-glass-border);
@@ -334,12 +344,11 @@ body {
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .glass-panel {
     background: var(--antlers-glass-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 }
 
-/* Elevated natural card surface */
 .antlers-card {
   background-color: var(--antlers-surface);
   border: 1px solid var(--antlers-border);
@@ -348,167 +357,165 @@ body {
 
 /* ============================================================================
    WORKSPACE DUAL-THEME LAYER (Dashboards, Items, Borrows, Swaps, Admin)
-   Light Mode V2: Soft Cream & Warm Linen canvas with multi-hue pastel lighting
-   Dark Mode:     Preserved Antlers dark espresso & burnished amber workspace
    ============================================================================ */
 .antlers-workspace {
-  background-color: #f8f5ef;
-  color: #34352f;
+  background-color: #f2e9dc;
+  color: #2b211c;
   background-image:
-    radial-gradient(ellipse 62% 42% at 8% 4%, rgba(250, 240, 240, 0.78), transparent 56%),
-    radial-gradient(ellipse 56% 40% at 92% 10%, rgba(236, 245, 246, 0.72), transparent 54%),
-    radial-gradient(ellipse 60% 42% at 50% 96%, rgba(251, 245, 228, 0.65), transparent 60%),
-    linear-gradient(180deg, #f8f5ef 0%, #f6f0e6 52%, #f8f5ef 100%);
+    radial-gradient(ellipse 60% 42% at 10% 4%, rgba(250, 246, 240, 0.9), transparent 56%),
+    radial-gradient(ellipse 56% 40% at 90% 10%, rgba(192, 128, 69, 0.09), transparent 54%),
+    linear-gradient(180deg, #faf6f0 0%, #f2e9dc 52%, #f2e9dc 100%);
 }
 
 [data-theme="dark"] .antlers-workspace {
-  background-color: #120f0d;
-  color: #faf6f1;
+  background-color: #1b1410;
+  color: #f2e9dc;
   background-image:
-    radial-gradient(ellipse 65% 45% at 10% 4%, rgba(217, 155, 82, 0.08), transparent 58%),
-    radial-gradient(ellipse 55% 40% at 90% 14%, rgba(126, 163, 132, 0.05), transparent 55%),
-    linear-gradient(180deg, #120f0d 0%, #16110e 52%, #120f0d 100%);
+    radial-gradient(ellipse 65% 45% at 10% 4%, rgba(192, 128, 69, 0.1), transparent 58%),
+    linear-gradient(180deg, #1b1410 0%, #231a16 52%, #1b1410 100%);
+}
+
+/* Harmonize workspace surfaces into Warm Parchment, Deep Espresso & Burnt Amber */
+.antlers-workspace .bg-\[\#fceee9\],
+.antlers-workspace .bg-\[\#FCEEE9\],
+.antlers-workspace .bg-\[\#faf0f0\],
+.antlers-workspace .bg-\[\#FAF0F0\],
+.antlers-workspace .bg-\[\#f3eff9\],
+.antlers-workspace .bg-\[\#F3EFF9\],
+.antlers-workspace .bg-\[\#ecf5f6\],
+.antlers-workspace .bg-\[\#ECF5F6\],
+.antlers-workspace .bg-\[\#fbf5e4\],
+.antlers-workspace .bg-\[\#FBF5E4\],
+.antlers-workspace .bg-\[\#eff4eb\],
+.antlers-workspace .bg-\[\#EFF4EB\] {
+  background-color: #faf6f0;
+}
+
+.antlers-workspace .border-\[\#f0cbbf\],
+.antlers-workspace .border-\[\#F0CBBF\],
+.antlers-workspace .border-\[\#edd1d2\],
+.antlers-workspace .border-\[\#EDD1D2\],
+.antlers-workspace .border-\[\#ddd3ee\],
+.antlers-workspace .border-\[\#DDD3EE\],
+.antlers-workspace .border-\[\#cbe2e5\],
+.antlers-workspace .border-\[\#CBE2E5\],
+.antlers-workspace .border-\[\#efe0b6\],
+.antlers-workspace .border-\[\#EFE0B6\],
+.antlers-workspace .border-\[\#d4dfcc\],
+.antlers-workspace .border-\[\#D4DFCC\] {
+  border-color: rgba(43, 33, 28, 0.15);
+}
+
+.antlers-workspace .text-\[\#6b558e\],
+.antlers-workspace .text-\[\#6B558E\],
+.antlers-workspace .text-\[\#356f76\],
+.antlers-workspace .text-\[\#356F76\],
+.antlers-workspace .text-\[\#9c5b60\],
+.antlers-workspace .text-\[\#9C5B60\],
+.antlers-workspace .text-\[\#435739\],
+.antlers-workspace .text-\[\#916d1f\],
+.antlers-workspace .text-\[\#916D1F\],
+.antlers-workspace .text-\[\#b85d42\],
+.antlers-workspace .text-\[\#B85D42\] {
+  color: #a86b34;
 }
 
 [data-theme="dark"] .antlers-workspace .bg-white {
-  background-color: #1a1411;
+  background-color: #231a16;
 }
+
 [data-theme="dark"] .antlers-workspace .bg-\[\#f7f4ef\],
 [data-theme="dark"] .antlers-workspace .bg-\[\#faf7f2\],
 [data-theme="dark"] .antlers-workspace .bg-\[\#f8f5ef\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#f6f0e6\] {
-  background-color: #120f0d;
+[data-theme="dark"] .antlers-workspace .bg-\[\#f6f0e6\],
+[data-theme="dark"] .antlers-workspace .bg-\[\#f2e9dc\] {
+  background-color: #1b1410;
 }
+
 [data-theme="dark"] .antlers-workspace .bg-\[\#faf8f4\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#faf8f4\]\/70,
 [data-theme="dark"] .antlers-workspace .bg-\[\#fbf9f5\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#f9f7f3\],
+[data-theme="dark"] .antlers-workspace .bg-\[\#faf6f0\],
 [data-theme="dark"] .antlers-workspace .bg-\[\#efebe3\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#ece6dc\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#f1f7f3\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#f8f6f2\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#fceee9\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#FCEEE9\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#faf0f0\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#FAF0F0\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#f3eff9\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#F3EFF9\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#ecf5f6\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#ECF5F6\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#fbf5e4\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#FBF5E4\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#eff4eb\],
-[data-theme="dark"] .antlers-workspace .bg-\[\#EFF4EB\] {
-  background-color: #1a1411;
+[data-theme="dark"] .antlers-workspace .bg-\[\#ece6dc\] {
+  background-color: #2b211c;
 }
-[data-theme="dark"] .antlers-workspace .bg-\[\#e7f0ea\] {
-  background-color: rgba(126, 163, 132, 0.16);
-}
-[data-theme="dark"] .antlers-workspace .bg-\[\#fcf3e6\] {
-  background-color: rgba(217, 155, 82, 0.16);
-}
-[data-theme="dark"] .antlers-workspace .bg-\[\#fbeee9\] {
-  background-color: rgba(201, 106, 82, 0.16);
-}
-[data-theme="dark"] .antlers-workspace .border-\[\#e5dfd4\],
-[data-theme="dark"] .antlers-workspace .border-\[\#dfd8cc\],
-[data-theme="dark"] .antlers-workspace .border-\[\#efeae1\],
-[data-theme="dark"] .antlers-workspace .border-\[\#e7dfd3\],
-[data-theme="dark"] .antlers-workspace .border-\[\#dfd5c7\],
-[data-theme="dark"] .antlers-workspace .border-\[\#e8dfd1\],
-[data-theme="dark"] .antlers-workspace .border-\[\#E8DFD1\],
-[data-theme="dark"] .antlers-workspace .border-\[\#f0cbbf\],
-[data-theme="dark"] .antlers-workspace .border-\[\#F0CBBF\],
-[data-theme="dark"] .antlers-workspace .border-\[\#edd1d2\],
-[data-theme="dark"] .antlers-workspace .border-\[\#EDD1D2\],
-[data-theme="dark"] .antlers-workspace .border-\[\#ddd3ee\],
-[data-theme="dark"] .antlers-workspace .border-\[\#DDD3EE\],
-[data-theme="dark"] .antlers-workspace .border-\[\#cbe2e5\],
-[data-theme="dark"] .antlers-workspace .border-\[\#CBE2E5\],
-[data-theme="dark"] .antlers-workspace .border-\[\#efe0b6\],
-[data-theme="dark"] .antlers-workspace .border-\[\#EFE0B6\],
-[data-theme="dark"] .antlers-workspace .border-\[\#d4dfcc\],
-[data-theme="dark"] .antlers-workspace .border-\[\#D4DFCC\] {
-  border-color: rgba(245, 239, 233, 0.12);
-}
-[data-theme="dark"] .antlers-workspace .border-\[\#c4d9cb\] {
-  border-color: rgba(126, 163, 132, 0.35);
-}
-[data-theme="dark"] .antlers-workspace .border-\[\#edd3ad\] {
-  border-color: rgba(217, 155, 82, 0.35);
-}
-[data-theme="dark"] .antlers-workspace .border-\[\#efc9bd\] {
-  border-color: rgba(201, 106, 82, 0.35);
-}
+
+
 [data-theme="dark"] .antlers-workspace .text-\[\#1a1d1a\],
-[data-theme="dark"] .antlers-workspace .text-\[\#1f1a16\],
-[data-theme="dark"] .antlers-workspace .text-\[\#2e261f\],
-[data-theme="dark"] .antlers-workspace .text-\[\#2c2520\],
-[data-theme="dark"] .antlers-workspace .text-\[\#34352f\] {
-  color: #faf6f1;
+[data-theme="dark"] .antlers-workspace .text-\[\#29332d\],
+[data-theme="dark"] .antlers-workspace .text-\[\#34352f\],
+[data-theme="dark"] .antlers-workspace .text-\[\#2b211c\] {
+  color: #f2e9dc;
 }
+
 [data-theme="dark"] .antlers-workspace .text-\[\#5d615c\],
 [data-theme="dark"] .antlers-workspace .text-\[\#636059\],
-[data-theme="dark"] .antlers-workspace .text-\[\#5c534a\],
-[data-theme="dark"] .antlers-workspace .text-\[\#4a4138\],
-[data-theme="dark"] .antlers-workspace .text-\[\#63625a\] {
-  color: #cfc3b6;
+[data-theme="dark"] .antlers-workspace .text-\[\#5c4a40\] {
+  color: #d4c3b0;
 }
-[data-theme="dark"] .antlers-workspace .text-\[\#8a867e\],
-[data-theme="dark"] .antlers-workspace .text-\[\#7c5c3d\],
-[data-theme="dark"] .antlers-workspace .text-\[\#7d7b72\] {
-  color: #a6988a;
-}
-[data-theme="dark"] .antlers-workspace .text-\[\#2f523e\],
-[data-theme="dark"] .antlers-workspace .text-\[\#264734\],
-[data-theme="dark"] .antlers-workspace .text-\[\#24382c\],
-[data-theme="dark"] .antlers-workspace .text-\[\#435739\] {
-  color: #9ec4a4;
-}
-[data-theme="dark"] .antlers-workspace .text-\[\#b85d42\],
-[data-theme="dark"] .antlers-workspace .text-\[\#B85D42\],
-[data-theme="dark"] .antlers-workspace .text-\[\#916d1f\],
-[data-theme="dark"] .antlers-workspace .text-\[\#916D1F\],
-[data-theme="dark"] .antlers-workspace .text-\[\#8f5b20\] {
-  color: #ecc086;
-}
-[data-theme="dark"] .antlers-workspace .text-\[\#356f76\],
-[data-theme="dark"] .antlers-workspace .text-\[\#356F76\] {
-  color: #9dd0d6;
-}
-[data-theme="dark"] .antlers-workspace .text-\[\#6b558e\],
-[data-theme="dark"] .antlers-workspace .text-\[\#6B558E\] {
-  color: #cbbbe6;
-}
-[data-theme="dark"] .antlers-workspace .text-\[\#9c5b60\],
-[data-theme="dark"] .antlers-workspace .text-\[\#9C5B60\],
-[data-theme="dark"] .antlers-workspace .text-\[\#9b3d2a\] {
-  color: #f0b4a4;
-}
+
 [data-theme="dark"] .antlers-workspace input,
 [data-theme="dark"] .antlers-workspace select,
 [data-theme="dark"] .antlers-workspace textarea {
-  background-color: #221914;
-  border-color: rgba(245, 239, 233, 0.16);
-  color: #faf6f1;
+  background-color: #2b211c;
+  border-color: rgba(242, 233, 220, 0.2);
+  color: #f2e9dc;
 }
 
-/* Focus visibility for keyboard accessibility */
+
+/* ============================================================================
+   MICRO-INTERACTIONS: Smooth Hover, Press, Focus & Success States
+   ============================================================================ */
+.antlers-btn-interactive {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
+}
+
+.antlers-btn-interactive:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.antlers-btn-interactive:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+
+@keyframes antlersSuccessPop {
+  0% {
+    transform: scale(0.96);
+  }
+
+  50% {
+    transform: scale(1.03);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.antlers-btn-success {
+  animation: antlersSuccessPop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
 :focus-visible {
-  outline: 2px solid var(--antlers-accent);
+  outline: 2px solid #c08045;
   outline-offset: 2px;
 }
 
-/* Clean horizontal scrolling for mobile tab strips and filter bars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* Mobile touch ergonomics: eliminate 300ms tap delay & prevent iOS Safari zoom on inputs */
 button,
 a,
 [role="button"] {
@@ -516,6 +523,7 @@ a,
 }
 
 @media (max-width: 639px) {
+
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
   select,
   textarea {
