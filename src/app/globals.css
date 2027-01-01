@@ -502,6 +502,34 @@ body {
 }
 
 
+/* ============================================================================
+   LIVING EDITORIAL DASHBOARD SURFACE (User & Admin Dashboards)
+   Core Palette: Warm Parchment #F2E9DC · Deep Espresso #2B211C · Burnt Amber #C08045
+   ============================================================================ */
+.antlers-editorial-dashboard {
+  background-color: #f2e9dc;
+  color: #2b211c;
+  background-image:
+    radial-gradient(ellipse 68% 44% at 8% 4%, rgba(251, 247, 240, 0.92), transparent 58%),
+    radial-gradient(ellipse 56% 42% at 92% 8%, rgba(192, 128, 69, 0.14), transparent 56%),
+    radial-gradient(ellipse 64% 48% at 50% 96%, rgba(214, 160, 102, 0.14), transparent 64%),
+    radial-gradient(rgba(43, 33, 28, 0.045) 1px, transparent 1px),
+    linear-gradient(180deg, #f4ece0 0%, #f2e9dc 55%, #ede1d0 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+}
+
+[data-theme="dark"] .antlers-editorial-dashboard {
+  background-color: #15100d;
+  color: #f2e9dc;
+  background-image:
+    radial-gradient(ellipse 64% 44% at 10% 4%, rgba(192, 128, 69, 0.13), transparent 58%),
+    radial-gradient(ellipse 58% 42% at 90% 14%, rgba(166, 84, 58, 0.09), transparent 56%),
+    radial-gradient(ellipse 62% 45% at 50% 96%, rgba(43, 33, 28, 0.55), transparent 62%),
+    radial-gradient(rgba(242, 233, 220, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, #15100d 0%, #1b1410 55%, #130e0b 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+}
+
 :focus-visible {
   outline: 2px solid #c08045;
   outline-offset: 2px;

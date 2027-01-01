@@ -24,7 +24,7 @@ export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProp
         aria-label={label}
         title={label}
         data-testid="theme-toggle"
-        className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E8DFD1] bg-white/88 text-[#B85D42] shadow-xs backdrop-blur-md transition-all duration-200 hover:border-[#D47D61] hover:bg-[#FCEEE9] dark:border-[#faf6f1]/18 dark:bg-[#1a1411]/80 dark:text-[#ecc086] dark:hover:border-[#d99b52]/55 dark:hover:bg-[#261d17] ${className}`}
+        className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DFD2C0] bg-[#FBF7F0]/90 text-[#C08045] shadow-xs backdrop-blur-md transition-all duration-200 hover:border-[#C08045] hover:bg-white active:scale-95 dark:border-[#F2E9DC]/18 dark:bg-[#1F1713]/85 dark:text-[#E5AA6B] dark:hover:border-[#C08045]/60 dark:hover:bg-[#2B211C] ${className}`}
       >
         {isDark ? (
           <Sun className="h-4 w-4 transition-transform duration-200" aria-hidden="true" />
@@ -41,17 +41,17 @@ export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProp
       onClick={toggleTheme}
       aria-label={label}
       data-testid="theme-toggle"
-      className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl border border-[#29332D]/12 bg-[#F8F8F2] px-3 py-2 text-xs font-semibold text-[#29332D] transition-all duration-200 hover:border-[#244B38]/35 hover:bg-[#E9F1E7] dark:border-[#faf6f1]/12 dark:bg-[#faf6f1]/[0.04] dark:text-[#e9dfd6] dark:hover:border-[#d99b52]/40 dark:hover:bg-[#faf6f1]/[0.08] ${className}`}
+      className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl border border-[#4A3930] bg-[#362820] px-3 py-2 text-xs font-semibold text-[#F2E9DC] transition-all duration-200 hover:border-[#C08045]/55 hover:bg-[#42332B] active:scale-[0.98] dark:border-[#F2E9DC]/12 dark:bg-[#F2E9DC]/[0.05] dark:text-[#F2E9DC] dark:hover:border-[#C08045]/45 dark:hover:bg-[#F2E9DC]/[0.09] ${className}`}
     >
       <span className="inline-flex items-center gap-2">
         {isDark ? (
-          <Sun className="h-3.5 w-3.5 text-[#ecc086]" aria-hidden="true" />
+          <Sun className="h-4 w-4 text-[#E5AA6B]" aria-hidden="true" />
         ) : (
-          <Moon className="h-3.5 w-3.5 text-[#244B38]" aria-hidden="true" />
+          <Moon className="h-4 w-4 text-[#E5AA6B]" aria-hidden="true" />
         )}
         <span>{isDark ? "Light Mode" : "Dark Mode"}</span>
       </span>
-      <span className="rounded-full border border-[#29332D]/10 bg-white px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#5B665E] dark:border-[#faf6f1]/12 dark:bg-[#120f0d] dark:text-[#a6988a]">
+      <span className="rounded-full border border-[#5A463B] bg-[#2B211C] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#D5C6B5] dark:border-[#F2E9DC]/15 dark:bg-[#15100D] dark:text-[#CBBBA8]">
         {isDark ? "Off" : "On"}
       </span>
     </button>

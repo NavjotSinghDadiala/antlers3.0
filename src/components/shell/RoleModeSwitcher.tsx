@@ -66,10 +66,10 @@ export function RoleModeSwitcher({
         aria-label={
           isAdminMode ? "Switch to User Mode" : "Switch to Admin Mode"
         }
-        className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors ${
+        className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border transition-colors ${
           isAdminMode
-            ? "border-[#244B38]/35 bg-[#E9F1E7] text-[#244B38] hover:bg-[#DCE8D8] dark:border-[#7ea384]/50 dark:bg-[#3f624d]/30 dark:text-[#c4e0c9] dark:hover:bg-[#3f624d]/45"
-            : "border-[#A9BCA0]/60 bg-white text-[#244B38] hover:bg-[#E9F1E7] dark:border-[#d99b52]/40 dark:bg-[#d99b52]/15 dark:text-[#ecc086] dark:hover:bg-[#d99b52]/25"
+            ? "border-[#C08045]/60 bg-[#C08045]/20 text-[#F2E9DC] hover:bg-[#C08045]/30"
+            : "border-[#4A3930] bg-[#362820] text-[#E5AA6B] hover:bg-[#42332B]"
         }`}
       >
         {isAdminMode ? (
@@ -89,18 +89,20 @@ export function RoleModeSwitcher({
       aria-label="Workspace Mode Switcher"
       className={
         isPill
-          ? "inline-flex items-center rounded-full border border-[#E8E8DF] bg-[#F3F3E9] p-1 dark:border-[#faf6f1]/12 dark:bg-[#16110e]"
-          : "grid grid-cols-2 rounded-xl border border-[#E8E8DF] bg-[#F3F3E9] p-1 dark:border-[#faf6f1]/12 dark:bg-[#0f1210]"
+          ? "inline-flex items-center rounded-full border border-[#DFD2C0] bg-[#F2E9DC] p-1 dark:border-[#F2E9DC]/12 dark:bg-[#1B1410]"
+          : "grid grid-cols-2 rounded-xl border border-[#4A3930] bg-[#211814] p-1 dark:border-[#F2E9DC]/12 dark:bg-[#140E0B]"
       }
     >
       <button
         type="button"
         aria-pressed={!isAdminMode}
         onClick={() => handleSelectMode("user")}
-        className={`relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+        className={`relative inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
           !isAdminMode
-            ? "text-[#29332D] dark:text-[#120f0d]"
-            : "text-[#5B665E] hover:text-[#29332D] dark:text-[#a6b0a8] dark:hover:text-[#faf6f1]"
+            ? "text-[#2B211C]"
+            : isPill
+              ? "text-[#6E5C4F] hover:text-[#2B211C] dark:text-[#CBBBA8] dark:hover:text-[#F2E9DC]"
+              : "text-[#CBBBA8] hover:text-[#F2E9DC]"
         }`}
       >
         {!isAdminMode ? (
@@ -111,8 +113,8 @@ export function RoleModeSwitcher({
             }
             className={
               isPill
-                ? "absolute inset-0 rounded-full bg-[#FFFFFF] shadow-xs dark:!bg-[#ecc086]"
-                : "absolute inset-0 rounded-lg bg-[#FFFFFF] shadow-xs dark:!bg-[#ecc086]"
+                ? "absolute inset-0 rounded-full bg-[#FBF7F0] shadow-xs dark:!bg-[#C08045]"
+                : "absolute inset-0 rounded-lg bg-[#F2E9DC] shadow-xs"
             }
           />
         ) : null}
@@ -124,10 +126,12 @@ export function RoleModeSwitcher({
         type="button"
         aria-pressed={isAdminMode}
         onClick={() => handleSelectMode("admin")}
-        className={`relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+        className={`relative inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
           isAdminMode
-            ? "text-white"
-            : "text-[#5B665E] hover:text-[#29332D] dark:text-[#a6b0a8] dark:hover:text-[#faf6f1]"
+            ? "text-[#F2E9DC]"
+            : isPill
+              ? "text-[#6E5C4F] hover:text-[#2B211C] dark:text-[#CBBBA8] dark:hover:text-[#F2E9DC]"
+              : "text-[#CBBBA8] hover:text-[#F2E9DC]"
         }`}
       >
         {isAdminMode ? (
@@ -138,8 +142,8 @@ export function RoleModeSwitcher({
             }
             className={
               isPill
-                ? "absolute inset-0 rounded-full bg-[#244B38] shadow-xs dark:bg-[#3f624d]"
-                : "absolute inset-0 rounded-lg bg-[#244B38] shadow-xs dark:bg-[#3f624d]"
+                ? "absolute inset-0 rounded-full bg-[#2B211C] shadow-xs dark:bg-[#C08045]"
+                : "absolute inset-0 rounded-lg bg-[#C08045] shadow-xs"
             }
           />
         ) : null}

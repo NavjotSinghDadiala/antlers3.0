@@ -1,18 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import {
   AlertTriangle,
+  ArrowRight,
   Calendar,
   CheckCircle2,
   CheckSquare,
+  Gift,
   Plus,
   ShieldCheck,
   Users,
   XCircle,
 } from "lucide-react";
+import { AnimatedCounter } from "@/components/dashboard/editorial/AnimatedCounter";
+import { EditorialBotanicalAccent } from "@/components/dashboard/editorial/EditorialBotanicalAccent";
+import { EditorialDonutChart } from "@/components/dashboard/editorial/EditorialDonutChart";
+import { EditorialProgressRing } from "@/components/dashboard/editorial/EditorialProgressRing";
 import { RoleModeSwitcher } from "@/components/shell/RoleModeSwitcher";
 import { SignOutButton } from "@/features/authentication/components/SignOutButton";
 import type {
@@ -47,21 +60,58 @@ export function AdminDashboardView({
 }: AdminDashboardViewProps) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
 
   const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
 
   // Sync active tab when navigating between /admin?tab=... links from the sidebar
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
-  const [itemFilter, setItemFilter] = useState<"ALL" | "PENDING" | "APPROVED" | "REJECTED">("PENDING");
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const sync = () => setIsCompactViewport(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  // Subtle parallax on desktop only — disabled on mobile/tablet for smooth touch scrolling
+  const disableParallax = Boolean(prefersReducedMotion) || isCompactViewport;
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroBgY = useTransform(
+    heroScroll,
+    [0, 1],
+    disableParallax ? [0, 0] : [0, 24]
+  );
+  const heroBgScale = useTransform(
+    heroScroll,
+    [0, 1],
+    disableParallax ? [1, 1] : [1, 1.05]
+  );
+
+  const [itemFilter, setItemFilter] = useState<
+    "ALL" | "PENDING" | "APPROVED" | "REJECTED"
+  >("PENDING");
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{
+    tone: "success" | "error";
+    text: string;
+  } | null>(null);
 
   // Confirmation modal state for sensitive/destructive actions
   const [pendingAction, setPendingAction] = useState<
     | { type: "moderate"; item: SharedItem; decision: "APPROVE" | "REJECT" }
-    | { type: "userStatus"; user: AdminUserSummary; status: "ACTIVE" | "SUSPENDED" | "BANNED" }
+    | {
+        type: "userStatus";
+        user: AdminUserSummary;
+        status: "ACTIVE" | "SUSPENDED" | "BANNED";
+      }
     | null
   >(null);
   const [rejectionReason, setRejectionReason] = useState("");
@@ -140,10 +190,26 @@ export function AdminDashboardView({
 
   const pendingItems = data.items.filter((i) => i.status === "PENDING");
   const approvedItems = data.items.filter((i) => i.status === "APPROVED");
+  const rejectedItems = data.items.filter((i) => i.status === "REJECTED");
   const filteredItems =
     itemFilter === "ALL"
       ? data.items
       : data.items.filter((i) => i.status === itemFilter);
+
+  const activeUsersCount = data.users.filter((u) => u.status === "ACTIVE").length;
+  const suspendedUsersCount = data.users.filter(
+    (u) => u.status === "SUSPENDED"
+  ).length;
+  const bannedUsersCount = data.users.filter((u) => u.status === "BANNED").length;
+
+  const serviceChecks = [
+    { label: "Firebase Admin & Firestore", ok: data.services.firebaseAdmin },
+    { label: "Cloudinary Media Storage", ok: data.services.cloudinary },
+    { label: "Upstash Redis Cache", ok: data.services.upstashRedis },
+    { label: "Brevo Transactional Email", ok: data.services.brevo },
+  ];
+  const connectedServices = serviceChecks.filter((s) => s.ok).length;
+  const infraPct = Math.round((connectedServices / serviceChecks.length) * 100);
 
   const executePendingAction = async () => {
     if (!pendingAction) return;
@@ -234,6 +300,8 @@ export function AdminDashboardView({
       setEventName("");
       setEventDescription("");
       setEventDay("");
+      setEventLocation("");
+      setEventDeadline("");
       setEventMax("50");
       setFeedback({
         tone: "success",
@@ -251,38 +319,121 @@ export function AdminDashboardView({
   };
 
   return (
-    <div className="antlers-workspace min-h-dvh text-[#29332D] dark:text-[#faf6f1]">
-      {/* Distinct Editorial Admin Console Header (Organic Light / Deep Slate-Charcoal Dark) */}
-      <header className="border-b border-[#E8E8DF] bg-white text-[#29332D] dark:border-[#2a312c] dark:bg-[#171b18] dark:text-[#f8f6f2]">
-        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-10">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A9BCA0] bg-[#E9F1E7] px-3 py-0.5 text-[11px] font-semibold text-[#244B38] dark:border-[#7ea384]/40 dark:bg-[#2f523e]/45 dark:text-[#c4e0c9]">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Admin Mode · Verified Allowlist</span>
-                </span>
-                <span className="text-xs text-[#737D74] dark:text-[#a6b0a8]">{adminEmail}</span>
-              </div>
-              <h1 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold tracking-tight text-[#29332D] dark:text-[#f8f6f2] sm:text-3xl">
-                Antlers Administration
-              </h1>
-              <p className="mt-1 text-xs text-[#5B665E] dark:text-[#a6b0a8]">
-                {adminDisplayName} · Moderation, members, and events.
-              </p>
-            </div>
+    <div className="antlers-editorial-dashboard min-h-dvh text-[#2B211C] dark:text-[#F2E9DC]">
+      <div className="mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-10 lg:pt-8">
+        {/* ================================================================
+            ILLUSTRATED DEEP ESPRESSO STEWARDSHIP HEADER BANNER
+           ================================================================ */}
+        <motion.section
+          ref={heroRef}
+          aria-label="Admin Console Header"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="relative overflow-hidden rounded-[24px] border border-[#42332B] bg-[#2B211C] text-[#F2E9DC] shadow-[0_24px_60px_-20px_rgba(43,33,28,0.45)] dark:border-[#C08045]/25 dark:bg-[#1C1410] sm:rounded-[32px]"
+        >
+          {/* Bespoke hand-painted walnut library studio illustration */}
+          <motion.div
+            style={{ y: heroBgY, scale: heroBgScale }}
+            className="pointer-events-none absolute inset-0 will-change-transform"
+          >
+            <Image
+              src="/assets/dashboard/admin-hero-scene.jpg"
+              alt="Warm walnut Antlers community stewardship library and exchange studio"
+              fill
+              priority
+              sizes="(min-width: 1280px) 1200px, 100vw"
+              className="object-cover object-right opacity-85 dark:opacity-65"
+            />
+          </motion.div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <RoleModeSwitcher tone="light" />
-              <SignOutButton />
+          {/* Deep Espresso left scrim so operational typography is razor sharp */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#231914]/96 via-[#2B211C]/84 to-[#2B211C]/28"
+          />
+
+          <div className="relative z-10 p-5 sm:p-8 lg:p-10">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+              <div className="max-w-xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C08045]/50 bg-[#C08045]/20 px-3 py-0.5 text-[11px] font-semibold text-[#F2D3A8]">
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Admin Mode · Verified Allowlist</span>
+                  </span>
+                  <span className="break-all text-xs text-[#D5C6B5]">
+                    {adminEmail}
+                  </span>
+                </div>
+
+                <h1 className="mt-3 break-words font-[family-name:var(--font-playfair)] text-2xl font-bold tracking-tight text-[#F2E9DC] sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+                  Antlers Administration
+                </h1>
+                <p className="mt-2 text-sm text-[#D5C6B5]">
+                  {adminDisplayName} · Moderation queue, member stewardship,
+                  Swap Events, and Mystery Box operations.
+                </p>
+
+                <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("moderation")}
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-[#C08045] px-5 py-2.5 text-xs font-semibold text-[#15100D] shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#D69658] active:scale-[0.98]"
+                  >
+                    <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      Review Queue ({pendingItems.length})
+                    </span>
+                  </button>
+                  <Link
+                    href="/admin/mystery-box"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#F2E9DC]/25 bg-[#F2E9DC]/10 px-5 py-2.5 text-xs font-semibold text-[#F2E9DC] backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:border-[#C08045] hover:bg-[#F2E9DC]/18 active:scale-[0.98]"
+                  >
+                    <Gift className="h-3.5 w-3.5 text-[#E5AA6B]" aria-hidden="true" />
+                    <span>Mystery Box Console</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-start gap-3 lg:items-end">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <RoleModeSwitcher tone="light" />
+                  <SignOutButton className="border-[#F2E9DC]/25 bg-[#2B211C]/80 text-[#F2E9DC] hover:bg-[#3A2C24]" />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F2E9DC]/18 bg-[#1F1713]/85 px-3.5 py-1.5 text-xs font-semibold text-[#F2E9DC] backdrop-blur-xs">
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        pendingItems.length > 0 ? "bg-[#E5AA6B]" : "bg-[#7E9468]"
+                      }`}
+                    />
+                    <span>
+                      {pendingItems.length > 0
+                        ? `${pendingItems.length} pending review`
+                        : "Queue clear"}
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F2E9DC]/18 bg-[#1F1713]/85 px-3.5 py-1.5 text-xs font-semibold text-[#F2E9DC] backdrop-blur-xs">
+                    <span>
+                      {connectedServices}/{serviceChecks.length} services online
+                    </span>
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
+        </motion.section>
 
-          {/* Admin Section Tabs */}
+        {/* ================================================================
+            SEGMENTED EDITORIAL TAB BAR (Reference 2 inspired)
+           ================================================================ */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <nav
             role="tablist"
             aria-label="Admin Console Sections"
-            className="no-scrollbar mt-7 flex gap-1 overflow-x-auto border-t border-[#E8E8DF] pt-3 dark:border-white/10"
+            className="no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DFD2C0] bg-[#FBF7F0] p-1.5 shadow-[0_8px_24px_-12px_rgba(43,33,28,0.12)] dark:border-[#F2E9DC]/10 dark:bg-[#1F1713]"
           >
             {ADMIN_TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -293,10 +444,10 @@ export function AdminDashboardView({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative shrink-0 cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`relative inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold transition-colors sm:min-h-[40px] sm:py-2 sm:text-sm ${
                     active
-                      ? "text-[#244B38] dark:text-[#f8f6f2]"
-                      : "text-[#5B665E] hover:bg-[#E9F1E7]/70 hover:text-[#244B38] dark:text-[#a6b0a8] dark:hover:bg-white/[0.06] dark:hover:text-[#f8f6f2]"
+                      ? "text-[#F2E9DC] dark:text-[#15100D]"
+                      : "text-[#6E5C4F] hover:text-[#2B211C] dark:text-[#CBBBA8] dark:hover:text-[#F2E9DC]"
                   }`}
                 >
                   {active ? (
@@ -307,25 +458,35 @@ export function AdminDashboardView({
                           ? { duration: 0.1 }
                           : ANTLERS_SIDEBAR_SPRING
                       }
-                      className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#244B38] dark:bg-[#7ea384]"
+                      className="absolute inset-0 rounded-full bg-[#2B211C] shadow-xs dark:bg-[#C08045]"
                     />
                   ) : null}
-                  <span>{tab.label}</span>
+                  <span className="relative z-10">{tab.label}</span>
+                  {tab.id === "moderation" && pendingItems.length > 0 ? (
+                    <span
+                      className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                        active
+                          ? "bg-[#C08045] text-[#15100D] dark:bg-[#2B211C] dark:text-[#F2E9DC]"
+                          : "bg-[#F2E0C8] text-[#8F5820] dark:bg-[#C08045]/25 dark:text-[#E5AA6B]"
+                      }`}
+                    >
+                      {pendingItems.length}
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
           </nav>
         </div>
-      </header>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-10">
+        {/* Live Feedback Banner */}
         {feedback ? (
           <div
             role="status"
-            className={`mb-6 flex items-center justify-between rounded-2xl border px-5 py-3.5 text-sm font-medium ${
+            className={`mt-5 flex items-center justify-between rounded-2xl border px-5 py-3.5 text-sm font-medium ${
               feedback.tone === "success"
-                ? "border-[#c4d9cb] bg-[#e7f0ea] text-[#264734]"
-                : "border-[#efc9bd] bg-[#fbeee9] text-[#9b3d2a]"
+                ? "border-[#BFD0B5] bg-[#EBF2E6] text-[#354B2E] dark:border-[#6D7A56]/40 dark:bg-[#6D7A56]/18 dark:text-[#C8D8B8]"
+                : "border-[#E5BCB0] bg-[#F9EAE4] text-[#963C27] dark:border-[#A6543A]/45 dark:bg-[#A6543A]/20 dark:text-[#F0B4A4]"
             }`}
           >
             <span>{feedback.text}</span>
@@ -339,223 +500,350 @@ export function AdminDashboardView({
           </div>
         ) : null}
 
-        {/* Real Firestore Live Metrics Strip — Multi-Pastel Editorial KPI Cards */}
+        {/* Real Firestore Live Metrics Strip — Warm Editorial KPI Cards */}
         <section
           aria-label="Live Platform Totals"
-          className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4"
+          className="mt-6 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-4"
         >
           {[
             {
               label: "Registered Members",
               value: data.users.length,
               tab: "users" as AdminTab,
-              tint: "border-[#EDD1D2] bg-[#FAF0F0] hover:border-[#D9A7A8]",
-              num: "text-[#9C5B60]",
+              icon: Users,
+              card: "border-[#E8CFC2] bg-[#FAF0EA] hover:border-[#A6543A] dark:border-[#A6543A]/35 dark:bg-[#251A16]",
+              iconBox: "bg-[#F2DFD4] text-[#9A4930] dark:bg-[#A6543A]/25 dark:text-[#F0B8A4]",
+              num: "text-[#8C3F28] dark:text-[#F5C6B5]",
             },
             {
               label: "Pending Moderation",
               value: pendingItems.length,
               tab: "moderation" as AdminTab,
-              tint: "border-[#EFE0B6] bg-[#FBF5E4] hover:border-[#D8B45C]",
-              num: "text-[#916D1F]",
+              icon: CheckSquare,
+              card: "border-[#E5D4BD] bg-[#FAF3E8] hover:border-[#C08045] dark:border-[#C08045]/40 dark:bg-[#261C14]",
+              iconBox: "bg-[#F1E2CC] text-[#945D27] dark:bg-[#C08045]/25 dark:text-[#E8B880]",
+              num: "text-[#86511F] dark:text-[#F0C896]",
             },
             {
               label: "Approved Listings",
               value: approvedItems.length,
               tab: "moderation" as AdminTab,
-              tint: "border-[#D4DFCC] bg-[#EFF4EB] hover:border-[#87977A]",
-              num: "text-[#435739]",
+              icon: CheckCircle2,
+              card: "border-[#D4DBC9] bg-[#F2F4EC] hover:border-[#6D7A56] dark:border-[#6D7A56]/35 dark:bg-[#1E221A]",
+              iconBox: "bg-[#E2E8D8] text-[#465736] dark:bg-[#6D7A56]/25 dark:text-[#C8D8B8]",
+              num: "text-[#354629] dark:text-[#D5E3C8]",
             },
             {
               label: "Swap Events",
               value: data.swapEvents.length,
               tab: "swaps" as AdminTab,
-              tint: "border-[#CBE2E5] bg-[#ECF5F6] hover:border-[#8EBBC0]",
-              num: "text-[#356F76]",
+              icon: Calendar,
+              card: "border-[#DFD2C0] bg-[#F7EFE4] hover:border-[#8C6239] dark:border-[#B5895A]/30 dark:bg-[#211915]",
+              iconBox: "bg-[#EBDEC9] text-[#6E4926] dark:bg-[#B5895A]/22 dark:text-[#E2C29B]",
+              num: "text-[#5C3D1F] dark:text-[#EAD0B0]",
             },
-          ].map((stat) => (
-            <button
-              key={stat.label}
-              type="button"
-              onClick={() => setActiveTab(stat.tab)}
-              className={`cursor-pointer rounded-2xl border p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm ${stat.tint}`}
-            >
-              <p className={`font-[family-name:var(--font-playfair)] text-3xl font-bold ${stat.num}`}>
-                {stat.value}
-              </p>
-              <p className="mt-1 text-xs font-medium text-[#5d615c]">
-                {stat.label}
-              </p>
-            </button>
-          ))}
-        </section>
-
-        {/* TAB 1: OVERVIEW */}
-        {activeTab === "overview" ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs lg:col-span-7">
-              <div className="flex items-center justify-between">
-                <h2 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#1a1d1a]">
-                  Pending Moderation Queue
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("moderation")}
-                  className="cursor-pointer text-xs font-semibold text-[#2f523e] hover:underline"
-                >
-                  Open queue →
-                </button>
-              </div>
-              {pendingItems.length > 0 ? (
-                <div className="mt-4 divide-y divide-[#efeae1]">
-                  {pendingItems.slice(0, 5).map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-3 py-3.5"
-                    >
-                      <div>
-                        <p className="text-sm font-semibold text-[#1a1d1a]">
-                          {item.name}
-                        </p>
-                        <p className="text-xs text-[#5d615c]">
-                          {item.ownerUsername} · {item.location}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPendingAction({ type: "moderate", item, decision: "APPROVE" })
-                          }
-                          className="cursor-pointer rounded-full bg-[#2f523e] px-3 py-1 text-xs font-semibold text-white hover:bg-[#243f30]"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPendingAction({ type: "moderate", item, decision: "REJECT" })
-                          }
-                          className="cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-3 py-1 text-xs font-semibold text-[#9b3d2a] hover:bg-[#f6dfd6]"
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="mt-4 rounded-xl border border-dashed border-[#dfd8cc] bg-[#f9f7f3] p-6 text-center">
-                  <CheckSquare
-                    className="mx-auto h-6 w-6 text-[#2f523e]"
+          ].map((stat, idx) => {
+            const Icon = stat.icon;
+            return (
+              <motion.button
+                key={stat.label}
+                type="button"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: idx * 0.05 }}
+                onClick={() => setActiveTab(stat.tab)}
+                className={`group cursor-pointer rounded-[22px] border p-4 text-left shadow-[0_10px_28px_-16px_rgba(43,33,28,0.16)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_36px_-16px_rgba(43,33,28,0.22)] active:scale-[0.98] sm:rounded-[24px] sm:p-5 ${stat.card}`}
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${stat.iconBox}`}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 text-[#8A7565] opacity-60 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 dark:text-[#CBBBA8] sm:opacity-0"
                     aria-hidden="true"
                   />
-                  <p className="mt-2 text-sm font-semibold text-[#1a1d1a]">
-                    Moderation queue is clear
-                  </p>
-                  <p className="mt-1 text-xs text-[#5d615c]">
-                    New member listings awaiting review will appear here
-                    automatically.
-                  </p>
                 </div>
-              )}
-            </section>
+                <p
+                  className={`mt-4 font-[family-name:var(--font-playfair)] text-3xl font-bold leading-none ${stat.num}`}
+                >
+                  <AnimatedCounter value={stat.value} />
+                </p>
+                <p className="mt-1.5 text-xs font-semibold text-[#5E4D41] dark:text-[#CBBBA8]">
+                  {stat.label}
+                </p>
+              </motion.button>
+            );
+          })}
+        </section>
 
-            <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs lg:col-span-5">
-              <h2 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#1a1d1a]">
-                Infrastructure Status
-              </h2>
-              <p className="mt-1 text-xs text-[#5d615c]">
-                Live server configuration state from `.env`.
-              </p>
-              <ul className="mt-4 space-y-2.5">
-                {[
-                  { label: "Firebase Admin & Firestore", ok: data.services.firebaseAdmin },
-                  { label: "Cloudinary Media Storage", ok: data.services.cloudinary },
-                  { label: "Upstash Redis Cache", ok: data.services.upstashRedis },
-                  { label: "Brevo Transactional Email", ok: data.services.brevo },
-                ].map((svc) => (
-                  <li
-                    key={svc.label}
-                    className="flex items-center justify-between rounded-xl border border-[#efeae1] bg-[#faf8f4] px-4 py-3 text-xs"
+        {/* ================================================================
+            TAB 1: OVERVIEW (Analytics + Priority Queue + Infrastructure)
+           ================================================================ */}
+        {activeTab === "overview" ? (
+          <div className="mt-7 space-y-7">
+            {/* Reference 2 Inspired Operational Donut Row */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <EditorialDonutChart
+                tone="espresso"
+                title="Catalog Moderation Health"
+                subtitle="Live listing distribution across Firestore"
+                centerLabel="listings"
+                segments={[
+                  {
+                    label: "Approved",
+                    value: approvedItems.length,
+                    color: "#7E9468",
+                  },
+                  {
+                    label: "Pending Review",
+                    value: pendingItems.length,
+                    color: "#C08045",
+                  },
+                  {
+                    label: "Rejected",
+                    value: rejectedItems.length,
+                    color: "#B56246",
+                  },
+                ]}
+                footerNote={
+                  pendingItems.length > 0
+                    ? `${pendingItems.length} listing${pendingItems.length === 1 ? "" : "s"} currently awaiting moderator review.`
+                    : "All submitted listings have been reviewed."
+                }
+              />
+
+              <EditorialDonutChart
+                tone="parchment"
+                title="Community Member Standing"
+                subtitle="Real-time account standing across registered users"
+                centerLabel="members"
+                segments={[
+                  {
+                    label: "Active",
+                    value: activeUsersCount,
+                    color: "#6D7A56",
+                  },
+                  {
+                    label: "Suspended",
+                    value: suspendedUsersCount,
+                    color: "#C08045",
+                  },
+                  {
+                    label: "Banned",
+                    value: bannedUsersCount,
+                    color: "#A6543A",
+                  },
+                ]}
+                footerNote="Allowlisted administrators are protected from status suspension."
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <section className="relative overflow-hidden rounded-[28px] border border-[#DFD2C0] bg-[#FBF7F0] p-6 shadow-[0_14px_38px_-16px_rgba(43,33,28,0.12)] dark:border-[#F2E9DC]/10 dark:bg-[#1F1713] lg:col-span-7">
+                <EditorialBotanicalAccent className="absolute -right-6 -top-4 h-28 w-44 opacity-40 dark:opacity-20" />
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C08045]">
+                      Priority Actions
+                    </p>
+                    <h2 className="mt-0.5 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#2B211C] dark:text-[#F2E9DC]">
+                      Pending Moderation Queue
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("moderation")}
+                    className="cursor-pointer text-xs font-semibold text-[#C08045] hover:underline dark:text-[#E5AA6B]"
                   >
-                    <span className="font-medium text-[#1a1d1a]">{svc.label}</span>
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold ${
-                        svc.ok
-                          ? "bg-[#e7f0ea] text-[#264734]"
-                          : "bg-[#fcf3e6] text-[#8f5b20]"
-                      }`}
+                    Open queue →
+                  </button>
+                </div>
+
+                {pendingItems.length > 0 ? (
+                  <div className="relative z-10 mt-5 space-y-2.5">
+                    {pendingItems.slice(0, 5).map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/85 px-4 py-3.5 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-sm font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
+                            {item.name}
+                          </p>
+                          <p className="break-words text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                            {item.ownerUsername} · {item.location}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPendingAction({
+                                type: "moderate",
+                                item,
+                                decision: "APPROVE",
+                              })
+                            }
+                            className="min-h-[44px] cursor-pointer rounded-full bg-[#2B211C] px-4 py-2 text-xs font-semibold text-[#F2E9DC] transition-colors hover:bg-[#3E2F27] dark:bg-[#C08045] dark:text-[#15100D] sm:min-h-[36px] sm:px-3.5 sm:py-1.5"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPendingAction({
+                                type: "moderate",
+                                item,
+                                decision: "REJECT",
+                              })
+                            }
+                            className="min-h-[44px] cursor-pointer rounded-full border border-[#E5BCB0] bg-[#F9EAE4] px-4 py-2 text-xs font-semibold text-[#963C27] hover:bg-[#F3D8CE] dark:border-[#A6543A]/45 dark:bg-[#A6543A]/20 dark:text-[#F0B4A4] sm:min-h-[36px] sm:px-3.5 sm:py-1.5"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="relative z-10 mt-5 rounded-2xl border border-dashed border-[#D6C5B0] bg-[#F5EDE1]/70 p-7 text-center dark:border-[#F2E9DC]/15 dark:bg-[#261D18]/60">
+                    <CheckSquare
+                      className="mx-auto h-7 w-7 text-[#6D7A56]"
+                      aria-hidden="true"
+                    />
+                    <p className="mt-2.5 text-sm font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
+                      Moderation queue is clear
+                    </p>
+                    <p className="mt-1 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                      New member listings awaiting review will appear here
+                      automatically.
+                    </p>
+                  </div>
+                )}
+              </section>
+
+              <section className="rounded-[28px] border border-[#DFD2C0] bg-[#FBF7F0] p-6 shadow-[0_14px_38px_-16px_rgba(43,33,28,0.12)] dark:border-[#F2E9DC]/10 dark:bg-[#1F1713] lg:col-span-5">
+                <div className="flex flex-col items-start gap-4 min-[400px]:flex-row min-[400px]:items-start min-[400px]:justify-between">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C08045]">
+                      Platform Integrations
+                    </p>
+                    <h2 className="mt-0.5 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#2B211C] dark:text-[#F2E9DC]">
+                      Infrastructure Status
+                    </h2>
+                    <p className="mt-1 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                      Live server configuration state from `.env`.
+                    </p>
+                  </div>
+                  <EditorialProgressRing
+                    percentage={infraPct}
+                    label="Online"
+                    color="#6D7A56"
+                    size={72}
+                  />
+                </div>
+
+                <ul className="mt-5 space-y-2.5">
+                  {serviceChecks.map((svc) => (
+                    <li
+                      key={svc.label}
+                      className="flex items-center justify-between rounded-2xl border border-[#E6D9C7] bg-white/85 px-4 py-3 text-xs dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
                     >
-                      {svc.ok ? (
-                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      ) : (
-                        <XCircle className="h-3 w-3" aria-hidden="true" />
-                      )}
-                      {svc.ok ? "Connected" : "Unconfigured"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+                      <span className="font-medium text-[#2B211C] dark:text-[#F2E9DC]">
+                        {svc.label}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold ${
+                          svc.ok
+                            ? "bg-[#EBF2E6] text-[#354B2E] dark:bg-[#6D7A56]/20 dark:text-[#C8D8B8]"
+                            : "bg-[#FBF2E2] text-[#8F5820] dark:bg-[#C08045]/20 dark:text-[#ECC086]"
+                        }`}
+                      >
+                        {svc.ok ? (
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        ) : (
+                          <XCircle className="h-3 w-3" aria-hidden="true" />
+                        )}
+                        {svc.ok ? "Connected" : "Unconfigured"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
           </div>
         ) : null}
 
-        {/* TAB 2: LISTING MODERATION */}
+        {/* ================================================================
+            TAB 2: LISTING MODERATION
+           ================================================================ */}
         {activeTab === "moderation" ? (
-          <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
+          <motion.section
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="mt-7 rounded-[28px] border border-[#DFD2C0] bg-[#FBF7F0] p-6 shadow-[0_14px_38px_-16px_rgba(43,33,28,0.12)] dark:border-[#F2E9DC]/10 dark:bg-[#1F1713]"
+          >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C08045]">
+                  Catalog Review
+                </p>
+                <h2 className="mt-0.5 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#2B211C] dark:text-[#F2E9DC]">
                   Listing Moderation
                 </h2>
-                <p className="mt-1 text-sm text-[#5d615c]">
+                <p className="mt-1 text-sm text-[#6E5C4F] dark:text-[#CBBBA8]">
                   Approve or reject community listings directly in Firestore.
                 </p>
               </div>
-              <div className="inline-flex rounded-full border border-[#dfd8cc] bg-[#f7f4ef] p-1">
-                {(["PENDING", "APPROVED", "REJECTED", "ALL"] as const).map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setItemFilter(f)}
-                    className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                      itemFilter === f
-                        ? "bg-[#1a1d1a] text-white"
-                        : "text-[#5d615c] hover:text-[#1a1d1a]"
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ))}
+              <div className="flex max-w-full flex-wrap gap-1 rounded-2xl border border-[#DFD2C0] bg-[#F2E9DC] p-1 dark:border-[#F2E9DC]/12 dark:bg-[#261D18] sm:inline-flex sm:rounded-full">
+                {(["PENDING", "APPROVED", "REJECTED", "ALL"] as const).map(
+                  (f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setItemFilter(f)}
+                      className={`min-h-[40px] cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:min-h-[34px] ${
+                        itemFilter === f
+                          ? "bg-[#2B211C] text-[#F2E9DC] dark:bg-[#C08045] dark:text-[#15100D]"
+                          : "text-[#6E5C4F] hover:text-[#2B211C] dark:text-[#CBBBA8] dark:hover:text-[#F2E9DC]"
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  )
+                )}
               </div>
             </div>
 
             {filteredItems.length > 0 ? (
-              <div className="mt-5 divide-y divide-[#efeae1]">
+              <div className="mt-5 space-y-3">
                 {filteredItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-4 py-4"
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E6D9C7] bg-white/85 p-4 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
                   >
                     <div className="flex items-center gap-3.5">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
                           alt={item.name}
-                          className="h-14 w-14 shrink-0 rounded-xl border border-[#e5dfd4] object-cover"
+                          className="h-14 w-14 shrink-0 rounded-xl border border-[#DFD2C0] object-cover dark:border-[#F2E9DC]/12"
                         />
                       ) : null}
                       <div>
                         <a
                           href={`/items/${item.id}`}
-                          className="text-sm font-semibold text-[#1a1d1a] hover:text-[#2f523e] hover:underline"
+                          className="text-sm font-semibold text-[#2B211C] hover:text-[#C08045] hover:underline dark:text-[#F2E9DC]"
                         >
                           {item.name}
                         </a>
-                        <p className="text-xs text-[#5d615c]">
-                          {item.ownerUsername} · {item.category.replace(/_/g, " ")} ·{" "}
-                          {item.location} · <strong>{item.status}</strong>
+                        <p className="text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                          {item.ownerUsername} ·{" "}
+                          {item.category.replace(/_/g, " ")} · {item.location} ·{" "}
+                          <strong>{item.status}</strong>
                         </p>
                       </div>
                     </div>
@@ -565,9 +853,13 @@ export function AdminDashboardView({
                           type="button"
                           disabled={busyId === item.id}
                           onClick={() =>
-                            setPendingAction({ type: "moderate", item, decision: "APPROVE" })
+                            setPendingAction({
+                              type: "moderate",
+                              item,
+                              decision: "APPROVE",
+                            })
                           }
-                          className="min-h-[40px] cursor-pointer rounded-full bg-[#2f523e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243f30] disabled:opacity-50"
+                          className="min-h-[40px] cursor-pointer rounded-full bg-[#2B211C] px-4 py-2 text-xs font-semibold text-[#F2E9DC] hover:bg-[#3E2F27] disabled:opacity-50 dark:bg-[#C08045] dark:text-[#15100D]"
                         >
                           Approve
                         </button>
@@ -577,9 +869,13 @@ export function AdminDashboardView({
                           type="button"
                           disabled={busyId === item.id}
                           onClick={() =>
-                            setPendingAction({ type: "moderate", item, decision: "REJECT" })
+                            setPendingAction({
+                              type: "moderate",
+                              item,
+                              decision: "REJECT",
+                            })
                           }
-                          className="min-h-[40px] cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-4 py-2 text-xs font-semibold text-[#9b3d2a] hover:bg-[#f6dfd6] disabled:opacity-50"
+                          className="min-h-[40px] cursor-pointer rounded-full border border-[#E5BCB0] bg-[#F9EAE4] px-4 py-2 text-xs font-semibold text-[#963C27] hover:bg-[#F3D8CE] disabled:opacity-50 dark:border-[#A6543A]/45 dark:bg-[#A6543A]/20 dark:text-[#F0B4A4]"
                         >
                           Reject
                         </button>
@@ -589,60 +885,72 @@ export function AdminDashboardView({
                 ))}
               </div>
             ) : (
-              <div className="mt-6 rounded-xl border border-dashed border-[#dfd8cc] bg-[#f9f7f3] p-8 text-center text-sm text-[#5d615c]">
+              <div className="mt-6 rounded-2xl border border-dashed border-[#D6C5B0] bg-[#F5EDE1]/70 p-8 text-center text-sm text-[#6E5C4F] dark:border-[#F2E9DC]/15 dark:bg-[#261D18]/60 dark:text-[#CBBBA8]">
                 No listings in the <strong>{itemFilter}</strong> queue.
               </div>
             )}
-          </section>
+          </motion.section>
         ) : null}
 
-        {/* TAB 3: USER MANAGEMENT */}
+        {/* ================================================================
+            TAB 3: USER MANAGEMENT
+           ================================================================ */}
         {activeTab === "users" ? (
-          <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs">
-            <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+          <motion.section
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="mt-7 rounded-[28px] border border-[#DFD2C0] bg-[#FBF7F0] p-6 shadow-[0_14px_38px_-16px_rgba(43,33,28,0.12)] dark:border-[#F2E9DC]/10 dark:bg-[#1F1713]"
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C08045]">
+              Community Directory
+            </p>
+            <h2 className="mt-0.5 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#2B211C] dark:text-[#F2E9DC]">
               Registered Members
             </h2>
-            <p className="mt-1 text-sm text-[#5d615c]">
+            <p className="mt-1 text-sm text-[#6E5C4F] dark:text-[#CBBBA8]">
               Real Firestore user profiles. Allowlisted administrators are
               protected from suspension or bans.
             </p>
 
             {data.users.length > 0 ? (
               <>
-                {/* Mobile Member Cards (< 768px — avoids cramped horizontal table scrolling) */}
+                {/* Mobile Member Cards (< 768px) */}
                 <div className="mt-5 space-y-3 md:hidden">
                   {data.users.map((u) => (
                     <div
                       key={u.uid}
-                      className="rounded-xl border border-[#efeae1] bg-[#faf8f4] p-4"
+                      className="rounded-2xl border border-[#E6D9C7] bg-white/85 p-4 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-[#1a1d1a]">
+                          <p className="truncate font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                             {u.displayName}
                           </p>
-                          <p className="break-all text-xs text-[#5d615c]">
+                          <p className="break-all text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
                             {u.email}
                           </p>
                         </div>
-                        <span className="shrink-0 rounded-full border border-[#e5dfd4] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#1a1d1a]">
+                        <span className="shrink-0 rounded-full border border-[#DFD2C0] bg-[#F2E9DC] px-2.5 py-0.5 text-[11px] font-semibold text-[#2B211C] dark:border-[#F2E9DC]/15 dark:bg-[#1B1410] dark:text-[#F2E9DC]">
                           {u.status}
                         </span>
                       </div>
 
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#efeae1] pt-3">
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6D9C7] pt-3 dark:border-[#F2E9DC]/10">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             u.isAllowlistedAdmin
-                              ? "bg-[#e7f0ea] text-[#264734]"
-                              : "bg-[#f1ede6] text-[#5d615c]"
+                              ? "bg-[#EBF2E6] text-[#354B2E] dark:bg-[#6D7A56]/25 dark:text-[#C8D8B8]"
+                              : "bg-[#F2E9DC] text-[#5E4D41] dark:bg-[#1B1410] dark:text-[#CBBBA8]"
                           }`}
                         >
                           {u.isAllowlistedAdmin ? "ADMIN (Allowlisted)" : u.role}
                         </span>
 
                         {u.isAllowlistedAdmin ? (
-                          <span className="text-xs text-[#8a867e]">Protected</span>
+                          <span className="text-xs text-[#8A7565]">
+                            Protected
+                          </span>
                         ) : (
                           <div className="flex flex-wrap items-center gap-2">
                             {u.status !== "ACTIVE" ? (
@@ -656,7 +964,7 @@ export function AdminDashboardView({
                                     status: "ACTIVE",
                                   })
                                 }
-                                className="min-h-[40px] cursor-pointer rounded-full bg-[#2f523e] px-4 py-1.5 text-xs font-semibold text-white"
+                                className="min-h-[40px] cursor-pointer rounded-full bg-[#2B211C] px-4 py-1.5 text-xs font-semibold text-[#F2E9DC] dark:bg-[#C08045] dark:text-[#15100D]"
                               >
                                 Activate
                               </button>
@@ -672,7 +980,7 @@ export function AdminDashboardView({
                                       status: "SUSPENDED",
                                     })
                                   }
-                                  className="min-h-[40px] cursor-pointer rounded-full border border-[#edd3ad] bg-[#fcf3e6] px-4 py-1.5 text-xs font-semibold text-[#8f5b20]"
+                                  className="min-h-[40px] cursor-pointer rounded-full border border-[#E3C8A0] bg-[#FBF2E2] px-4 py-1.5 text-xs font-semibold text-[#8F5820] dark:border-[#C08045]/45 dark:bg-[#C08045]/18 dark:text-[#ECC086]"
                                 >
                                   Suspend
                                 </button>
@@ -686,7 +994,7 @@ export function AdminDashboardView({
                                       status: "BANNED",
                                     })
                                   }
-                                  className="min-h-[40px] cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-4 py-1.5 text-xs font-semibold text-[#9b3d2a]"
+                                  className="min-h-[40px] cursor-pointer rounded-full border border-[#E5BCB0] bg-[#F9EAE4] px-4 py-1.5 text-xs font-semibold text-[#963C27] dark:border-[#A6543A]/45 dark:bg-[#A6543A]/20 dark:text-[#F0B4A4]"
                                 >
                                   Ban
                                 </button>
@@ -702,131 +1010,145 @@ export function AdminDashboardView({
                 {/* Desktop & Tablet Member Table (>= 768px) */}
                 <div className="mt-5 hidden overflow-x-auto md:block">
                   <table className="w-full min-w-[620px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-[#e5dfd4] text-xs uppercase tracking-wider text-[#5d615c]">
-                      <th className="py-3 pr-4">Member</th>
-                      <th className="py-3 pr-4">Role</th>
-                      <th className="py-3 pr-4">Status</th>
-                      <th className="py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#efeae1]">
-                    {data.users.map((u) => (
-                      <tr key={u.uid}>
-                        <td className="py-3.5 pr-4">
-                          <p className="font-semibold text-[#1a1d1a]">
-                            {u.displayName}
-                          </p>
-                          <p className="text-xs text-[#5d615c]">{u.email}</p>
-                        </td>
-                        <td className="py-3.5 pr-4">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                              u.isAllowlistedAdmin
-                                ? "bg-[#e7f0ea] text-[#264734]"
-                                : "bg-[#f1ede6] text-[#5d615c]"
-                            }`}
-                          >
-                            {u.isAllowlistedAdmin ? "ADMIN (Allowlisted)" : u.role}
-                          </span>
-                        </td>
-                        <td className="py-3.5 pr-4 text-xs font-semibold text-[#1a1d1a]">
-                          {u.status}
-                        </td>
-                        <td className="py-3.5 text-right">
-                          {u.isAllowlistedAdmin ? (
-                            <span className="text-xs text-[#8a867e]">
-                              Protected
-                            </span>
-                          ) : (
-                            <div className="inline-flex items-center gap-2">
-                              {u.status !== "ACTIVE" ? (
-                                <button
-                                  type="button"
-                                  disabled={busyId === u.uid}
-                                  onClick={() =>
-                                    setPendingAction({
-                                      type: "userStatus",
-                                      user: u,
-                                      status: "ACTIVE",
-                                    })
-                                  }
-                                  className="cursor-pointer rounded-full bg-[#2f523e] px-3 py-1 text-xs font-semibold text-white"
-                                >
-                                  Activate
-                                </button>
-                              ) : (
-                                <>
-                                  <button
-                                    type="button"
-                                    disabled={busyId === u.uid}
-                                    onClick={() =>
-                                      setPendingAction({
-                                        type: "userStatus",
-                                        user: u,
-                                        status: "SUSPENDED",
-                                      })
-                                    }
-                                    className="cursor-pointer rounded-full border border-[#edd3ad] bg-[#fcf3e6] px-3 py-1 text-xs font-semibold text-[#8f5b20]"
-                                  >
-                                    Suspend
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={busyId === u.uid}
-                                    onClick={() =>
-                                      setPendingAction({
-                                        type: "userStatus",
-                                        user: u,
-                                        status: "BANNED",
-                                      })
-                                    }
-                                    className="cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-3 py-1 text-xs font-semibold text-[#9b3d2a]"
-                                  >
-                                    Ban
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          )}
-                        </td>
+                    <thead>
+                      <tr className="border-b border-[#DFD2C0] text-xs uppercase tracking-wider text-[#6E5C4F] dark:border-[#F2E9DC]/12 dark:text-[#CBBBA8]">
+                        <th className="py-3 pr-4">Member</th>
+                        <th className="py-3 pr-4">Role</th>
+                        <th className="py-3 pr-4">Status</th>
+                        <th className="py-3 text-right">Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-[#E6D9C7] dark:divide-[#F2E9DC]/10">
+                      {data.users.map((u) => (
+                        <tr key={u.uid}>
+                          <td className="py-3.5 pr-4">
+                            <p className="font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
+                              {u.displayName}
+                            </p>
+                            <p className="text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                              {u.email}
+                            </p>
+                          </td>
+                          <td className="py-3.5 pr-4">
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                u.isAllowlistedAdmin
+                                  ? "bg-[#EBF2E6] text-[#354B2E] dark:bg-[#6D7A56]/25 dark:text-[#C8D8B8]"
+                                  : "bg-[#F2E9DC] text-[#5E4D41] dark:bg-[#261D18] dark:text-[#CBBBA8]"
+                              }`}
+                            >
+                              {u.isAllowlistedAdmin
+                                ? "ADMIN (Allowlisted)"
+                                : u.role}
+                            </span>
+                          </td>
+                          <td className="py-3.5 pr-4 text-xs font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
+                            {u.status}
+                          </td>
+                          <td className="py-3.5 text-right">
+                            {u.isAllowlistedAdmin ? (
+                              <span className="text-xs text-[#8A7565]">
+                                Protected
+                              </span>
+                            ) : (
+                              <div className="inline-flex items-center gap-2">
+                                {u.status !== "ACTIVE" ? (
+                                  <button
+                                    type="button"
+                                    disabled={busyId === u.uid}
+                                    onClick={() =>
+                                      setPendingAction({
+                                        type: "userStatus",
+                                        user: u,
+                                        status: "ACTIVE",
+                                      })
+                                    }
+                                    className="cursor-pointer rounded-full bg-[#2B211C] px-3 py-1 text-xs font-semibold text-[#F2E9DC] dark:bg-[#C08045] dark:text-[#15100D]"
+                                  >
+                                    Activate
+                                  </button>
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      disabled={busyId === u.uid}
+                                      onClick={() =>
+                                        setPendingAction({
+                                          type: "userStatus",
+                                          user: u,
+                                          status: "SUSPENDED",
+                                        })
+                                      }
+                                      className="cursor-pointer rounded-full border border-[#E3C8A0] bg-[#FBF2E2] px-3 py-1 text-xs font-semibold text-[#8F5820] dark:border-[#C08045]/45 dark:bg-[#C08045]/18 dark:text-[#ECC086]"
+                                    >
+                                      Suspend
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={busyId === u.uid}
+                                      onClick={() =>
+                                        setPendingAction({
+                                          type: "userStatus",
+                                          user: u,
+                                          status: "BANNED",
+                                        })
+                                      }
+                                      className="cursor-pointer rounded-full border border-[#E5BCB0] bg-[#F9EAE4] px-3 py-1 text-xs font-semibold text-[#963C27] dark:border-[#A6543A]/45 dark:bg-[#A6543A]/20 dark:text-[#F0B4A4]"
+                                    >
+                                      Ban
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </>
             ) : (
-              <div className="mt-6 rounded-xl border border-dashed border-[#dfd8cc] bg-[#f9f7f3] p-8 text-center">
-                <Users className="mx-auto h-7 w-7 text-[#8a867e]" aria-hidden="true" />
-                <p className="mt-2 text-sm font-semibold text-[#1a1d1a]">
+              <div className="mt-6 rounded-2xl border border-dashed border-[#D6C5B0] bg-[#F5EDE1]/70 p-8 text-center dark:border-[#F2E9DC]/15 dark:bg-[#261D18]/60">
+                <Users
+                  className="mx-auto h-7 w-7 text-[#A68C75]"
+                  aria-hidden="true"
+                />
+                <p className="mt-2 text-sm font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                   No member profiles stored yet
                 </p>
-                <p className="mt-1 text-xs text-[#5d615c]">
+                <p className="mt-1 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
                   Member profiles are created automatically in Firestore on
                   verified Google Sign-In.
                 </p>
               </div>
             )}
-          </section>
+          </motion.section>
         ) : null}
 
-        {/* TAB 4: SWAP EVENTS MANAGEMENT */}
+        {/* ================================================================
+            TAB 4: SWAP EVENTS MANAGEMENT
+           ================================================================ */}
         {activeTab === "swaps" ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs lg:col-span-5">
-              <h2 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-xl font-bold text-[#1a1d1a]">
-                <Plus className="h-5 w-5 text-[#2f523e]" aria-hidden="true" />
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12"
+          >
+            <section className="rounded-[28px] border border-[#DFD2C0] bg-[#FBF7F0] p-6 shadow-[0_14px_38px_-16px_rgba(43,33,28,0.12)] dark:border-[#F2E9DC]/10 dark:bg-[#1F1713] lg:col-span-5">
+              <h2 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-xl font-bold text-[#2B211C] dark:text-[#F2E9DC]">
+                <Plus className="h-5 w-5 text-[#C08045]" aria-hidden="true" />
                 <span>Schedule Swap Event</span>
               </h2>
-              <p className="mt-1 text-xs text-[#5d615c]">
+              <p className="mt-1 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
                 Creates a real event document in Firestore `swapEvents` that
                 appears immediately on `/swap-events`.
               </p>
 
               <form onSubmit={handleCreateSwapEvent} className="mt-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1a1d1a]">
+                  <label className="block text-xs font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                     Event Name
                   </label>
                   <input
@@ -836,11 +1158,11 @@ export function AdminDashboardView({
                     value={eventName}
                     onChange={(e) => setEventName(e.target.value)}
                     placeholder="e.g. Weekend Community Swap"
-                    className="mt-1.5 w-full rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3.5 py-2.5 text-sm text-[#1a1d1a] focus:border-[#2f523e] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#DFD2C0] bg-white px-3.5 py-2.5 text-sm text-[#2B211C] focus:border-[#C08045] focus:outline-none dark:border-[#F2E9DC]/15 dark:bg-[#261D18] dark:text-[#F2E9DC]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1a1d1a]">
+                  <label className="block text-xs font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                     Description
                   </label>
                   <textarea
@@ -850,12 +1172,12 @@ export function AdminDashboardView({
                     value={eventDescription}
                     onChange={(e) => setEventDescription(e.target.value)}
                     placeholder="Describe eligibility, exchange rules, and timing..."
-                    className="mt-1.5 w-full rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3.5 py-2.5 text-sm text-[#1a1d1a] focus:border-[#2f523e] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#DFD2C0] bg-white px-3.5 py-2.5 text-sm text-[#2B211C] focus:border-[#C08045] focus:outline-none dark:border-[#F2E9DC]/15 dark:bg-[#261D18] dark:text-[#F2E9DC]"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1a1d1a]">
+                    <label className="block text-xs font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                       Scheduled Day
                     </label>
                     <input
@@ -863,11 +1185,11 @@ export function AdminDashboardView({
                       value={eventDay}
                       onChange={(e) => setEventDay(e.target.value)}
                       placeholder="Sunday 6 PM"
-                      className="mt-1.5 w-full rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3.5 py-2 text-sm text-[#1a1d1a] focus:border-[#2f523e] focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-[#DFD2C0] bg-white px-3.5 py-2 text-sm text-[#2B211C] focus:border-[#C08045] focus:outline-none dark:border-[#F2E9DC]/15 dark:bg-[#261D18] dark:text-[#F2E9DC]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1a1d1a]">
+                    <label className="block text-xs font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                       Max Participants
                     </label>
                     <input
@@ -876,13 +1198,13 @@ export function AdminDashboardView({
                       max={500}
                       value={eventMax}
                       onChange={(e) => setEventMax(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3.5 py-2 text-sm text-[#1a1d1a] focus:border-[#2f523e] focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-[#DFD2C0] bg-white px-3.5 py-2 text-sm text-[#2B211C] focus:border-[#C08045] focus:outline-none dark:border-[#F2E9DC]/15 dark:bg-[#261D18] dark:text-[#F2E9DC]"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1a1d1a]">
+                    <label className="block text-xs font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                       Location (optional)
                     </label>
                     <input
@@ -890,25 +1212,25 @@ export function AdminDashboardView({
                       value={eventLocation}
                       onChange={(e) => setEventLocation(e.target.value)}
                       placeholder="e.g. Community Lawn"
-                      className="mt-1.5 w-full rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3.5 py-2 text-sm text-[#1a1d1a] focus:border-[#2f523e] focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-[#DFD2C0] bg-white px-3.5 py-2 text-sm text-[#2B211C] focus:border-[#C08045] focus:outline-none dark:border-[#F2E9DC]/15 dark:bg-[#261D18] dark:text-[#F2E9DC]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1a1d1a]">
+                    <label className="block text-xs font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                       Reg. Deadline (optional)
                     </label>
                     <input
                       type="date"
                       value={eventDeadline}
                       onChange={(e) => setEventDeadline(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3.5 py-2 text-sm text-[#1a1d1a] focus:border-[#2f523e] focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-[#DFD2C0] bg-white px-3.5 py-2 text-sm text-[#2B211C] focus:border-[#C08045] focus:outline-none dark:border-[#F2E9DC]/15 dark:bg-[#261D18] dark:text-[#F2E9DC]"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={creatingEvent}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#2f523e] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#243f30] disabled:opacity-60"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#2B211C] px-5 py-2.5 text-sm font-semibold text-[#F2E9DC] transition-all hover:bg-[#3E2F27] active:scale-[0.98] disabled:opacity-60 dark:bg-[#C08045] dark:text-[#15100D] dark:hover:bg-[#D69658]"
                 >
                   <Calendar className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -918,25 +1240,31 @@ export function AdminDashboardView({
               </form>
             </section>
 
-            <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs lg:col-span-7">
-              <h2 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#1a1d1a]">
+            <section className="rounded-[28px] border border-[#DFD2C0] bg-[#FBF7F0] p-6 shadow-[0_14px_38px_-16px_rgba(43,33,28,0.12)] dark:border-[#F2E9DC]/10 dark:bg-[#1F1713] lg:col-span-7">
+              <h2 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#2B211C] dark:text-[#F2E9DC]">
                 Published Swap Events ({data.swapEvents.length})
               </h2>
               {data.swapEvents.length > 0 ? (
-                <div className="mt-4 divide-y divide-[#efeae1]">
+                <div className="mt-4 space-y-3">
                   {data.swapEvents.map((ev) => (
-                    <div key={ev.id} className="py-4">
+                    <div
+                      key={ev.id}
+                      className="rounded-2xl border border-[#E6D9C7] bg-white/85 p-4 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
+                    >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-semibold text-[#1a1d1a]">{ev.name}</p>
-                        <span className="rounded-full bg-[#e7f0ea] px-2.5 py-0.5 text-[11px] font-semibold text-[#264734]">
+                        <p className="font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
+                          {ev.name}
+                        </p>
+                        <span className="rounded-full bg-[#EBF2E6] px-2.5 py-0.5 text-[11px] font-semibold text-[#354B2E] dark:bg-[#6D7A56]/25 dark:text-[#C8D8B8]">
                           {ev.status.replace(/_/g, " ")}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-[#5d615c]">
+                      <p className="mt-1 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
                         {ev.description}
                       </p>
-                      <p className="mt-1.5 text-[11px] text-[#8a867e]">
-                        Capacity: {ev.approvedParticipantCount}/{ev.maxParticipants}
+                      <p className="mt-1.5 text-[11px] text-[#8A7565]">
+                        Capacity: {ev.approvedParticipantCount}/
+                        {ev.maxParticipants}
                         {ev.scheduledDay ? ` · ${ev.scheduledDay}` : ""}
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">
@@ -951,8 +1279,12 @@ export function AdminDashboardView({
                                   `/api/admin/swap-events/${encodeURIComponent(ev.id)}`,
                                   {
                                     method: "PATCH",
-                                    headers: { "Content-Type": "application/json" },
-                                    body: JSON.stringify({ status: "REGISTRATION_OPEN" }),
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                    },
+                                    body: JSON.stringify({
+                                      status: "REGISTRATION_OPEN",
+                                    }),
                                   }
                                 );
                                 if (res.ok) router.refresh();
@@ -960,7 +1292,7 @@ export function AdminDashboardView({
                                 setBusyId(null);
                               }
                             }}
-                            className="cursor-pointer rounded-full bg-[#2f523e] px-3 py-1 text-[11px] font-semibold text-white"
+                            className="cursor-pointer rounded-full bg-[#2B211C] px-3 py-1 text-[11px] font-semibold text-[#F2E9DC] dark:bg-[#C08045] dark:text-[#15100D]"
                           >
                             Open Registration
                           </button>
@@ -975,8 +1307,12 @@ export function AdminDashboardView({
                                   `/api/admin/swap-events/${encodeURIComponent(ev.id)}`,
                                   {
                                     method: "PATCH",
-                                    headers: { "Content-Type": "application/json" },
-                                    body: JSON.stringify({ status: "REGISTRATION_CLOSED" }),
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                    },
+                                    body: JSON.stringify({
+                                      status: "REGISTRATION_CLOSED",
+                                    }),
                                   }
                                 );
                                 if (res.ok) router.refresh();
@@ -984,12 +1320,13 @@ export function AdminDashboardView({
                                 setBusyId(null);
                               }
                             }}
-                            className="cursor-pointer rounded-full border border-[#dfd8cc] px-3 py-1 text-[11px] font-semibold text-[#5d615c]"
+                            className="cursor-pointer rounded-full border border-[#DFD2C0] px-3 py-1 text-[11px] font-semibold text-[#6E5C4F] dark:border-[#F2E9DC]/15 dark:text-[#CBBBA8]"
                           >
                             Close Registration
                           </button>
                         )}
-                        {ev.status !== "COMPLETED" && ev.status !== "CANCELLED" ? (
+                        {ev.status !== "COMPLETED" &&
+                        ev.status !== "CANCELLED" ? (
                           <button
                             type="button"
                             disabled={busyId === ev.id}
@@ -1000,8 +1337,12 @@ export function AdminDashboardView({
                                   `/api/admin/swap-events/${encodeURIComponent(ev.id)}`,
                                   {
                                     method: "PATCH",
-                                    headers: { "Content-Type": "application/json" },
-                                    body: JSON.stringify({ status: "COMPLETED" }),
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                    },
+                                    body: JSON.stringify({
+                                      status: "COMPLETED",
+                                    }),
                                   }
                                 );
                                 if (res.ok) router.refresh();
@@ -1009,7 +1350,7 @@ export function AdminDashboardView({
                                 setBusyId(null);
                               }
                             }}
-                            className="cursor-pointer rounded-full border border-[#c4d9cb] bg-[#e7f0ea] px-3 py-1 text-[11px] font-semibold text-[#264734]"
+                            className="cursor-pointer rounded-full border border-[#BFD0B5] bg-[#EBF2E6] px-3 py-1 text-[11px] font-semibold text-[#354B2E] dark:border-[#6D7A56]/40 dark:bg-[#6D7A56]/20 dark:text-[#C8D8B8]"
                           >
                             Mark Completed
                           </button>
@@ -1017,7 +1358,7 @@ export function AdminDashboardView({
                         <button
                           type="button"
                           onClick={() => void toggleEventParticipants(ev.id)}
-                          className="cursor-pointer rounded-full border border-[#dfd8cc] bg-[#faf8f4] px-3 py-1 text-[11px] font-semibold text-[#1a1d1a]"
+                          className="cursor-pointer rounded-full border border-[#DFD2C0] bg-[#F5EDE1] px-3 py-1 text-[11px] font-semibold text-[#2B211C] dark:border-[#F2E9DC]/15 dark:bg-[#1B1410] dark:text-[#F2E9DC]"
                         >
                           {expandedEventId === ev.id
                             ? "Hide Participants"
@@ -1034,7 +1375,9 @@ export function AdminDashboardView({
                                 `/api/admin/swap-events/${encodeURIComponent(ev.id)}`,
                                 {
                                   method: "PATCH",
-                                  headers: { "Content-Type": "application/json" },
+                                  headers: {
+                                    "Content-Type": "application/json",
+                                  },
                                   body: JSON.stringify({ status: "CANCELLED" }),
                                 }
                               );
@@ -1043,15 +1386,15 @@ export function AdminDashboardView({
                               setBusyId(null);
                             }
                           }}
-                          className="cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-3 py-1 text-[11px] font-semibold text-[#9b3d2a]"
+                          className="cursor-pointer rounded-full border border-[#E5BCB0] bg-[#F9EAE4] px-3 py-1 text-[11px] font-semibold text-[#963C27] dark:border-[#A6543A]/45 dark:bg-[#A6543A]/20 dark:text-[#F0B4A4]"
                         >
                           Cancel Event
                         </button>
                       </div>
                       {expandedEventId === ev.id ? (
-                        <div className="mt-3 rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3 text-xs">
+                        <div className="mt-3 rounded-xl border border-[#E6D9C7] bg-[#FBF7F0] p-3 text-xs dark:border-[#F2E9DC]/10 dark:bg-[#1B1410]">
                           {loadingParticipants === ev.id ? (
-                            <p className="text-[#5d615c]">
+                            <p className="text-[#6E5C4F] dark:text-[#CBBBA8]">
                               Loading registered participants...
                             </p>
                           ) : (participantsByEvent[ev.id]?.length ?? 0) > 0 ? (
@@ -1059,19 +1402,19 @@ export function AdminDashboardView({
                               {participantsByEvent[ev.id]!.map((p) => (
                                 <li
                                   key={p.uid}
-                                  className="flex flex-wrap items-center justify-between gap-2 border-b border-[#efeae1] pb-1.5 last:border-0 last:pb-0"
+                                  className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6D9C7] pb-1.5 last:border-0 last:pb-0 dark:border-[#F2E9DC]/10"
                                 >
-                                  <span className="font-semibold text-[#1a1d1a]">
+                                  <span className="font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                                     {p.displayName}
                                   </span>
-                                  <span className="break-all text-[#5d615c]">
+                                  <span className="break-all text-[#6E5C4F] dark:text-[#CBBBA8]">
                                     {p.email}
                                   </span>
                                 </li>
                               ))}
                             </ul>
                           ) : (
-                            <p className="text-[#5d615c]">
+                            <p className="text-[#6E5C4F] dark:text-[#CBBBA8]">
                               No registered participants yet.
                             </p>
                           )}
@@ -1081,22 +1424,32 @@ export function AdminDashboardView({
                   ))}
                 </div>
               ) : (
-                <div className="mt-5 rounded-xl border border-dashed border-[#dfd8cc] bg-[#f9f7f3] p-8 text-center text-sm text-[#5d615c]">
+                <div className="mt-5 rounded-2xl border border-dashed border-[#D6C5B0] bg-[#F5EDE1]/70 p-8 text-center text-sm text-[#6E5C4F] dark:border-[#F2E9DC]/15 dark:bg-[#261D18]/60 dark:text-[#CBBBA8]">
                   No swap events have been created yet. Use the form to schedule
                   the first community swap.
                 </div>
               )}
             </section>
-          </div>
+          </motion.div>
         ) : null}
 
-        {/* TAB 5: SECURITY & HEALTH */}
+        {/* ================================================================
+            TAB 5: SECURITY & HEALTH
+           ================================================================ */}
         {activeTab === "security" ? (
-          <section className="rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-xs sm:p-8">
-            <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+          <motion.section
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="mt-7 rounded-[28px] border border-[#DFD2C0] bg-[#FBF7F0] p-6 shadow-[0_14px_38px_-16px_rgba(43,33,28,0.12)] dark:border-[#F2E9DC]/10 dark:bg-[#1F1713] sm:p-8"
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C08045]">
+              Access Controls
+            </p>
+            <h2 className="mt-0.5 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#2B211C] dark:text-[#F2E9DC]">
               Administrative Security Posture
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5d615c]">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#6E5C4F] dark:text-[#CBBBA8]">
               Admin privileges are restricted strictly to verified Google
               accounts matching the centralized server-side allowlist
               (`src/lib/auth/admin-allowlist.server.ts`). Every `/admin` page
@@ -1104,24 +1457,24 @@ export function AdminDashboardView({
               session cookie on the server.
             </p>
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4">
-                <p className="text-xs font-medium text-[#5d615c]">
+              <div className="rounded-2xl border border-[#E6D9C7] bg-white/85 p-4 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]">
+                <p className="text-xs font-medium text-[#6E5C4F] dark:text-[#CBBBA8]">
                   Current Verified Administrator
                 </p>
-                <p className="mt-1 text-sm font-semibold text-[#1a1d1a]">
+                <p className="mt-1 text-sm font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                   {adminEmail}
                 </p>
               </div>
-              <div className="rounded-xl border border-[#e5dfd4] bg-[#faf8f4] p-4">
-                <p className="text-xs font-medium text-[#5d615c]">
+              <div className="rounded-2xl border border-[#E6D9C7] bg-white/85 p-4 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]">
+                <p className="text-xs font-medium text-[#6E5C4F] dark:text-[#CBBBA8]">
                   Session Verification
                 </p>
-                <p className="mt-1 text-sm font-semibold text-[#2f523e]">
+                <p className="mt-1 text-sm font-semibold text-[#465736] dark:text-[#C8D8B8]">
                   HTTP-only Firebase Session Cookie (Server-Verified)
                 </p>
               </div>
             </div>
-          </section>
+          </motion.section>
         ) : null}
       </div>
 
@@ -1132,25 +1485,25 @@ export function AdminDashboardView({
           aria-modal="true"
           aria-labelledby="admin-confirm-title"
           onClick={() => busyId === null && setPendingAction(null)}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#0f1210]/70 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#15100D]/75 p-4 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#e5dfd4] bg-white p-6 shadow-2xl"
+            className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[28px] border border-[#DFD2C0] bg-[#FBF7F0] p-6 shadow-2xl dark:border-[#F2E9DC]/15 dark:bg-[#1F1713]"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fcf3e6] text-[#b57734]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FBF2E2] text-[#C08045] dark:bg-[#C08045]/20 dark:text-[#E5AA6B]">
                 <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               </span>
               <h3
                 id="admin-confirm-title"
-                className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#1a1d1a]"
+                className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#2B211C] dark:text-[#F2E9DC]"
               >
                 Confirm Action
               </h3>
             </div>
 
-            <p className="mt-3 text-sm text-[#5d615c]">
+            <p className="mt-3 break-words text-sm text-[#6E5C4F] dark:text-[#CBBBA8]">
               {pendingAction.type === "moderate"
                 ? `Are you sure you want to ${pendingAction.decision.toLowerCase()} "${pendingAction.item.name}"?`
                 : `Are you sure you want to set ${pendingAction.user.email} to ${pendingAction.status}?`}
@@ -1159,7 +1512,7 @@ export function AdminDashboardView({
             {pendingAction.type === "moderate" &&
             pendingAction.decision === "REJECT" ? (
               <div className="mt-4">
-                <label className="block text-xs font-semibold text-[#1a1d1a]">
+                <label className="block text-xs font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
                   Rejection Reason (optional)
                 </label>
                 <input
@@ -1167,16 +1520,16 @@ export function AdminDashboardView({
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder="e.g. Photo unclear or missing item details"
-                  className="mt-1.5 w-full rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3 py-2 text-sm text-[#1a1d1a]"
+                  className="mt-1.5 w-full rounded-xl border border-[#DFD2C0] bg-white px-3 py-2 text-sm text-[#2B211C] dark:border-[#F2E9DC]/15 dark:bg-[#261D18] dark:text-[#F2E9DC]"
                 />
               </div>
             ) : null}
 
-            <div className="mt-6 flex justify-end gap-2.5">
+            <div className="mt-6 flex flex-wrap justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setPendingAction(null)}
-                className="cursor-pointer rounded-full border border-[#dfd8cc] px-4 py-2 text-xs font-semibold text-[#1a1d1a] hover:bg-[#f7f4ef]"
+                className="min-h-[44px] cursor-pointer rounded-full border border-[#DFD2C0] px-4 py-2 text-xs font-semibold text-[#2B211C] hover:bg-[#F2E9DC] dark:border-[#F2E9DC]/15 dark:text-[#F2E9DC] dark:hover:bg-[#261D18]"
               >
                 Cancel
               </button>
@@ -1184,7 +1537,7 @@ export function AdminDashboardView({
                 type="button"
                 disabled={busyId !== null}
                 onClick={() => void executePendingAction()}
-                className="cursor-pointer rounded-full bg-[#1a1d1a] px-5 py-2 text-xs font-semibold text-white hover:bg-[#2f523e] disabled:opacity-60"
+                className="min-h-[44px] cursor-pointer rounded-full bg-[#2B211C] px-5 py-2 text-xs font-semibold text-[#F2E9DC] hover:bg-[#3E2F27] disabled:opacity-60 dark:bg-[#C08045] dark:text-[#15100D]"
               >
                 {busyId ? "Applying..." : "Confirm"}
               </button>

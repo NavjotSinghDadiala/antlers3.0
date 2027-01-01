@@ -19,8 +19,8 @@ export function SignOutButton({
       disabled={isSigningOut}
       title={compact ? "Sign out" : undefined}
       aria-label="Sign out"
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#E8E8DF] bg-white text-xs font-semibold text-[#29332D] transition hover:border-[#244B38]/40 hover:bg-[#E9F1E7] dark:border-white/15 dark:bg-white/[0.04] dark:text-[#f5f3ee] dark:hover:border-amber-400/50 dark:hover:bg-white/[0.08] disabled:opacity-50 ${
-        compact ? "h-9 w-9 p-0" : "px-3.5 py-2"
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#DFD2C0] bg-[#FBF7F0] text-xs font-semibold text-[#2B211C] transition hover:border-[#C08045]/60 hover:bg-white active:scale-[0.98] dark:border-[#F2E9DC]/15 dark:bg-[#F2E9DC]/[0.05] dark:text-[#F2E9DC] dark:hover:border-[#C08045]/55 dark:hover:bg-[#F2E9DC]/[0.1] disabled:opacity-50 ${
+        compact ? "h-11 w-11 p-0" : "min-h-[44px] px-4 py-2"
       } ${className}`}
     >
       {isSigningOut ? (
