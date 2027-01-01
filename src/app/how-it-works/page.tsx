@@ -161,10 +161,10 @@ export default function HowItWorksPage() {
 
           <div className="mt-7">
             <Link
-              href="/what-we-offer"
+              href="/home"
               className="text-sm font-semibold text-[#B85D42] underline underline-offset-4 hover:text-[#9F4C34] dark:text-[#ecc086] dark:hover:text-[#faf6f1]"
             >
-              Read more about What We Offer →
+              Browse Available Items →
             </Link>
           </div>
         </RevealSection>

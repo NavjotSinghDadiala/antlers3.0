@@ -11,12 +11,9 @@ export default function robots(): MetadataRoute.Robots {
         allow: [
           "/",
           "/home",
-          "/what-we-offer",
           "/how-it-works",
-          "/community",
           "/swap-events",
           "/games",
-          "/blog",
           "/items/",
         ],
         disallow: [

@@ -1,9 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BookOpen,
   Calendar,
   CheckSquare,
-  Compass,
   Gamepad2,
   Gift,
   HandHelping,
@@ -11,7 +9,6 @@ import {
   Info,
   LayoutDashboard,
   PackageOpen,
-  RefreshCw,
   ShieldCheck,
   Sparkles,
   Users,
@@ -23,7 +20,7 @@ export interface NavItem {
   href: string;
   icon: LucideIcon;
   external?: boolean;
-  /** If true, unauthenticated clicks initiate Google Sign-In and resume to href */
+  /** If true, item is only shown when the user is signed in */
   requiresAuth?: boolean;
   /** Match exact path or prefix for active state */
   matchExact?: boolean;
@@ -55,13 +52,6 @@ export const ANTLERS_NAV_GROUPS: NavGroup[] = [
         matchExact: true,
       },
       {
-        id: "what-we-offer",
-        label: "What We Offer",
-        href: "/what-we-offer",
-        icon: Compass,
-        matchExact: true,
-      },
-      {
         id: "how-it-works",
         label: "How It Works",
         href: "/how-it-works",
@@ -69,32 +59,11 @@ export const ANTLERS_NAV_GROUPS: NavGroup[] = [
         matchExact: true,
       },
       {
-        id: "community",
-        label: "Community",
-        href: "/community",
-        icon: Users,
-        matchExact: true,
-      },
-      {
         id: "games",
         label: "Games",
         href: "/games",
         icon: Gamepad2,
-        matchExact: true,
-      },
-      {
-        id: "swap-events",
-        label: "Swap Events",
-        href: "/swap-events",
-        icon: RefreshCw,
-        matchExact: true,
-      },
-      {
-        id: "blog",
-        label: "Blog",
-        href: "/blog",
-        icon: BookOpen,
-        matchExact: true,
+        matchExact: false,
       },
     ],
   },

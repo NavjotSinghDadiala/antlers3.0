@@ -3,12 +3,9 @@ import { expect, test } from "@playwright/test";
 const PUBLIC_ROUTES = [
   "/",
   "/home",
-  "/what-we-offer",
   "/how-it-works",
-  "/community",
   "/swap-events",
   "/games",
-  "/blog",
   "/signin",
 ];
 
@@ -123,7 +120,7 @@ test.describe("Stage 14 Real Browser E2E — Public Routes, Security Headers & S
       page,
     }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      for (const route of ["/", "/home", "/swap-events", "/what-we-offer", "/signin"]) {
+      for (const route of ["/", "/home", "/how-it-works", "/swap-events", "/signin"]) {
         await page.goto(route, { waitUntil: "domcontentloaded" });
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth

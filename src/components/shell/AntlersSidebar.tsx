@@ -76,12 +76,20 @@ export function AntlersSidebar({
   }, [drawerOpen, onSetDrawerOpen]);
 
   const isAdminRoute = pathname.startsWith("/admin");
-  const activeNavGroups =
+  const rawNavGroups =
     user?.isAdmin && isAdminRoute
       ? [ANTLERS_ADMIN_NAV_GROUP, ...ANTLERS_NAV_GROUPS]
       : user?.isAdmin
         ? [...ANTLERS_NAV_GROUPS, ANTLERS_ADMIN_NAV_GROUP]
         : ANTLERS_NAV_GROUPS;
+
+  // Hide auth-only navigation items (Borrow, Lend, Dashboard, Admin) until signed in
+  const activeNavGroups = rawNavGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.requiresAuth || isAuthenticated),
+    }))
+    .filter((group) => group.items.length > 0);
 
   const isActive = (item: NavItem) => {
     if (item.external || item.href.includes("#") || item.href.includes("?")) {

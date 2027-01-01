@@ -89,7 +89,7 @@ export async function POST(
         userId: uid,
         title,
         body,
-        href: isReactivated ? "/dashboard" : "/community",
+        href: isReactivated ? "/dashboard" : "/",
         eventKey: `account_status:${uid}:${previousStatus}:${status}:${prevUpdatedAt}`,
         emailTo: targetEmail || undefined,
         emailSubject: `Antlers — ${title}`,
@@ -100,7 +100,7 @@ export async function POST(
             ? "Suspended"
             : "Banned",
         statusTone: isReactivated ? "success" : "danger",
-        ctaLabel: isReactivated ? "Open Dashboard" : "Community Guidelines",
+        ctaLabel: isReactivated ? "Open Dashboard" : "Open Antlers",
         details: [
           { label: "Account Status", value: status },
           { label: "Previous Status", value: previousStatus },

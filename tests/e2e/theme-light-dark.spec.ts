@@ -3,11 +3,8 @@ import { expect, test } from "@playwright/test";
 const PUBLIC_THEME_ROUTES = [
   "/",
   "/home",
-  "/what-we-offer",
   "/how-it-works",
-  "/community",
   "/swap-events",
-  "/blog",
   "/games",
   "/games/mystery-box",
   "/signin",
