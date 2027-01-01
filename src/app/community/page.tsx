@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { HeartHandshake, MessageCircle, Shield, Users } from "lucide-react";
 import { PublicCtaBand } from "@/components/public/PublicCtaBand";
 import { PublicPageHero } from "@/components/public/PublicPageHero";
@@ -79,7 +78,7 @@ export default function CommunityPage() {
           })}
         </RevealSection>
 
-        {/* Honest Real-Data Community Activity Empty State */}
+        {/* Community Board */}
         <RevealSection className="mt-14 rounded-3xl border border-[#F0CBBF] bg-white/92 p-8 text-center shadow-[0_18px_46px_-18px_rgba(184,93,66,0.12)] dark:border-[#faf6f1]/12 dark:bg-[#16110e] dark:shadow-xl sm:p-12">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#EDD1D2] bg-[#FAF0F0] text-[#9C5B60] dark:border-[#d99b52]/35 dark:bg-[#d99b52]/12 dark:text-[#ecc086]">
             <Users className="h-7 w-7" aria-hidden="true" />
@@ -88,28 +87,11 @@ export default function CommunityPage() {
             Community Board
           </p>
           <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#34352F] dark:text-[#faf6f1] sm:text-3xl">
-            Community Updates Will Appear Here
+            No Announcements Yet
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6]">
-            Antlers never displays fabricated posts, fake member counts, or
-            placeholder testimonials. Member discussions and announcements are
-            available to signed-in members once community threads are active.
+          <p className="mx-auto mt-2.5 max-w-md text-sm text-[#63625A] dark:text-[#cfc3b6]">
+            Community notes and local circle updates will appear here.
           </p>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/swap-events"
-              className="rounded-full bg-[#B85D42] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9F4C34] dark:border dark:border-[#d99b52]/45 dark:bg-[#d99b52]/15 dark:text-[#ecc086] dark:hover:bg-[#d99b52] dark:hover:text-[#120f0d]"
-            >
-              View Swap Events
-            </Link>
-            <Link
-              href="/blog"
-              className="rounded-full border border-[#EDD1D2] bg-[#FAF0F0] px-6 py-2.5 text-sm font-semibold text-[#9C5B60] transition-colors hover:bg-white dark:border-[#faf6f1]/20 dark:bg-transparent dark:text-[#faf6f1] dark:hover:bg-[#faf6f1]/10"
-            >
-              Visit Antlers Blog
-            </Link>
-          </div>
         </RevealSection>
       </section>
 

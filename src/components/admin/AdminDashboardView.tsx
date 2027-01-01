@@ -268,8 +268,7 @@ export function AdminDashboardView({
                 Antlers Administration
               </h1>
               <p className="mt-1 text-xs text-[#5B665E] dark:text-[#a6b0a8]">
-                Signed in as {adminDisplayName}. Every mutation is revalidated
-                server-side via Firebase session cookies.
+                {adminDisplayName} · Moderation, members, and events.
               </p>
             </div>
 

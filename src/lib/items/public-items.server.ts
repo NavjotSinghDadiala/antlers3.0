@@ -42,7 +42,9 @@ export const getPublicApprovedItems = cache(
             .limit(48)
             .get();
 
-          return snapshot.docs.map((doc) => {
+          return snapshot.docs
+            .filter((doc) => doc.data().isAvailable !== false)
+            .map((doc) => {
             const data = doc.data();
             const rawImg =
               typeof data.imageUrl === "string"

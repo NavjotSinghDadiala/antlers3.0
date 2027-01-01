@@ -109,16 +109,15 @@ export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
         </div>
 
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#356F76] dark:text-[#ecc086]">
-          Community Discovery
+          Discovery
         </p>
 
         <h1 className="mt-3 font-[family-name:var(--font-playfair)] text-4xl font-bold tracking-tight text-[#34352F] dark:text-[#faf6f1] sm:text-5xl md:text-6xl">
-          Discover <span className="text-[#B85D42] dark:text-[#ecc086]">Antlers</span>
+          Find What&apos;s <span className="text-[#B85D42] dark:text-[#ecc086]">Available</span>
         </h1>
 
-        <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#63625A] dark:font-light dark:text-[#e9dfd6]/90 sm:text-base md:text-lg">
-          Explore items shared by real community members—borrow what you need,
-          lend what sits idle, and participate in trusted local swaps.
+        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#63625A] dark:font-light dark:text-[#e9dfd6]/90 sm:text-base">
+          Ready-to-borrow items shared by members near you.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

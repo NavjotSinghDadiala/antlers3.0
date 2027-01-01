@@ -95,8 +95,8 @@ export default function BlogPage() {
           <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#34352F] dark:text-[#faf6f1] sm:text-3xl">
             Read Full Posts on the Official Antlers Blog
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6]">
-            Antlers publishes editorial posts and announcements at{" "}
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6]">
+            Editorial posts and community announcements live at{" "}
             <a
               href="https://blog.antlers.click/"
               target="_blank"
@@ -105,7 +105,7 @@ export default function BlogPage() {
             >
               blog.antlers.click
             </a>
-            . No placeholder or fabricated articles are shown here.
+            .
           </p>
         </RevealSection>
       </section>

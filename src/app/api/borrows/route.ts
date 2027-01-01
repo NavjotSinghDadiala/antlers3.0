@@ -109,13 +109,25 @@ export async function POST(request: Request) {
       return { id: borrowRef.id, ...record };
     });
 
-    // Notify lender after transaction succeeds
+    // Notify lender after transaction succeeds (in-app + branded Gmail email)
     await createNotification({
       userId: created.lenderId,
       title: "New Borrow Request",
       body: `${session.displayName} requested to borrow "${created.itemName}".`,
       href: `/borrows/${created.id}`,
       eventKey: `borrow_created:${created.id}`,
+      category: "Borrow Request",
+      statusLabel: "Action Needed",
+      statusTone: "warning",
+      ctaLabel: "Review Request",
+      details: [
+        { label: "Item", value: created.itemName },
+        { label: "Requested By", value: session.displayName },
+        ...(created.durationDays
+          ? [{ label: "Duration", value: `${created.durationDays} days` }]
+          : []),
+        { label: "Status", value: "Pending Approval" },
+      ],
     });
 
     return apiSuccess(created, "Borrow request submitted.", 201);

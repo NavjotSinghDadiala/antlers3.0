@@ -132,9 +132,8 @@ export function HomePageView({
               <span></span>
             </div>
 
-            <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#5B665E] dark:text-[#e9dfd6]/90 sm:text-base">
-              Browse community-shared items available for borrowing, lending,
-              and donating
+            <p className="mx-auto max-w-md text-sm text-[#63625A] dark:text-[#e9dfd6]/90">
+              Filter by category or listing type.
             </p>
           </div>
 
@@ -273,12 +272,10 @@ export function HomePageView({
                   : "No Community Listings Yet"}
               </h3>
 
-              <p className="mt-3 text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6]">
                 {hasActiveFilters && initialItems.length > 0
-                  ? "No approved items match your current category or search filters."
-                  : dataStatus === "unconfigured"
-                    ? "Live Firestore listings will appear here automatically once server database credentials are connected and members publish approved items."
-                    : "There are no approved community listings published yet. Be the first to share something useful with Antlers."}
+                  ? "Try clearing your search or category filter."
+                  : "Be the first to share an item with your community."}
               </p>
 
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

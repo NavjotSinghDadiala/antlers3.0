@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Compass, LayoutDashboard, LogIn, PackageOpen } from "lucide-react";
+import { ArrowRight, Compass, LayoutDashboard, LogIn } from "lucide-react";
 import { useAuth } from "@/features/authentication/context/AuthContext";
 import { RevealSection } from "@/lib/motion/RevealSection";
 import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
@@ -54,14 +54,13 @@ export function CommunityHandoffSection() {
           />
 
           <p className="mt-5 text-xs font-semibold uppercase tracking-[0.24em] text-[#B85D42] dark:text-[#ecc086]">
-            Community Sharing Platform
+            Where Everything Begins
           </p>
           <h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold leading-tight text-[#34352F] dark:text-[#faf6f1] sm:text-4xl md:text-5xl">
             Ready to Explore Antlers?
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6] sm:text-base">
-            Browse the collection freely without an account, or sign in with
-            Google whenever you are ready to borrow, lend, or join a swap.
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6] sm:text-base">
+            Borrow what you need, lend what sits idle.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
@@ -95,29 +94,6 @@ export function CommunityHandoffSection() {
                 </span>
               </button>
             )}
-          </div>
-
-          {/* Honest real-data community status card (Muted Aqua informational accent in Light Mode) */}
-          <div className="mx-auto mt-10 max-w-2xl rounded-2xl border border-[#CBE2E5] bg-[#ECF5F6] p-5 text-left dark:border-[#faf6f1]/10 dark:bg-[#120f0d]/75 sm:flex sm:items-center sm:gap-4">
-            <span className="mb-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#8EBBC0]/60 bg-white text-[#356F76] dark:border-[#d99b52]/30 dark:bg-[#d99b52]/12 dark:text-[#ecc086] sm:mb-0">
-              <PackageOpen className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="text-sm font-semibold text-[#34352F] dark:text-[#faf6f1]">
-                Live Community Listings
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-[#63625A] dark:text-[#a6988a]">
-                Antlers displays only real, verified community listings. As
-                members publish items and swap events, they appear live in the{" "}
-                <Link
-                  href="/home"
-                  className="font-semibold text-[#356F76] underline underline-offset-2 hover:text-[#B85D42] dark:text-[#ecc086] dark:hover:text-[#faf6f1]"
-                >
-                  Discover collection
-                </Link>
-                .
-              </p>
-            </div>
           </div>
         </RevealSection>
 

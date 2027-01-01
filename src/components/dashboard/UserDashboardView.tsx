@@ -9,7 +9,6 @@ import {
   Calendar,
   CheckCircle2,
   Compass,
-  Gamepad2,
   Gift,
   HandHelping,
   Mail,
@@ -208,12 +207,10 @@ export function UserDashboardView({
                           Personal Workspace
                         </p>
                         <h2 className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
-                          Your Community Sharing Hub
+                          Borrowing &amp; Lending
                         </h2>
-                        <p className="mt-2.5 text-sm leading-relaxed text-[#5d615c]">
-                          Track your borrowings, manage items you lend or
-                          donate, and follow scheduled Swap Events—all backed by
-                          live Firestore records.
+                        <p className="mt-2 text-sm text-[#5d615c]">
+                          Manage your listings, requests, and active handoffs.
                         </p>
                       </div>
 
@@ -238,13 +235,6 @@ export function UserDashboardView({
                         >
                           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Swap Events</span>
-                        </Link>
-                        <Link
-                          href="/games"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD3EE] bg-[#F3EFF9] px-4 py-2 text-xs font-semibold text-[#6B558E] transition-colors hover:border-[#B8A8D2] hover:bg-white"
-                        >
-                          <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Games Center</span>
                         </Link>
                       </div>
                     </div>

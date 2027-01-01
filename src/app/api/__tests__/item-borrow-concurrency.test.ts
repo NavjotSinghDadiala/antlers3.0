@@ -75,6 +75,7 @@ const mockDb = {
           return buildQuery();
         },
         limit: () => buildQuery(),
+        orderBy: () => buildQuery(),
         get: async () => evalQuery(col, filters),
       });
       return buildQuery();
@@ -199,6 +200,8 @@ vi.mock("@/lib/firebase/admin", () => ({
 }));
 vi.mock("@/lib/integrations/redis", () => ({
   isRedisConfigured: () => false,
+  getOrSetPublicCache: async <T>(_key: string, _ttl: number, loader: () => Promise<T>) =>
+    loader(),
   invalidatePublicCache: (...args: unknown[]) => mockInvalidatePublicCache(...(args as [])),
 }));
 vi.mock("@/lib/notifications/notify.server", () => ({
@@ -465,5 +468,107 @@ describe("Concurrency Safety: Item PATCH/DELETE vs Borrow ACCEPT", () => {
     // Invariant: item is unavailable and borrow was NOT approved
     expect(store.get("items/item_1")?.isAvailable).toBe(false);
     expect(store.get("borrows/borrow_1")?.status).toBe("PENDING");
+  });
+
+  it("Two concurrent ACCEPT calls on different pending borrows for the same item -> OCC allows only one, rejects second with 409", async () => {
+    const { POST: borrowAction } = await import("@/app/api/borrows/[borrowId]/action/route");
+
+    // Add a second competing pending borrow request for the exact same item
+    store.set("borrows/borrow_2", {
+      itemId: "item_1",
+      itemName: "Acoustic Guitar",
+      lenderId: "owner_1",
+      borrowerId: "borrower_2",
+      status: "PENDING",
+    });
+    bumpVersion("borrows/borrow_2");
+
+    let secondAcceptPromise: Promise<Response> | null = null;
+
+    onBeforeCommitHook = async (txId, attempt) => {
+      if (txId === 1 && attempt === 1) {
+        secondAcceptPromise = borrowAction(
+          makeReq("http://localhost:3000/api/borrows/borrow_2/action", "POST", {
+            action: "ACCEPT",
+          }),
+          { params: Promise.resolve({ borrowId: "borrow_2" }) }
+        );
+        await secondAcceptPromise;
+      }
+    };
+
+    const firstAcceptRes = await borrowAction(
+      makeReq("http://localhost:3000/api/borrows/borrow_1/action", "POST", {
+        action: "ACCEPT",
+      }),
+      { params: Promise.resolve({ borrowId: "borrow_1" }) }
+    );
+    const secondAcceptRes = await secondAcceptPromise!;
+
+    expect(conflictRetriesObserved).toBeGreaterThanOrEqual(1);
+    expect(secondAcceptRes.status).toBe(200);
+    expect(firstAcceptRes.status).toBe(409);
+
+    // Invariant: item is unavailable and ONLY borrow_2 was approved (no double booking)
+    expect(store.get("items/item_1")?.isAvailable).toBe(false);
+    expect(store.get("borrows/borrow_2")?.status).toBe("APPROVED");
+    expect(store.get("borrows/borrow_1")?.status).toBe("PENDING");
+  });
+
+  it("POST /api/borrows rejects new borrow request with 409 once item isAvailable is false", async () => {
+    const { POST: createBorrow } = await import("@/app/api/borrows/route");
+
+    // Mark item unavailable (as happens immediately upon ACCEPT)
+    store.set("items/item_1", {
+      ...store.get("items/item_1")!,
+      isAvailable: false,
+    });
+    bumpVersion("items/item_1");
+
+    // Authenticate as another user trying to borrow the already-lent item
+    mockGetServerSession.mockResolvedValue({
+      uid: "borrower_3",
+      email: "borrower3@example.com",
+      displayName: "Borrower Three",
+      photoURL: null,
+      emailVerified: true,
+      role: "USER",
+      isAdmin: false,
+    });
+
+    const res = await createBorrow(
+      makeReq("http://localhost:3000/api/borrows", "POST", {
+        itemId: "item_1",
+        message: "Can I borrow this?",
+      })
+    );
+
+    expect(res.status).toBe(409);
+    const body = await res.json();
+    expect(JSON.stringify(body)).toMatch(/unavailable/i);
+  });
+
+  it("getPublicApprovedItems hides unavailable (accepted/borrowed) items and restores them when available again", async () => {
+    const { getPublicApprovedItems } = await import("@/lib/items/public-items.server");
+
+    // Initially item_1 is APPROVED and isAvailable: true
+    const before = await getPublicApprovedItems();
+    expect(before.items.map((i) => i.id)).toContain("item_1");
+
+    // Simulate lender accepting borrow -> item becomes isAvailable: false
+    store.set("items/item_1", {
+      ...store.get("items/item_1")!,
+      isAvailable: false,
+    });
+    const whileBorrowed = await getPublicApprovedItems();
+    expect(whileBorrowed.items.map((i) => i.id)).not.toContain("item_1");
+
+    // Simulate item returned -> item becomes isAvailable: true again
+    store.set("items/item_1", {
+      ...store.get("items/item_1")!,
+      isAvailable: true,
+    });
+    const afterReturn = await getPublicApprovedItems();
+    expect(afterReturn.items.map((i) => i.id)).toContain("item_1");
   });
 });

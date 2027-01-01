@@ -283,21 +283,13 @@ export default async function GamesPage() {
 
                 <div className="mt-6 pt-2">
                   {isAvailable && game.href ? (
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Link
-                        href={game.href}
-                        className="inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
-                      >
-                        <span>View Swap Events</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                      <Link
-                        href="/dashboard?intent=swap"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#29332D]/18 bg-[#F8F8F2] px-4 py-2.5 text-xs font-semibold text-[#29332D] transition-colors hover:border-[#244B38]/40 hover:bg-[#E9F1E7] dark:border-[#faf6f1]/25 dark:bg-transparent dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/12"
-                      >
-                        <span>Open Swap Workspace</span>
-                      </Link>
-                    </div>
+                    <Link
+                      href={game.href}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
+                    >
+                      <span>View Swap Events</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
                   ) : (
                     <span className="inline-flex items-center gap-2 rounded-full border border-[#E8E8DF] bg-[#F8F8F2] px-4 py-2 text-xs font-semibold text-[#737D74] dark:border-[#faf6f1]/15 dark:bg-[#16110e] dark:text-[#a6988a]">
                       {isMaintenance ? (

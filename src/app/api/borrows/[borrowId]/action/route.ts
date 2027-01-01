@@ -205,25 +205,44 @@ export async function POST(
       expectedOutboxVersion: outcome.outboxVersion,
     });
 
-    // Emit milestone notifications post-commit
+    // Emit milestone notifications + branded Gmail emails post-commit
     const href = `/borrows/${borrowId}`;
     if (action === "ACCEPT") {
       await createNotification({
         userId: outcome.borrowerId,
         title: "Borrow Request Accepted",
-        body: `Your request for "${outcome.itemName}" was accepted! Coordinate pickup and confirm handover.`,
+        body: `Your request for "${outcome.itemName}" was accepted. Open the thread to coordinate pickup and confirm handover.`,
         href,
         eventKey: `borrow_accept:${borrowId}`,
         emailTo: outcome.borrowerEmail,
-        emailSubject: `Antlers — Your borrow request for ${outcome.itemName} was accepted`,
+        emailSubject: `Antlers — Accepted: ${outcome.itemName}`,
+        category: "Borrowing",
+        statusLabel: "Accepted",
+        statusTone: "success",
+        ctaLabel: "Coordinate Pickup",
+        details: [
+          { label: "Item", value: outcome.itemName },
+          { label: "Status", value: "Approved — Ready for Handover" },
+          { label: "Next Step", value: "Arrange pickup & confirm handover" },
+        ],
       });
     } else if (action === "REJECT") {
       await createNotification({
         userId: outcome.borrowerId,
         title: "Borrow Request Declined",
-        body: `Your request for "${outcome.itemName}" was declined.`,
+        body: `Your request for "${outcome.itemName}" was declined by the owner.`,
         href,
         eventKey: `borrow_reject:${borrowId}`,
+        emailTo: outcome.borrowerEmail,
+        emailSubject: `Antlers — Request declined: ${outcome.itemName}`,
+        category: "Borrowing",
+        statusLabel: "Declined",
+        statusTone: "danger",
+        ctaLabel: "Browse Other Items",
+        details: [
+          { label: "Item", value: outcome.itemName },
+          { label: "Status", value: "Declined" },
+        ],
       });
     } else if (action === "CONFIRM_HANDOVER" && outcome.nextStatus === "ACTIVE") {
       await Promise.all([
@@ -233,6 +252,15 @@ export async function POST(
           body: `"${outcome.itemName}" is now active in your borrowings.`,
           href,
           eventKey: `handover_done:${borrowId}`,
+          emailTo: outcome.borrowerEmail,
+          category: "Borrowing",
+          statusLabel: "Active",
+          statusTone: "success",
+          ctaLabel: "Open Borrow Thread",
+          details: [
+            { label: "Item", value: outcome.itemName },
+            { label: "Status", value: "Active Borrow" },
+          ],
         }),
         createNotification({
           userId: outcome.lenderId,
@@ -240,6 +268,14 @@ export async function POST(
           body: `Both parties confirmed handover for "${outcome.itemName}".`,
           href,
           eventKey: `handover_done:${borrowId}`,
+          category: "Lending",
+          statusLabel: "Active",
+          statusTone: "success",
+          ctaLabel: "Open Borrow Thread",
+          details: [
+            { label: "Item", value: outcome.itemName },
+            { label: "Status", value: "Handed Over" },
+          ],
         }),
       ]);
     } else if (action === "CONFIRM_HANDOVER" && outcome.nextStatus === "APPROVED") {
@@ -247,10 +283,18 @@ export async function POST(
         session.uid === outcome.lenderId ? outcome.borrowerId : outcome.lenderId;
       await createNotification({
         userId: waitingUserId,
-        title: "Handover Confirmation Required",
-        body: `Your counterparty confirmed physical handover for "${outcome.itemName}". Please confirm receipt to activate.`,
+        title: "Confirm Handover",
+        body: `Your counterparty confirmed physical handover for "${outcome.itemName}". Confirm receipt to activate the borrow.`,
         href,
         eventKey: `handover_partial:${borrowId}:${session.uid}`,
+        category: "Borrowing",
+        statusLabel: "Action Needed",
+        statusTone: "warning",
+        ctaLabel: "Confirm Handover",
+        details: [
+          { label: "Item", value: outcome.itemName },
+          { label: "Next Step", value: "Confirm physical handover" },
+        ],
       });
     } else if (action === "CANCEL") {
       await createNotification({
@@ -259,6 +303,14 @@ export async function POST(
         body: `The borrow request for "${outcome.itemName}" was cancelled by the borrower.`,
         href,
         eventKey: `borrow_cancel:${borrowId}`,
+        category: "Lending",
+        statusLabel: "Cancelled",
+        statusTone: "danger",
+        ctaLabel: "View Request",
+        details: [
+          { label: "Item", value: outcome.itemName },
+          { label: "Status", value: "Cancelled" },
+        ],
       });
     } else if (action === "REQUEST_RETURN") {
       await createNotification({
@@ -267,34 +319,67 @@ export async function POST(
         body: `The borrower is ready to return "${outcome.itemName}".`,
         href,
         eventKey: `return_requested:${borrowId}`,
+        category: "Lending",
+        statusLabel: "Return Requested",
+        statusTone: "warning",
+        ctaLabel: "Coordinate Return",
+        details: [
+          { label: "Item", value: outcome.itemName },
+          { label: "Next Step", value: "Confirm return handoff" },
+        ],
       });
     } else if (action === "CONFIRM_RETURN" && outcome.nextStatus === "RETURN_INITIATED") {
       const waitingUserId =
         session.uid === outcome.lenderId ? outcome.borrowerId : outcome.lenderId;
       await createNotification({
         userId: waitingUserId,
-        title: "Return Confirmation Required",
-        body: `Your counterparty confirmed return for "${outcome.itemName}". Please confirm to complete the transaction.`,
+        title: "Confirm Return",
+        body: `Your counterparty confirmed return for "${outcome.itemName}". Confirm to complete the transaction.`,
         href,
         eventKey: `return_partial:${borrowId}:${session.uid}`,
+        category: "Borrowing",
+        statusLabel: "Action Needed",
+        statusTone: "warning",
+        ctaLabel: "Confirm Return",
+        details: [
+          { label: "Item", value: outcome.itemName },
+          { label: "Next Step", value: "Confirm return completion" },
+        ],
       });
     } else if (action === "CONFIRM_RETURN" && outcome.nextStatus === "RETURNED") {
       await Promise.all([
         createNotification({
           userId: outcome.borrowerId,
           title: "Return Completed",
-          body: `Both parties confirmed return for "${outcome.itemName}". Thank you for sharing responsibly!`,
+          body: `Both parties confirmed return for "${outcome.itemName}". Thank you for sharing responsibly.`,
           href,
           eventKey: `return_done:${borrowId}`,
           emailTo: outcome.borrowerEmail,
-          emailSubject: `Antlers — Return completed for ${outcome.itemName}`,
+          emailSubject: `Antlers — Return completed: ${outcome.itemName}`,
+          category: "Borrowing",
+          statusLabel: "Returned",
+          statusTone: "success",
+          ctaLabel: "View Summary",
+          details: [
+            { label: "Item", value: outcome.itemName },
+            { label: "Status", value: "Returned & Completed" },
+          ],
         }),
         createNotification({
           userId: outcome.lenderId,
           title: "Item Returned & Available",
-          body: `"${outcome.itemName}" has been returned and marked available again.`,
+          body: `"${outcome.itemName}" has been returned and is available again on Antlers.`,
           href,
           eventKey: `return_done:${borrowId}`,
+          emailSubject: `Antlers — Item returned: ${outcome.itemName}`,
+          category: "Lending",
+          statusLabel: "Returned",
+          statusTone: "success",
+          ctaLabel: "Manage Listing",
+          details: [
+            { label: "Item", value: outcome.itemName },
+            { label: "Availability", value: "Available" },
+          ],
         }),
       ]);
     }

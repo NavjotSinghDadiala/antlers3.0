@@ -181,10 +181,10 @@ export default async function SwapEventsPage() {
               <h3 className="mt-4 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#34352F] dark:text-[#faf6f1]">
                 No Active Swap Events Right Now
               </h3>
-              <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#63625A] dark:text-[#cfc3b6]">
+              <p className="mx-auto mt-2.5 max-w-md text-sm text-[#63625A] dark:text-[#cfc3b6]">
                 {status === "error"
-                  ? "We could not load swap events right now. Please check back shortly."
-                  : "Upcoming community swap events will appear here automatically as soon as an event is scheduled in Antlers."}
+                  ? "Could not load swap events right now. Please try again shortly."
+                  : "New swap rounds appear here as soon as registration opens."}
               </p>
             </div>
           )}
