@@ -56,12 +56,12 @@ test.describe("Light & Dark Theme Architecture Regression Suite", () => {
     expect(errors).toEqual([]);
   });
 
-  test("respects prefers-color-scheme: dark for first-time visitors without saved preference", async ({
+  test("defaults to Light Mode for first-time visitors even when OS prefers-color-scheme is dark", async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/home", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 
   test("all public routes render cleanly in Light Mode with zero uncaught errors and zero horizontal overflow on mobile", async ({

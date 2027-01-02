@@ -95,23 +95,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setThemeState(current);
     setMounted(true);
 
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleSystemChange = (e: MediaQueryListEvent) => {
-      try {
-        const stored = window.localStorage.getItem(ANTLERS_THEME_STORAGE_KEY);
-        if (stored === "light" || stored === "dark") return;
-      } catch {
-        // Ignore restricted storage
-      }
-      const next: AntlersTheme = e.matches ? "dark" : "light";
-      themeRef.current = next;
-      applyThemeToDocument(next);
-      setThemeState(next);
-    };
-
-    mediaQuery.addEventListener("change", handleSystemChange);
     return () => {
-      mediaQuery.removeEventListener("change", handleSystemChange);
       if (fallbackTimerRef.current !== null) {
         window.clearTimeout(fallbackTimerRef.current);
       }

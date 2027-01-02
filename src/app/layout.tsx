@@ -64,8 +64,8 @@ export const metadata: Metadata = {
   description:
     "Antlers is a community-driven resource sharing platform for borrowing, lending, donating, and swapping items. Where Everything Begins.",
   icons: {
-    icon: "/assets/Antlers_logo.png",
-    apple: "/assets/Antlers_logo.png",
+    icon: "/assets/favicon-64.png",
+    apple: "/assets/favicon-64.png",
   },
   openGraph: {
     type: "website",
@@ -120,13 +120,14 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="light"
       suppressHydrationWarning
       className={`${poppins.variable} ${playfair.variable} ${montserrat.variable}`}
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k="antlers_theme";var s=window.localStorage.getItem(k);var t=(s==="light"||s==="dark")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var r=document.documentElement;r.dataset.theme=t;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t;}catch(e){}})();`,
+            __html: `(function(){try{var k="antlers_theme";var s=window.localStorage.getItem(k);var t=(s==="dark")?"dark":"light";var r=document.documentElement;r.dataset.theme=t;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t;}catch(e){}})();`,
           }}
         />
         <link
