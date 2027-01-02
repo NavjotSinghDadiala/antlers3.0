@@ -1,5 +1,5 @@
 import type { DecodedIdToken } from "firebase-admin/auth";
-import { isAllowlistedAdminEmail } from "@/lib/auth/admin-allowlist.server";
+import { isAuthorizedAdminEmail } from "@/lib/auth/admin-allowlist.server";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { AppError } from "@/lib/api/response";
 import { logger } from "@/lib/logger";
@@ -43,6 +43,7 @@ export async function syncAuthenticatedUserProfile(
   const db = getAdminDb();
   const userRef = db.collection("users").doc(decoded.uid);
   const now = new Date().toISOString();
+  const isGrantedAdmin = await isAuthorizedAdminEmail(email);
   const displayName =
     (typeof decoded.name === "string" && decoded.name.trim()) ||
     email.split("@")[0] ||
@@ -154,8 +155,8 @@ export async function syncAuthenticatedUserProfile(
         lateLegacyContact = linked.legacyContact;
       }
 
-      // Role is strictly server-controlled via the central admin allowlist
-      const role: UserRole = isAllowlistedAdminEmail(email)
+      // Role is strictly server-controlled via core allowlist + server-only adminGrants
+      const role: UserRole = isGrantedAdmin
         ? "ADMIN"
         : normalizeRole(decoded.role ?? existing.role) === "MODERATOR"
           ? "MODERATOR"
@@ -196,10 +197,8 @@ export async function syncAuthenticatedUserProfile(
     // New user: link historical account if verified Google email matches
     const linked = await tryLinkLegacyAccount();
 
-    // Role is strictly controlled by the server-side admin allowlist
-    const initialRole: UserRole = isAllowlistedAdminEmail(email)
-      ? "ADMIN"
-      : "USER";
+    // Role is strictly controlled by the server-side admin allowlist & adminGrants
+    const initialRole: UserRole = isGrantedAdmin ? "ADMIN" : "USER";
     const initialDisplayName = displayName || linked.legacyUsername || "Antlers Member";
 
     tx.set(userRef, {

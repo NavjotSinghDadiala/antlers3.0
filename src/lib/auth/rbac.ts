@@ -1,5 +1,5 @@
 import { AppError } from "@/lib/api/response";
-import { isAllowlistedAdminEmail } from "@/lib/auth/admin-allowlist.server";
+import { isAuthorizedAdminEmail } from "@/lib/auth/admin-allowlist.server";
 import { AuthenticatedSession, getServerSession } from "@/lib/auth/session";
 import { UserRole } from "@/types/domain";
 
@@ -25,7 +25,7 @@ export async function requireAuth(options?: {
 export async function requireAdmin(): Promise<AuthenticatedSession> {
   const session = await requireAuth({ requireVerifiedEmail: true });
 
-  if (!session.isAdmin || !isAllowlistedAdminEmail(session.email)) {
+  if (!session.isAdmin || !(await isAuthorizedAdminEmail(session.email))) {
     throw new AppError(
       "Administrator access is restricted to authorized Antlers administrators.",
       403,

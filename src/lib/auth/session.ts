@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { isAllowlistedAdminEmail } from "@/lib/auth/admin-allowlist.server";
+import { isAuthorizedAdminEmail } from "@/lib/auth/admin-allowlist.server";
 import { getAdminAuth, getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { UserRole } from "@/types/domain";
 
@@ -106,7 +106,7 @@ export const getServerSession = cache(
 
     const email = (decoded.email ?? "").trim().toLowerCase();
     const emailVerified = Boolean(decoded.email_verified);
-    const isAdmin = emailVerified && isAllowlistedAdminEmail(email);
+    const isAdmin = emailVerified && (await isAuthorizedAdminEmail(email));
     const role: UserRole = isAdmin ? "ADMIN" : normalizeRole(decoded.role ?? userData?.role) === "MODERATOR" ? "MODERATOR" : "USER";
     const displayName =
       (typeof userData?.displayName === "string" && userData.displayName) ||

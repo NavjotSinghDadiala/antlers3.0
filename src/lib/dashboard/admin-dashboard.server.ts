@@ -1,4 +1,7 @@
-import { isAllowlistedAdminEmail } from "@/lib/auth/admin-allowlist.server";
+import {
+  ADMIN_GRANTS_COLLECTION,
+  isAllowlistedAdminEmail,
+} from "@/lib/auth/admin-allowlist.server";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { isBrevoConfigured } from "@/lib/integrations/brevo";
 import { isCloudinaryConfigured } from "@/lib/integrations/cloudinary";
@@ -17,8 +20,15 @@ export interface AdminUserSummary {
   lastLoginAt: string;
 }
 
+export interface AdminGrantSummary {
+  email: string;
+  grantedByEmail: string;
+  grantedAt: string;
+}
+
 export interface AdminDashboardData {
   users: AdminUserSummary[];
+  adminGrants: AdminGrantSummary[];
   items: SharedItem[];
   swapEvents: SwapEvent[];
   borrows: BorrowRecord[];
@@ -43,28 +53,44 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
   };
 
   if (!services.firebaseAdmin) {
-    return { users: [], items: [], swapEvents: [], borrows: [], services };
+    return { users: [], adminGrants: [], items: [], swapEvents: [], borrows: [], services };
   }
 
   const db = getAdminDb();
 
-  const [usersSnap, itemsSnap, eventsSnap, borrowsSnap] = await Promise.all([
+  const [usersSnap, grantsSnap, itemsSnap, eventsSnap, borrowsSnap] = await Promise.all([
     db.collection("users").limit(100).get().catch(() => null),
+    db.collection(ADMIN_GRANTS_COLLECTION).limit(100).get().catch(() => null),
     db.collection("items").limit(100).get().catch(() => null),
     db.collection("swapEvents").orderBy("createdAt", "desc").limit(30).get().catch(() => null),
     db.collection("borrows").limit(50).get().catch(() => null),
   ]);
 
+  const adminGrants: AdminGrantSummary[] = (grantsSnap?.docs ?? [])
+    .filter((doc) => doc.data()?.active !== false)
+    .map((doc) => {
+      const d = doc.data();
+      return {
+        email: safeStr(d.emailLower).trim().toLowerCase(),
+        grantedByEmail: safeStr(d.grantedByEmail),
+        grantedAt: safeStr(d.grantedAt),
+      };
+    })
+    .filter((g) => Boolean(g.email));
+
+  const grantedEmails = new Set(adminGrants.map((g) => g.email));
+
   const users: AdminUserSummary[] = (usersSnap?.docs ?? []).map((doc) => {
     const d = doc.data();
     const email = safeStr(d.email).trim().toLowerCase();
     const allowlisted = isAllowlistedAdminEmail(email);
+    const hasGrant = grantedEmails.has(email);
     return {
       uid: doc.id,
       displayName: safeStr(d.displayName || d.username, email.split("@")[0] || "Member"),
       email,
       photoURL: typeof d.photoURL === "string" ? d.photoURL : null,
-      role: allowlisted ? "ADMIN" : (safeStr(d.role, "USER").toUpperCase() as UserRole),
+      role: allowlisted || hasGrant ? "ADMIN" : (safeStr(d.role, "USER").toUpperCase() as UserRole),
       status: safeStr(d.status, "ACTIVE").toUpperCase() as UserStatus,
       isAllowlistedAdmin: allowlisted,
       createdAt: safeStr(d.createdAt),
@@ -129,5 +155,5 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     };
   });
 
-  return { users, items, swapEvents, borrows, services };
+  return { users, adminGrants, items, swapEvents, borrows, services };
 }

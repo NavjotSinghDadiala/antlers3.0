@@ -114,9 +114,20 @@ export function AdminDashboardView({
         user: AdminUserSummary;
         status: "ACTIVE" | "SUSPENDED" | "BANNED";
       }
+    | {
+        type: "userRole";
+        user: AdminUserSummary;
+        role: "ADMIN" | "USER";
+      }
+    | {
+        type: "revokeGrant";
+        email: string;
+      }
     | null
   >(null);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [grantingEmail, setGrantingEmail] = useState(false);
 
   // Real Create Swap Event form state
   const [eventName, setEventName] = useState("");
@@ -242,7 +253,7 @@ export function AdminDashboardView({
           tone: "success",
           text: body.message || "Listing moderation updated.",
         });
-      } else {
+      } else if (pendingAction.type === "userStatus") {
         setBusyId(pendingAction.user.uid);
         const res = await fetch(
           `/api/admin/users/${encodeURIComponent(pendingAction.user.uid)}/status`,
@@ -259,6 +270,39 @@ export function AdminDashboardView({
         setFeedback({
           tone: "success",
           text: body.message || "Member status updated.",
+        });
+      } else if (pendingAction.type === "userRole") {
+        setBusyId(pendingAction.user.uid);
+        const res = await fetch(
+          `/api/admin/users/${encodeURIComponent(pendingAction.user.uid)}/role`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ role: pendingAction.role }),
+          }
+        );
+        const body = (await res.json().catch(() => ({}))) as { message?: string };
+        if (!res.ok) {
+          throw new Error(body.message || "Unable to update admin access.");
+        }
+        setFeedback({
+          tone: "success",
+          text: body.message || "Member role updated.",
+        });
+      } else if (pendingAction.type === "revokeGrant") {
+        setBusyId(pendingAction.email);
+        const res = await fetch("/api/admin/admins", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: pendingAction.email }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { message?: string };
+        if (!res.ok) {
+          throw new Error(body.message || "Unable to remove admin grant.");
+        }
+        setFeedback({
+          tone: "success",
+          text: body.message || "Administrator access removed.",
         });
       }
 
@@ -317,6 +361,38 @@ export function AdminDashboardView({
       });
     } finally {
       setCreatingEvent(false);
+    }
+  };
+
+  const handleGrantAdminByEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = newAdminEmail.trim().toLowerCase();
+    if (!cleaned) return;
+    setFeedback(null);
+    setGrantingEmail(true);
+    try {
+      const res = await fetch("/api/admin/admins", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleaned }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { message?: string };
+      if (!res.ok) {
+        throw new Error(body.message || "Unable to grant admin access.");
+      }
+      setNewAdminEmail("");
+      setFeedback({
+        tone: "success",
+        text: body.message || `Administrator access granted to ${cleaned}.`,
+      });
+      router.refresh();
+    } catch (err) {
+      setFeedback({
+        tone: "error",
+        text: err instanceof Error ? err.message : "Unable to grant admin access.",
+      });
+    } finally {
+      setGrantingEmail(false);
     }
   };
 
@@ -919,9 +995,76 @@ export function AdminDashboardView({
               Registered Members
             </h2>
             <p className="mt-1 text-sm text-[#6E5C4F] dark:text-[#CBBBA8]">
-              Real Firestore user profiles. Allowlisted administrators are
-              protected from suspension or bans.
+              Real Firestore user profiles. Core allowlisted administrators are
+              protected from demotion, suspension, or bans.
             </p>
+
+            {/* Grant Admin Access by Email (works even before first Google sign-in) */}
+            <form
+              onSubmit={handleGrantAdminByEmail}
+              className="mt-5 rounded-2xl border border-[#DFD2C0] bg-white/85 p-4 dark:border-[#F2E9DC]/12 dark:bg-[#261D18]"
+            >
+              <label
+                htmlFor="grant-admin-email"
+                className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#C08045]"
+              >
+                Grant Admin Access by Email
+              </label>
+              <p className="mt-1 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                Pre-authorize any verified Google email as an Antlers administrator.
+              </p>
+              <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                <input
+                  id="grant-admin-email"
+                  name="adminEmail"
+                  type="email"
+                  required
+                  value={newAdminEmail}
+                  onChange={(e) => setNewAdminEmail(e.target.value)}
+                  placeholder="name@somaiya.edu or member@gmail.com"
+                  className="min-h-[44px] w-full flex-1 rounded-xl border border-[#DFD2C0] bg-[#FBF7F0] px-3.5 py-2 text-sm text-[#2B211C] placeholder:text-[#8A7565] focus:border-[#C08045] focus:outline-none dark:border-[#F2E9DC]/15 dark:bg-[#1B1410] dark:text-[#F2E9DC]"
+                />
+                <button
+                  type="submit"
+                  disabled={grantingEmail || !newAdminEmail.trim()}
+                  className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#2B211C] px-5 py-2 text-xs font-semibold text-[#F2E9DC] transition-colors hover:bg-[#3E2F27] disabled:opacity-50 dark:bg-[#C08045] dark:text-[#15100D] sm:w-auto"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{grantingEmail ? "Granting..." : "Grant Admin"}</span>
+                </button>
+              </div>
+
+              {data.adminGrants.length > 0 ? (
+                <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#E6D9C7] pt-3 dark:border-[#F2E9DC]/10">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6E5C4F] dark:text-[#CBBBA8]">
+                    Granted Admins:
+                  </span>
+                  {data.adminGrants.map((grant) => (
+                    <span
+                      key={grant.email}
+                      className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#BFD0B5] bg-[#EBF2E6] py-1 pl-3 pr-1.5 text-xs font-medium text-[#354B2E] dark:border-[#6D7A56]/40 dark:bg-[#6D7A56]/20 dark:text-[#C8D8B8]"
+                    >
+                      <span className="truncate">{grant.email}</span>
+                      {grant.email !== adminEmail.trim().toLowerCase() ? (
+                        <button
+                          type="button"
+                          disabled={busyId === grant.email}
+                          onClick={() =>
+                            setPendingAction({
+                              type: "revokeGrant",
+                              email: grant.email,
+                            })
+                          }
+                          className="min-h-[28px] cursor-pointer rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-[#963C27] hover:bg-white dark:bg-[#1B1410]/70 dark:text-[#F0B4A4]"
+                        >
+                          Revoke
+                        </button>
+                      ) : null}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </form>
 
             {data.users.length > 0 ? (
               <>
@@ -963,6 +1106,40 @@ export function AdminDashboardView({
                           </span>
                         ) : (
                           <div className="flex flex-wrap items-center gap-2">
+                            {u.email !== adminEmail.trim().toLowerCase() &&
+                            u.status === "ACTIVE" ? (
+                              u.role === "ADMIN" ? (
+                                <button
+                                  type="button"
+                                  disabled={busyId === u.uid}
+                                  onClick={() =>
+                                    setPendingAction({
+                                      type: "userRole",
+                                      user: u,
+                                      role: "USER",
+                                    })
+                                  }
+                                  className="min-h-[44px] cursor-pointer rounded-full border border-[#DFD2C0] bg-[#FBF7F0] px-3.5 py-2 text-xs font-semibold text-[#5E4D41] dark:border-[#F2E9DC]/18 dark:bg-[#1B1410] dark:text-[#F2E9DC]"
+                                >
+                                  Remove Admin
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={busyId === u.uid}
+                                  onClick={() =>
+                                    setPendingAction({
+                                      type: "userRole",
+                                      user: u,
+                                      role: "ADMIN",
+                                    })
+                                  }
+                                  className="min-h-[44px] cursor-pointer rounded-full border border-[#BFD0B5] bg-[#EBF2E6] px-3.5 py-2 text-xs font-semibold text-[#354B2E] dark:border-[#6D7A56]/40 dark:bg-[#6D7A56]/22 dark:text-[#C8D8B8]"
+                                >
+                                  Make Admin
+                                </button>
+                              )
+                            ) : null}
                             {u.status !== "ACTIVE" ? (
                               <button
                                 type="button"
@@ -974,7 +1151,7 @@ export function AdminDashboardView({
                                     status: "ACTIVE",
                                   })
                                 }
-                                className="min-h-[40px] cursor-pointer rounded-full bg-[#2B211C] px-4 py-1.5 text-xs font-semibold text-[#F2E9DC] dark:bg-[#C08045] dark:text-[#15100D]"
+                                className="min-h-[44px] cursor-pointer rounded-full bg-[#2B211C] px-4 py-2 text-xs font-semibold text-[#F2E9DC] dark:bg-[#C08045] dark:text-[#15100D]"
                               >
                                 Activate
                               </button>
@@ -990,7 +1167,7 @@ export function AdminDashboardView({
                                       status: "SUSPENDED",
                                     })
                                   }
-                                  className="min-h-[40px] cursor-pointer rounded-full border border-[#E3C8A0] bg-[#FBF2E2] px-4 py-1.5 text-xs font-semibold text-[#8F5820] dark:border-[#C08045]/45 dark:bg-[#C08045]/18 dark:text-[#ECC086]"
+                                  className="min-h-[44px] cursor-pointer rounded-full border border-[#E3C8A0] bg-[#FBF2E2] px-4 py-2 text-xs font-semibold text-[#8F5820] dark:border-[#C08045]/45 dark:bg-[#C08045]/18 dark:text-[#ECC086]"
                                 >
                                   Suspend
                                 </button>
@@ -1004,7 +1181,7 @@ export function AdminDashboardView({
                                       status: "BANNED",
                                     })
                                   }
-                                  className="min-h-[40px] cursor-pointer rounded-full border border-[#E5BCB0] bg-[#F9EAE4] px-4 py-1.5 text-xs font-semibold text-[#963C27] dark:border-[#A6543A]/45 dark:bg-[#A6543A]/20 dark:text-[#F0B4A4]"
+                                  className="min-h-[44px] cursor-pointer rounded-full border border-[#E5BCB0] bg-[#F9EAE4] px-4 py-2 text-xs font-semibold text-[#963C27] dark:border-[#A6543A]/45 dark:bg-[#A6543A]/20 dark:text-[#F0B4A4]"
                                 >
                                   Ban
                                 </button>
@@ -1061,7 +1238,41 @@ export function AdminDashboardView({
                                 Protected
                               </span>
                             ) : (
-                              <div className="inline-flex items-center gap-2">
+                              <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                                {u.email !== adminEmail.trim().toLowerCase() &&
+                                u.status === "ACTIVE" ? (
+                                  u.role === "ADMIN" ? (
+                                    <button
+                                      type="button"
+                                      disabled={busyId === u.uid}
+                                      onClick={() =>
+                                        setPendingAction({
+                                          type: "userRole",
+                                          user: u,
+                                          role: "USER",
+                                        })
+                                      }
+                                      className="cursor-pointer rounded-full border border-[#DFD2C0] bg-[#FBF7F0] px-3 py-1 text-xs font-semibold text-[#5E4D41] hover:border-[#C08045] dark:border-[#F2E9DC]/18 dark:bg-[#1B1410] dark:text-[#F2E9DC]"
+                                    >
+                                      Remove Admin
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled={busyId === u.uid}
+                                      onClick={() =>
+                                        setPendingAction({
+                                          type: "userRole",
+                                          user: u,
+                                          role: "ADMIN",
+                                        })
+                                      }
+                                      className="cursor-pointer rounded-full border border-[#BFD0B5] bg-[#EBF2E6] px-3 py-1 text-xs font-semibold text-[#354B2E] hover:bg-[#DDE9D6] dark:border-[#6D7A56]/40 dark:bg-[#6D7A56]/22 dark:text-[#C8D8B8]"
+                                    >
+                                      Make Admin
+                                    </button>
+                                  )
+                                ) : null}
                                 {u.status !== "ACTIVE" ? (
                                   <button
                                     type="button"
@@ -1539,7 +1750,13 @@ export function AdminDashboardView({
             <p className="mt-3 break-words text-sm text-[#6E5C4F] dark:text-[#CBBBA8]">
               {pendingAction.type === "moderate"
                 ? `Are you sure you want to ${pendingAction.decision.toLowerCase()} "${pendingAction.item.name}"?`
-                : `Are you sure you want to set ${pendingAction.user.email} to ${pendingAction.status}?`}
+                : pendingAction.type === "userStatus"
+                  ? `Are you sure you want to set ${pendingAction.user.email} to ${pendingAction.status}?`
+                  : pendingAction.type === "userRole"
+                    ? pendingAction.role === "ADMIN"
+                      ? `Grant full Antlers Administrator access to ${pendingAction.user.email}?`
+                      : `Remove Administrator access from ${pendingAction.user.email}?`
+                    : `Remove Administrator access from ${pendingAction.email}?`}
             </p>
 
             {pendingAction.type === "moderate" &&
@@ -1570,16 +1787,29 @@ export function AdminDashboardView({
                 pendingAction.decision === "REJECT") ||
               (pendingAction.type === "userStatus" &&
                 (pendingAction.status === "SUSPENDED" ||
-                  pendingAction.status === "BANNED")) ? (
+                  pendingAction.status === "BANNED")) ||
+              pendingAction.type === "userRole" ||
+              pendingAction.type === "revokeGrant" ? (
                 <HoldToConfirmButton
-                  variant="danger"
+                  variant={
+                    pendingAction.type === "userRole" &&
+                    pendingAction.role === "ADMIN"
+                      ? "espresso"
+                      : "danger"
+                  }
                   durationMs={1400}
                   label={
                     pendingAction.type === "moderate"
                       ? "Hold to Reject"
-                      : pendingAction.status === "BANNED"
-                        ? "Hold to Ban Member"
-                        : "Hold to Suspend Member"
+                      : pendingAction.type === "userStatus"
+                        ? pendingAction.status === "BANNED"
+                          ? "Hold to Ban Member"
+                          : "Hold to Suspend Member"
+                        : pendingAction.type === "userRole"
+                          ? pendingAction.role === "ADMIN"
+                            ? "Hold to Grant Admin"
+                            : "Hold to Remove Admin"
+                          : "Hold to Revoke Admin"
                   }
                   holdingLabel="Keep holding..."
                   loadingLabel="Applying..."
