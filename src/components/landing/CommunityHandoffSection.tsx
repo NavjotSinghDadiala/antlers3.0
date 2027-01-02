@@ -23,7 +23,7 @@ export function CommunityHandoffSection() {
         fill
         loading="lazy"
         sizes="100vw"
-        className="object-cover object-center opacity-28 dark:hidden"
+        className="object-cover object-center opacity-72 contrast-[1.04] saturate-[1.06] dark:hidden"
       />
       <Image
         src={ANTLERS_MEDIA.footer}
@@ -35,11 +35,11 @@ export function CommunityHandoffSection() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAF0F0]/78 via-[#F6F0E6]/82 to-[#F8F5EF] dark:from-[#120f0d] dark:via-[#1a1411]/75 dark:to-[#120f0d]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F6F0E6]/54 via-[#F6F0E6]/44 to-[#F8F5EF]/78 dark:from-[#120f0d] dark:via-[#1a1411]/75 dark:to-[#120f0d]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-[44rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FBF5E4]/75 blur-3xl dark:opacity-0"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-[44rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FBF5E4]/35 blur-3xl dark:opacity-0"
       />
 
       <div className="relative z-10 mx-auto max-w-4xl">

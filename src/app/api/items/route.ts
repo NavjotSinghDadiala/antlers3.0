@@ -117,6 +117,9 @@ export async function POST(request: Request) {
       statusLabel: "Pending Review",
       statusTone: "warning",
       ctaLabel: "View Your Listings",
+      itemImageUrl: record.imageUrl,
+      itemImageAlt: input.name,
+      itemHref: `/items/${docRef.id}`,
       details: [
         { label: "Item", value: input.name },
         { label: "Category", value: input.category.replace(/_/g, " ") },

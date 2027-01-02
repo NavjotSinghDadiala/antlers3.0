@@ -51,7 +51,7 @@ export function PublicCtaBand({
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href={primaryCtaHref}
-              className="inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
+              className="antlers-btn-interactive inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086]"
             >
               <Compass className="h-4 w-4" aria-hidden="true" />
               <span>{primaryCtaLabel}</span>
@@ -61,7 +61,7 @@ export function PublicCtaBand({
             {isAuthenticated ? (
               <Link
                 href={returnTo}
-                className="inline-flex items-center gap-2 rounded-full border border-[#E8DFD1] bg-[#F8F5EF] px-6 py-3 text-sm font-semibold text-[#34352F] transition-colors hover:border-[#D47D61] hover:bg-[#FCEEE9] hover:text-[#B85D42] dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.05] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
+                className="antlers-btn-outline-interactive inline-flex items-center gap-2 rounded-full border border-[#E8DFD1] bg-[#F8F5EF] px-6 py-3 text-sm font-semibold text-[#34352F] hover:border-[#D47D61] hover:bg-[#FCEEE9] hover:text-[#B85D42] dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.05] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
               >
                 <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                 <span>Go to Dashboard</span>
@@ -71,7 +71,7 @@ export function PublicCtaBand({
                 type="button"
                 disabled={isAuthenticating}
                 onClick={() => void triggerGoogleSignIn(returnTo)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E8DFD1] bg-[#F8F5EF] px-6 py-3 text-sm font-semibold text-[#34352F] transition-colors hover:border-[#D47D61] hover:bg-[#FCEEE9] hover:text-[#B85D42] disabled:opacity-60 dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.05] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
+                className="antlers-btn-outline-interactive inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E8DFD1] bg-[#F8F5EF] px-6 py-3 text-sm font-semibold text-[#34352F] hover:border-[#D47D61] hover:bg-[#FCEEE9] hover:text-[#B85D42] disabled:opacity-60 dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.05] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 <span>

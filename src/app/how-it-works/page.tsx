@@ -85,7 +85,7 @@ export default function HowItWorksPage() {
         accentWord="Sharing"
         description="Five transparent steps keep borrowing, lending, and returning effortless for everyone in the community."
         imageSrc={ANTLERS_MEDIA.antlers2}
-        lightImageSrc={ANTLERS_MEDIA.editorialDiscoveryShelf}
+        lightImageSrc={ANTLERS_MEDIA.whiteBg1}
         imageAlt="How Antlers community sharing works"
         palette="aqua"
       />
@@ -93,13 +93,13 @@ export default function HowItWorksPage() {
       {/* Five-Step Multi-Hue Journey with Atmospheric Photographic Backdrop */}
       <section className="relative overflow-hidden px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
         <Image
-          src={ANTLERS_MEDIA.editorialCommunityTable}
+          src={ANTLERS_MEDIA.whiteBg2}
           alt=""
           aria-hidden="true"
           fill
           loading="lazy"
           sizes="100vw"
-          className="pointer-events-none object-cover object-center opacity-22 dark:hidden"
+          className="pointer-events-none object-cover object-center opacity-68 contrast-[1.04] saturate-[1.06] dark:hidden"
         />
         <Image
           src={ANTLERS_MEDIA.background1}
@@ -112,7 +112,7 @@ export default function HowItWorksPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F8F5EF]/86 via-[#FAF7F2]/80 to-[#ECF5F6]/88 dark:from-[#120f0d]/85 dark:via-[#16110e]/78 dark:to-[#120f0d]/90"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F8F5EF]/58 via-[#FAF7F2]/44 to-[#F6F0E6]/62 dark:from-[#120f0d]/85 dark:via-[#16110e]/78 dark:to-[#120f0d]/90"
         />
 
         <div className="relative z-10 mx-auto max-w-5xl space-y-5">

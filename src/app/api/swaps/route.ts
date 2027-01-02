@@ -136,6 +136,9 @@ export async function POST(request: Request) {
       statusLabel: "Action Needed",
       statusTone: "warning",
       ctaLabel: "Review Swap Proposal",
+      itemImageUrl: created.offeredItemImage || undefined,
+      itemImageAlt: created.offeredItemName,
+      itemHref: `/items/${created.offeredItemId}`,
       details: [
         { label: "Offered Item", value: created.offeredItemName },
         { label: "Your Item", value: created.targetItemName },

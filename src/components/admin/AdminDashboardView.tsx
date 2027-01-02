@@ -27,6 +27,8 @@ import { EditorialBotanicalAccent } from "@/components/dashboard/editorial/Edito
 import { EditorialDonutChart } from "@/components/dashboard/editorial/EditorialDonutChart";
 import { EditorialProgressRing } from "@/components/dashboard/editorial/EditorialProgressRing";
 import { RoleModeSwitcher } from "@/components/shell/RoleModeSwitcher";
+import { HoldToConfirmButton } from "@/components/ui/HoldToConfirmButton";
+import { ItemThumbnail } from "@/components/ui/ItemImagePreview";
 import { SignOutButton } from "@/features/authentication/components/SignOutButton";
 import type {
   AdminDashboardData,
@@ -378,7 +380,7 @@ export function AdminDashboardView({
                   <button
                     type="button"
                     onClick={() => setActiveTab("moderation")}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-[#C08045] px-5 py-2.5 text-xs font-semibold text-[#15100D] shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#D69658] active:scale-[0.98]"
+                    className="antlers-btn-interactive inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-[#C08045] px-5 py-2.5 text-xs font-semibold text-[#15100D] shadow-md hover:bg-[#D69658]"
                   >
                     <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
@@ -387,7 +389,7 @@ export function AdminDashboardView({
                   </button>
                   <Link
                     href="/admin/mystery-box"
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#F2E9DC]/25 bg-[#F2E9DC]/10 px-5 py-2.5 text-xs font-semibold text-[#F2E9DC] backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:border-[#C08045] hover:bg-[#F2E9DC]/18 active:scale-[0.98]"
+                    className="antlers-btn-outline-interactive inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#F2E9DC]/25 bg-[#F2E9DC]/10 px-5 py-2.5 text-xs font-semibold text-[#F2E9DC] backdrop-blur-xs hover:border-[#C08045] hover:bg-[#F2E9DC]/18"
                   >
                     <Gift className="h-3.5 w-3.5 text-[#E5AA6B]" aria-hidden="true" />
                     <span>Mystery Box Console</span>
@@ -668,13 +670,23 @@ export function AdminDashboardView({
                         key={item.id}
                         className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/85 px-4 py-3.5 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
                       >
-                        <div className="min-w-0 flex-1">
-                          <p className="break-words text-sm font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
-                            {item.name}
-                          </p>
-                          <p className="break-words text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
-                            {item.ownerUsername} · {item.location}
-                          </p>
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                          <ItemThumbnail
+                            src={item.imageUrl}
+                            alt={item.name}
+                            size="sm"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <Link
+                              href={`/items/${item.id}`}
+                              className="block break-words text-sm font-semibold text-[#2B211C] no-underline hover:text-[#C08045] hover:underline dark:text-[#F2E9DC]"
+                            >
+                              {item.name}
+                            </Link>
+                            <p className="break-words text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                              {item.ownerUsername} · {item.location}
+                            </p>
+                          </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                           <button
@@ -825,22 +837,20 @@ export function AdminDashboardView({
                     key={item.id}
                     className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E6D9C7] bg-white/85 p-4 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
                   >
-                    <div className="flex items-center gap-3.5">
-                      {item.imageUrl ? (
-                        <img
-                          src={item.imageUrl}
-                          alt={item.name}
-                          className="h-14 w-14 shrink-0 rounded-xl border border-[#DFD2C0] object-cover dark:border-[#F2E9DC]/12"
-                        />
-                      ) : null}
-                      <div>
-                        <a
+                    <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                      <ItemThumbnail
+                        src={item.imageUrl}
+                        alt={item.name}
+                        size="md"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <Link
                           href={`/items/${item.id}`}
-                          className="text-sm font-semibold text-[#2B211C] hover:text-[#C08045] hover:underline dark:text-[#F2E9DC]"
+                          className="block break-words text-sm font-semibold text-[#2B211C] hover:text-[#C08045] hover:underline dark:text-[#F2E9DC]"
                         >
                           {item.name}
-                        </a>
-                        <p className="text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                        </Link>
+                        <p className="break-words text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
                           {item.ownerUsername} ·{" "}
                           {item.category.replace(/_/g, " ")} · {item.location} ·{" "}
                           <strong>{item.status}</strong>
@@ -1364,11 +1374,16 @@ export function AdminDashboardView({
                             ? "Hide Participants"
                             : "View Participants"}
                         </button>
-                        <button
-                          type="button"
-                          disabled={busyId === ev.id}
-                          onClick={async () => {
-                            if (!window.confirm(`Cancel "${ev.name}"?`)) return;
+                        <HoldToConfirmButton
+                          size="sm"
+                          variant="danger"
+                          durationMs={1400}
+                          label="Hold to Cancel Event"
+                          holdingLabel="Cancelling event..."
+                          loadingLabel="Cancelling..."
+                          successLabel="Cancelled"
+                          isLoading={busyId === ev.id}
+                          onConfirm={async () => {
                             setBusyId(ev.id);
                             try {
                               const res = await fetch(
@@ -1381,15 +1396,15 @@ export function AdminDashboardView({
                                   body: JSON.stringify({ status: "CANCELLED" }),
                                 }
                               );
-                              if (res.ok) router.refresh();
+                              if (!res.ok) {
+                                throw new Error("Failed to cancel swap event.");
+                              }
+                              router.refresh();
                             } finally {
                               setBusyId(null);
                             }
                           }}
-                          className="cursor-pointer rounded-full border border-[#E5BCB0] bg-[#F9EAE4] px-3 py-1 text-[11px] font-semibold text-[#963C27] dark:border-[#A6543A]/45 dark:bg-[#A6543A]/20 dark:text-[#F0B4A4]"
-                        >
-                          Cancel Event
-                        </button>
+                        />
                       </div>
                       {expandedEventId === ev.id ? (
                         <div className="mt-3 rounded-xl border border-[#E6D9C7] bg-[#FBF7F0] p-3 text-xs dark:border-[#F2E9DC]/10 dark:bg-[#1B1410]">
@@ -1503,6 +1518,24 @@ export function AdminDashboardView({
               </h3>
             </div>
 
+            {pendingAction.type === "moderate" ? (
+              <div className="mt-3 flex items-center gap-3 rounded-2xl border border-[#E6D9C7] bg-white/85 p-3 dark:border-[#F2E9DC]/12 dark:bg-[#261D18]">
+                <ItemThumbnail
+                  src={pendingAction.item.imageUrl}
+                  alt={pendingAction.item.name}
+                  size="md"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
+                    {pendingAction.item.name}
+                  </p>
+                  <p className="truncate text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                    {pendingAction.item.ownerUsername} · {pendingAction.item.location}
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
             <p className="mt-3 break-words text-sm text-[#6E5C4F] dark:text-[#CBBBA8]">
               {pendingAction.type === "moderate"
                 ? `Are you sure you want to ${pendingAction.decision.toLowerCase()} "${pendingAction.item.name}"?`
@@ -1533,14 +1566,37 @@ export function AdminDashboardView({
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                disabled={busyId !== null}
-                onClick={() => void executePendingAction()}
-                className="min-h-[44px] cursor-pointer rounded-full bg-[#2B211C] px-5 py-2 text-xs font-semibold text-[#F2E9DC] hover:bg-[#3E2F27] disabled:opacity-60 dark:bg-[#C08045] dark:text-[#15100D]"
-              >
-                {busyId ? "Applying..." : "Confirm"}
-              </button>
+              {(pendingAction.type === "moderate" &&
+                pendingAction.decision === "REJECT") ||
+              (pendingAction.type === "userStatus" &&
+                (pendingAction.status === "SUSPENDED" ||
+                  pendingAction.status === "BANNED")) ? (
+                <HoldToConfirmButton
+                  variant="danger"
+                  durationMs={1400}
+                  label={
+                    pendingAction.type === "moderate"
+                      ? "Hold to Reject"
+                      : pendingAction.status === "BANNED"
+                        ? "Hold to Ban Member"
+                        : "Hold to Suspend Member"
+                  }
+                  holdingLabel="Keep holding..."
+                  loadingLabel="Applying..."
+                  successLabel="Updated"
+                  isLoading={busyId !== null}
+                  onConfirm={executePendingAction}
+                />
+              ) : (
+                <button
+                  type="button"
+                  disabled={busyId !== null}
+                  onClick={() => void executePendingAction()}
+                  className="min-h-[44px] cursor-pointer rounded-full bg-[#2B211C] px-5 py-2 text-xs font-semibold text-[#F2E9DC] hover:bg-[#3E2F27] disabled:opacity-60 dark:bg-[#C08045] dark:text-[#15100D]"
+                >
+                  {busyId ? "Applying..." : "Confirm"}
+                </button>
+              )}
             </div>
           </div>
         </div>

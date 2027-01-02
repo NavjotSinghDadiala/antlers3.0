@@ -206,6 +206,130 @@ describe("Branded Gmail-ready Antlers email templates & durable emailOutbox", ()
     expect(html).toContain(escapeEmailHtml(xss));
   });
 
+  it("normalizes localhost, 127.0.0.1, and preview URLs to production, preserves valid production URLs, and rejects untrusted external URLs", () => {
+    const prevAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+    process.env.NEXT_PUBLIC_APP_URL = "http://localhost:3000";
+    try {
+      const htmlRelative = renderAntlersEmailHtml({
+        category: "Borrowing",
+        title: "New Borrow Request",
+        body: "Someone requested your camera.",
+        ctaHref: "/borrows/b_101",
+      });
+      expect(htmlRelative).toContain("https://antlers-co.vercel.app/borrows/b_101");
+      expect(htmlRelative).not.toMatch(/localhost|127\.0\.0\.1|0\.0\.0\.0/i);
+
+      const htmlAbsoluteLocal = renderAntlersEmailHtml({
+        category: "Listing Moderation",
+        title: "Listing Approved",
+        body: "Your listing is live.",
+        ctaHref: "http://localhost:3000/items/item_55",
+      });
+      expect(htmlAbsoluteLocal).toContain("https://antlers-co.vercel.app/items/item_55");
+
+      const htmlLoopback = renderAntlersEmailHtml({
+        category: "Borrowing",
+        title: "Loopback Rewrite",
+        body: "Loopback test.",
+        ctaHref: "http://127.0.0.1:3000/borrows/b_55",
+      });
+      expect(htmlLoopback).toContain("https://antlers-co.vercel.app/borrows/b_55");
+
+      const htmlPreview = renderAntlersEmailHtml({
+        category: "Item Swaps",
+        title: "Preview Rewrite",
+        body: "Preview URL test.",
+        ctaHref: "https://antlers-git-feat-ui-navjot.vercel.app/swaps/sw_88",
+      });
+      expect(htmlPreview).toContain("https://antlers-co.vercel.app/swaps/sw_88");
+      expect(htmlPreview).not.toContain("antlers-git-feat-ui-navjot.vercel.app");
+
+      const htmlValidProd = renderAntlersEmailHtml({
+        category: "Borrowing",
+        title: "Valid Production URL",
+        body: "Production URL test.",
+        ctaHref: "https://antlers-co.vercel.app/items/item_99",
+      });
+      expect(htmlValidProd).toContain("https://antlers-co.vercel.app/items/item_99");
+
+      // Untrusted external URLs must be REJECTED (fallback to /dashboard), NOT allowed or path-rewritten
+      for (const badUrl of [
+        "https://evil.example.com/phishing-login",
+        "http://attacker.org/items/stolen",
+        "//evil.example.com/redirect",
+        "javascript:alert(1)",
+      ]) {
+        const htmlBad = renderAntlersEmailHtml({
+          category: "Security",
+          title: "Untrusted URL Test",
+          body: "Must reject untrusted link.",
+          ctaHref: badUrl,
+        });
+        expect(htmlBad).toContain('href="https://antlers-co.vercel.app/dashboard"');
+        expect(htmlBad).not.toContain("evil.example.com");
+        expect(htmlBad).not.toContain("attacker.org");
+        expect(htmlBad).not.toContain("phishing-login");
+        expect(htmlBad).not.toContain("/items/stolen");
+        expect(htmlBad).not.toContain("javascript:");
+      }
+    } finally {
+      if (prevAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
+      else process.env.NEXT_PUBLIC_APP_URL = prevAppUrl;
+    }
+  });
+
+  it("renders clickable trusted HTTPS item image, rejects untrusted/localhost images, and renders cleanly without images across all categories", () => {
+    const html = renderAntlersEmailHtml({
+      category: "Borrowing",
+      title: "Borrow Request Received",
+      body: "A neighbor wants to borrow your vintage camera.",
+      ctaHref: "/borrows/b_202",
+      itemHref: "/items/item_202",
+      itemImageUrl: "https://res.cloudinary.com/dozs9nea8/image/upload/v1/antlers3/items/cam.jpg",
+      itemImageAlt: "Vintage 35mm Film Camera",
+    });
+
+    expect(html).toContain("https://res.cloudinary.com/dozs9nea8/image/upload/v1/antlers3/items/cam.jpg");
+    expect(html).toContain('alt="Vintage 35mm Film Camera"');
+    expect(html).toContain('href="https://antlers-co.vercel.app/items/item_202"');
+    expect(html).not.toContain("localhost");
+
+    // Localhost and untrusted external image URLs are rejected cleanly without breaking email HTML
+    for (const badImg of [
+      "http://localhost:3000/assets/test.png",
+      "http://127.0.0.1:3000/assets/test.png",
+      "https://evil.example.com/pixel.png",
+      "http://res.cloudinary.com/dozs9nea8/image/upload/insecure.jpg",
+    ]) {
+      const htmlBadImg = renderAntlersEmailHtml({
+        category: "Borrowing",
+        title: "Untrusted Image Rejection",
+        body: "Fallback test.",
+        ctaHref: "/borrows/b_202",
+        itemImageUrl: badImg,
+      });
+      expect(htmlBadImg).not.toContain(badImg);
+      expect(htmlBadImg).toContain("<!DOCTYPE html>");
+    }
+
+    // All 6 status tones render cleanly when no item image is supplied
+    const tones = ["success", "warning", "danger", "info", "mystery", "event"] as const;
+    for (const tone of tones) {
+      const htmlNoImg = renderAntlersEmailHtml({
+        category: `Category ${tone}`,
+        title: `Notice ${tone}`,
+        body: "Image-less notification renders cleanly.",
+        statusLabel: tone.toUpperCase(),
+        statusTone: tone,
+        ctaHref: "/dashboard",
+      });
+      expect(htmlNoImg).toContain("<!DOCTYPE html>");
+      expect(htmlNoImg).toContain("https://antlers-co.vercel.app/dashboard");
+      // Only the Antlers brand header logo <img> is present (no item thumbnail <img>)
+      expect(htmlNoImg.match(/<img /g)?.length).toBe(1);
+    }
+  });
+
   it("createNotification creates notification + emailOutbox job, resolves recipient, sends via Brevo, and marks SENT", async () => {
     const { createNotification } = await import("@/lib/notifications/notify.server");
 

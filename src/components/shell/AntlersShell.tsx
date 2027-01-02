@@ -42,9 +42,10 @@ export function AntlersShell({ children }: { children: ReactNode }) {
 
   return (
     <div
+      data-theme={isLanding ? "dark" : undefined}
       className={
         isLanding
-          ? "min-h-dvh w-full bg-white text-[#29332D] dark:bg-[#120f0d] dark:text-[#faf6f1]"
+          ? "dark min-h-dvh w-full bg-[#120f0d] text-[#faf6f1]"
           : "flex min-h-dvh w-full flex-col bg-white text-[#29332D] dark:bg-[#120f0d] dark:text-[#faf6f1] lg:flex-row"
       }
     >

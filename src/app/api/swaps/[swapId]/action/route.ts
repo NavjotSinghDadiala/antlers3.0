@@ -238,8 +238,25 @@ export async function POST(
       tx.update(swapRef, updates);
       const outboxVersion = commitCacheInvalidationInTx(tx, outboxIntent, now);
 
+      const targetItemImage =
+        typeof s.targetItemImage === "string" && s.targetItemImage.trim()
+          ? s.targetItemImage.trim()
+          : typeof targetSnap.data()?.imageUrl === "string"
+            ? String(targetSnap.data()?.imageUrl)
+            : undefined;
+      const offeredItemImage =
+        typeof s.offeredItemImage === "string" && s.offeredItemImage.trim()
+          ? s.offeredItemImage.trim()
+          : typeof offeredSnap.data()?.imageUrl === "string"
+            ? String(offeredSnap.data()?.imageUrl)
+            : undefined;
+
       return {
         swapId,
+        targetItemId,
+        offeredItemId,
+        targetItemImage,
+        offeredItemImage,
         nextStatus,
         proposerId: String(s.proposerId),
         proposerEmail: typeof s.proposerEmail === "string" ? s.proposerEmail : undefined,
@@ -255,6 +272,16 @@ export async function POST(
     });
 
     const href = `/swaps/${swapId}`;
+    const targetVisual = {
+      itemImageUrl: outcome.targetItemImage || undefined,
+      itemImageAlt: outcome.targetItemName,
+      itemHref: `/items/${outcome.targetItemId}`,
+    };
+    const offeredVisual = {
+      itemImageUrl: outcome.offeredItemImage || undefined,
+      itemImageAlt: outcome.offeredItemName,
+      itemHref: `/items/${outcome.offeredItemId}`,
+    };
     if (action === "ACCEPT") {
       await createNotification({
         userId: outcome.proposerId,
@@ -268,6 +295,7 @@ export async function POST(
         statusLabel: "Accepted",
         statusTone: "success",
         ctaLabel: "Coordinate Handoff",
+        ...targetVisual,
         details: [
           { label: "Your Item", value: outcome.offeredItemName },
           { label: "Exchanging For", value: outcome.targetItemName },
@@ -285,6 +313,7 @@ export async function POST(
         statusLabel: "Declined",
         statusTone: "danger",
         ctaLabel: "View Swap Thread",
+        ...targetVisual,
         details: [
           { label: "Offered Item", value: outcome.offeredItemName },
           { label: "Target Item", value: outcome.targetItemName },
@@ -306,6 +335,7 @@ export async function POST(
         statusLabel: "Action Needed",
         statusTone: "warning",
         ctaLabel: "Confirm Exchange",
+        ...(waitingUserId === outcome.proposerId ? targetVisual : offeredVisual),
         details: [
           { label: "Exchange", value: `${outcome.offeredItemName} ↔ ${outcome.targetItemName}` },
           { label: "Next Step", value: "Confirm physical handoff" },
@@ -326,6 +356,7 @@ export async function POST(
         statusLabel: "Cancelled",
         statusTone: "danger",
         ctaLabel: "View Swap Thread",
+        ...(counterpartyId === outcome.proposerId ? targetVisual : offeredVisual),
         details: [
           { label: "Exchange", value: `${outcome.offeredItemName} ↔ ${outcome.targetItemName}` },
           { label: "Status", value: "Cancelled" },
@@ -345,6 +376,7 @@ export async function POST(
           statusLabel: "Completed",
           statusTone: "success",
           ctaLabel: "View Completed Swap",
+          ...targetVisual,
           details: [
             { label: "You Gave", value: outcome.offeredItemName },
             { label: "You Received", value: outcome.targetItemName },
@@ -361,6 +393,7 @@ export async function POST(
           statusLabel: "Completed",
           statusTone: "success",
           ctaLabel: "View Completed Swap",
+          ...offeredVisual,
           details: [
             { label: "You Gave", value: outcome.targetItemName },
             { label: "You Received", value: outcome.offeredItemName },

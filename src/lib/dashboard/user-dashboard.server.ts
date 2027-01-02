@@ -17,6 +17,8 @@ export interface UserSwapProposal {
   status: string;
   offeredItemName: string;
   targetItemName: string;
+  offeredItemImage?: string;
+  targetItemImage?: string;
   counterpartyName: string;
   updatedAt: string;
 }
@@ -119,13 +121,55 @@ export async function getUserDashboardData(params: {
     };
   });
 
+  // Build a lightweight read-only map of itemId -> imageUrl for borrow records
+  const itemImageMap = new Map<string, string>();
+  for (const item of allOwnedItems) {
+    if (item.imageUrl) {
+      itemImageMap.set(item.id, item.imageUrl);
+    }
+  }
+
+  const borrowDocs = [
+    ...(borrowerSnap?.docs ?? []),
+    ...(lenderSnap?.docs ?? []),
+  ];
+  const missingItemIds = Array.from(
+    new Set(
+      borrowDocs
+        .map((doc) => safeString(doc.data().itemId))
+        .filter((id) => Boolean(id) && !itemImageMap.has(id))
+    )
+  ).slice(0, 50);
+
+  if (missingItemIds.length > 0) {
+    const itemRefs = missingItemIds.map((id) => db.collection("items").doc(id));
+    const fetchedSnaps = await db.getAll(...itemRefs).catch(() => []);
+    for (const snap of fetchedSnaps) {
+      if (!snap.exists) continue;
+      const d = snap.data() ?? {};
+      const img =
+        typeof d.imageUrl === "string" && d.imageUrl.trim()
+          ? d.imageUrl.trim()
+          : Array.isArray(d.images) &&
+              typeof (d.images as Array<{ secureUrl?: string }>)[0]?.secureUrl === "string"
+            ? (d.images as Array<{ secureUrl?: string }>)[0].secureUrl
+            : "";
+      if (img) {
+        itemImageMap.set(snap.id, img);
+      }
+    }
+  }
+
   const mapBorrow = (doc: FirebaseFirestore.QueryDocumentSnapshot): BorrowRecord => {
     const d = doc.data();
+    const itemId = safeString(d.itemId);
+    const storedImg = safeString(d.itemImageUrl);
     return {
       id: doc.id,
-      itemId: safeString(d.itemId),
+      itemId,
       itemName: safeString(d.itemName, "Shared Item"),
       itemCategory: safeString(d.itemCategory, "others") as BorrowRecord["itemCategory"],
+      itemImageUrl: storedImg || itemImageMap.get(itemId) || undefined,
       borrowerId: safeString(d.borrowerId),
       lenderId: safeString(d.lenderId),
       status: safeString(d.status, "PENDING").toUpperCase() as BorrowRecord["status"],
@@ -169,6 +213,8 @@ export async function getUserDashboardData(params: {
         status: safeString(d.status, "PENDING"),
         offeredItemName: safeString(d.offeredItemName, "Item"),
         targetItemName: safeString(d.targetItemName, "Item"),
+        offeredItemImage: safeString(d.offeredItemImage) || undefined,
+        targetItemImage: safeString(d.targetItemImage) || undefined,
         counterpartyName: safeString(d.proposerName, "Member"),
         updatedAt: safeString(d.updatedAt),
       };
@@ -181,6 +227,8 @@ export async function getUserDashboardData(params: {
         status: safeString(d.status, "PENDING"),
         offeredItemName: safeString(d.offeredItemName, "Item"),
         targetItemName: safeString(d.targetItemName, "Item"),
+        offeredItemImage: safeString(d.offeredItemImage) || undefined,
+        targetItemImage: safeString(d.targetItemImage) || undefined,
         counterpartyName: safeString(d.recipientName, "Member"),
         updatedAt: safeString(d.updatedAt),
       };

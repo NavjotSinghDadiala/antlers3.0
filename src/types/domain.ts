@@ -71,6 +71,7 @@ export interface BorrowRecord {
   itemId: string;
   itemName: string;
   itemCategory: ItemCategory;
+  itemImageUrl?: string;
   borrowerId: string;
   lenderId: string;
   status: BorrowStatus;

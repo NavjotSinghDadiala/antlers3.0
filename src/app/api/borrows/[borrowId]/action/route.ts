@@ -239,8 +239,19 @@ export async function POST(
       tx.update(borrowRef, updates);
       const outboxVersion = commitCacheInvalidationInTx(tx, outboxIntent, now);
 
+      const itemImageUrl =
+        itemData && typeof itemData.imageUrl === "string" && itemData.imageUrl.trim()
+          ? itemData.imageUrl.trim()
+          : itemData &&
+              Array.isArray(itemData.images) &&
+              typeof (itemData.images as Array<{ secureUrl?: string }>)[0]?.secureUrl === "string"
+            ? (itemData.images as Array<{ secureUrl?: string }>)[0].secureUrl
+            : undefined;
+
       return {
         borrowId,
+        itemId,
+        itemImageUrl,
         nextStatus,
         itemName: String(b.itemName ?? "Shared Item"),
         borrowerId: String(b.borrowerId),
@@ -256,6 +267,11 @@ export async function POST(
 
     // Emit milestone notifications + branded Gmail emails post-commit
     const href = `/borrows/${borrowId}`;
+    const itemVisual = {
+      itemImageUrl: outcome.itemImageUrl,
+      itemImageAlt: outcome.itemName,
+      itemHref: `/items/${outcome.itemId}`,
+    };
     if (action === "ACCEPT") {
       await createNotification({
         userId: outcome.borrowerId,
@@ -269,6 +285,7 @@ export async function POST(
         statusLabel: "Accepted",
         statusTone: "success",
         ctaLabel: "Coordinate Pickup",
+        ...itemVisual,
         details: [
           { label: "Item", value: outcome.itemName },
           { label: "Status", value: "Approved — Ready for Handover" },
@@ -288,6 +305,7 @@ export async function POST(
         statusLabel: "Declined",
         statusTone: "danger",
         ctaLabel: "View Request",
+        ...itemVisual,
         details: [
           { label: "Item", value: outcome.itemName },
           { label: "Status", value: "Declined" },
@@ -306,6 +324,7 @@ export async function POST(
           statusLabel: "Active",
           statusTone: "success",
           ctaLabel: "Open Borrow Thread",
+          ...itemVisual,
           details: [
             { label: "Item", value: outcome.itemName },
             { label: "Status", value: "Active Borrow" },
@@ -321,6 +340,7 @@ export async function POST(
           statusLabel: "Active",
           statusTone: "success",
           ctaLabel: "Open Borrow Thread",
+          ...itemVisual,
           details: [
             { label: "Item", value: outcome.itemName },
             { label: "Status", value: "Handed Over" },
@@ -340,6 +360,7 @@ export async function POST(
         statusLabel: "Action Needed",
         statusTone: "warning",
         ctaLabel: "Confirm Handover",
+        ...itemVisual,
         details: [
           { label: "Item", value: outcome.itemName },
           { label: "Next Step", value: "Confirm physical handover" },
@@ -356,6 +377,7 @@ export async function POST(
         statusLabel: "Cancelled",
         statusTone: "danger",
         ctaLabel: "View Request",
+        ...itemVisual,
         details: [
           { label: "Item", value: outcome.itemName },
           { label: "Status", value: "Cancelled" },
@@ -372,6 +394,7 @@ export async function POST(
         statusLabel: "Return Requested",
         statusTone: "warning",
         ctaLabel: "Coordinate Return",
+        ...itemVisual,
         details: [
           { label: "Item", value: outcome.itemName },
           { label: "Next Step", value: "Confirm return handoff" },
@@ -390,6 +413,7 @@ export async function POST(
         statusLabel: "Action Needed",
         statusTone: "warning",
         ctaLabel: "Confirm Return",
+        ...itemVisual,
         details: [
           { label: "Item", value: outcome.itemName },
           { label: "Next Step", value: "Confirm return completion" },
@@ -409,6 +433,7 @@ export async function POST(
           statusLabel: "Returned",
           statusTone: "success",
           ctaLabel: "View Summary",
+          ...itemVisual,
           details: [
             { label: "Item", value: outcome.itemName },
             { label: "Status", value: "Returned & Completed" },
@@ -425,6 +450,7 @@ export async function POST(
           statusLabel: "Returned",
           statusTone: "success",
           ctaLabel: "Manage Listing",
+          ...itemVisual,
           details: [
             { label: "Item", value: outcome.itemName },
             { label: "Availability", value: "Available" },

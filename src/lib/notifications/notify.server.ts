@@ -35,6 +35,12 @@ export interface CreateNotificationParams {
   statusTone?: EmailStatusTone;
   details?: EmailDetailRow[];
   ctaLabel?: string;
+  /** Optional HTTPS item thumbnail URL for item-related email templates */
+  itemImageUrl?: string;
+  /** Optional alt text for the item thumbnail in email templates */
+  itemImageAlt?: string;
+  /** Optional canonical item detail href for the clickable email thumbnail */
+  itemHref?: string;
 }
 
 function inferEmailMeta(params: CreateNotificationParams): {
@@ -170,6 +176,9 @@ export async function createNotification(
               details: params.details,
               ctaLabel: meta.ctaLabel,
               ctaHref: params.href ?? "/dashboard",
+              ...(params.itemImageUrl ? { itemImageUrl: params.itemImageUrl } : {}),
+              ...(params.itemImageAlt ? { itemImageAlt: params.itemImageAlt } : {}),
+              ...(params.itemHref ? { itemHref: params.itemHref } : {}),
             },
           },
           now

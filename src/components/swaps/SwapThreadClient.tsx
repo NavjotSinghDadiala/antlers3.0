@@ -12,6 +12,8 @@ import {
   Send,
   Wifi,
 } from "lucide-react";
+import { HoldToConfirmButton } from "@/components/ui/HoldToConfirmButton";
+import { ItemThumbnail } from "@/components/ui/ItemImagePreview";
 import {
   useRealtimeMessages,
   type RealtimeMessage,
@@ -37,15 +39,21 @@ interface SwapDetail {
   recipientConfirmedAt?: string;
 }
 
+const SWAP_STAMP_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "Asia/Kolkata",
+});
+
 function formatStamp(iso?: string): string {
   if (!iso) return "";
   try {
-    return new Date(iso).toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return "";
+    return SWAP_STAMP_FORMATTER.format(date);
   } catch {
     return "";
   }
@@ -182,28 +190,42 @@ export function SwapThreadClient({
 
               {/* Offered vs Target Comparison (stacked on mobile, side-by-side on sm+) */}
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Link
-                  href={`/items/${swap.offeredItemId}`}
-                  className="rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3 no-underline hover:border-[#2f523e]/40"
-                >
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5d615c]">
-                    Offered by {swap.proposerName}
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-[#1a1d1a]">
-                    {swap.offeredItemName}
-                  </p>
-                </Link>
-                <Link
-                  href={`/items/${swap.targetItemId}`}
-                  className="rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3 no-underline hover:border-[#2f523e]/40"
-                >
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5d615c]">
-                    Owned by {swap.recipientName}
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-[#1a1d1a]">
-                    {swap.targetItemName}
-                  </p>
-                </Link>
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3 transition-colors hover:border-[#2f523e]/40">
+                  <ItemThumbnail
+                    src={swap.offeredItemImage}
+                    alt={swap.offeredItemName}
+                    size="sm"
+                  />
+                  <Link
+                    href={`/items/${swap.offeredItemId}`}
+                    className="min-w-0 flex-1 no-underline"
+                  >
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5d615c]">
+                      Offered by {swap.proposerName}
+                    </p>
+                    <p className="mt-1 break-words text-sm font-bold text-[#1a1d1a] hover:text-[#b57734]">
+                      {swap.offeredItemName}
+                    </p>
+                  </Link>
+                </div>
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3 transition-colors hover:border-[#2f523e]/40">
+                  <ItemThumbnail
+                    src={swap.targetItemImage}
+                    alt={swap.targetItemName}
+                    size="sm"
+                  />
+                  <Link
+                    href={`/items/${swap.targetItemId}`}
+                    className="min-w-0 flex-1 no-underline"
+                  >
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5d615c]">
+                      Owned by {swap.recipientName}
+                    </p>
+                    <p className="mt-1 break-words text-sm font-bold text-[#1a1d1a] hover:text-[#b57734]">
+                      {swap.targetItemName}
+                    </p>
+                  </Link>
+                </div>
               </div>
 
               <p className="mt-4 rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3.5 text-sm text-[#4a4e49]">
@@ -240,27 +262,44 @@ export function SwapThreadClient({
                     >
                       Accept Swap
                     </button>
-                    <button
-                      type="button"
+                    <HoldToConfirmButton
+                      size="sm"
+                      variant="danger"
+                      durationMs={1300}
+                      label="Hold to Decline"
+                      holdingLabel="Declining..."
+                      loadingLabel="Declining..."
                       disabled={busyAction !== null}
-                      onClick={() => void runAction("REJECT")}
-                      className="cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-5 py-2.5 text-xs font-semibold text-[#9b3d2a] disabled:opacity-50"
-                    >
-                      Decline
-                    </button>
+                      isLoading={busyAction === "REJECT"}
+                      onConfirm={() => runAction("REJECT")}
+                    />
                   </>
                 ) : null}
 
                 {(swap.status === "PENDING" && isProposer) ||
                 swap.status === "ACCEPTED" ? (
-                  <button
-                    type="button"
-                    disabled={busyAction !== null}
-                    onClick={() => void runAction("CANCEL")}
-                    className="cursor-pointer rounded-full border border-[#dfd8cc] px-4 py-2.5 text-xs font-semibold text-[#5d615c] hover:bg-[#f7f4ef] disabled:opacity-50"
-                  >
-                    Cancel Swap
-                  </button>
+                  swap.status === "ACCEPTED" ? (
+                    <HoldToConfirmButton
+                      size="sm"
+                      variant="danger"
+                      durationMs={1400}
+                      label="Hold to Cancel Swap"
+                      holdingLabel="Cancelling..."
+                      loadingLabel="Cancelling..."
+                      disabled={busyAction !== null}
+                      isLoading={busyAction === "CANCEL"}
+                      onConfirm={() => runAction("CANCEL")}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busyAction !== null}
+                      onClick={() => void runAction("CANCEL")}
+                      className="min-h-[44px] cursor-pointer rounded-full border border-[#dfd8cc] px-4 py-2.5 text-xs font-semibold text-[#5d615c] hover:bg-[#f7f4ef] disabled:opacity-50 sm:min-h-[38px]"
+                    >
+                      Cancel Swap
+                    </button>
+                  )
                 ) : null}
 
                 {swap.status === "ACCEPTED" &&
@@ -339,6 +378,8 @@ export function SwapThreadClient({
               className="flex items-center gap-2 border-t border-[#efeae1] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4"
             >
               <input
+                id="swap-thread-message"
+                name="message"
                 type="text"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}

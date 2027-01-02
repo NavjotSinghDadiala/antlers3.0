@@ -31,6 +31,7 @@ import { EditorialBotanicalAccent } from "@/components/dashboard/editorial/Edito
 import { EditorialDonutChart } from "@/components/dashboard/editorial/EditorialDonutChart";
 import { EditorialProgressRing } from "@/components/dashboard/editorial/EditorialProgressRing";
 import { RoleModeSwitcher } from "@/components/shell/RoleModeSwitcher";
+import { ItemThumbnail } from "@/components/ui/ItemImagePreview";
 import { SignOutButton } from "@/features/authentication/components/SignOutButton";
 import type { UserDashboardData } from "@/lib/dashboard/user-dashboard.server";
 import { ANTLERS_SIDEBAR_SPRING } from "@/lib/motion/presets";
@@ -188,7 +189,7 @@ export function UserDashboardView({
           {/* Warm editorial scrim keeping left typography razor-sharp while letting the right Pinterest photography breathe */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F6EFE4]/94 via-[#F5ECE0]/78 to-[#F5ECE0]/10 dark:from-[#18110E]/92 dark:via-[#1F1713]/72 dark:to-[#18110E]/15"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F6EFE4]/88 via-[#F5ECE0]/56 to-transparent dark:from-[#18110E]/92 dark:via-[#1F1713]/72 dark:to-[#18110E]/15"
           />
 
           <div className="relative z-10 p-5 sm:p-8 lg:p-10">
@@ -202,6 +203,8 @@ export function UserDashboardView({
                       alt={data.profile.displayName}
                       width={52}
                       height={52}
+                      unoptimized
+                      referrerPolicy="no-referrer"
                       onError={() => setAvatarFailed(true)}
                       className="h-13 w-13 rounded-2xl border-2 border-[#FBF7F0] object-cover shadow-md dark:border-[#C08045]/45"
                     />
@@ -236,21 +239,21 @@ export function UserDashboardView({
                 <div className="mt-6 flex flex-wrap items-center gap-2.5">
                   <Link
                     href="/items/new"
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#2B211C] px-5 py-2.5 text-xs font-semibold text-[#F2E9DC] shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#3E2F27] active:scale-[0.98] dark:bg-[#C08045] dark:text-[#15100D] dark:hover:bg-[#D69658]"
+                    className="antlers-btn-interactive inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#2B211C] px-5 py-2.5 text-xs font-semibold text-[#F2E9DC] shadow-md hover:bg-[#3E2F27] dark:bg-[#C08045] dark:text-[#15100D] dark:hover:bg-[#D69658]"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>List an Item</span>
                   </Link>
                   <Link
                     href="/home"
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#D4C3AE] bg-[#FBF7F0]/92 px-5 py-2.5 text-xs font-semibold text-[#2B211C] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#C08045] hover:bg-white active:scale-[0.98] dark:border-[#F2E9DC]/18 dark:bg-[#2B211C]/85 dark:text-[#F2E9DC] dark:hover:border-[#C08045]"
+                    className="antlers-btn-outline-interactive inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#D4C3AE] bg-[#FBF7F0]/92 px-5 py-2.5 text-xs font-semibold text-[#2B211C] shadow-xs hover:border-[#C08045] hover:bg-white dark:border-[#F2E9DC]/18 dark:bg-[#2B211C]/85 dark:text-[#F2E9DC] dark:hover:border-[#C08045]"
                   >
                     <Compass className="h-3.5 w-3.5 text-[#C08045]" aria-hidden="true" />
                     <span>Explore Collection</span>
                   </Link>
                   <Link
                     href="/games/mystery-box"
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#D4C3AE] bg-[#FBF7F0]/88 px-4 py-2.5 text-xs font-semibold text-[#5E4D41] transition-all hover:border-[#C08045] hover:text-[#2B211C] active:scale-[0.98] dark:border-[#F2E9DC]/15 dark:bg-[#2B211C]/75 dark:text-[#D5C6B5] dark:hover:text-[#F2E9DC]"
+                    className="antlers-btn-outline-interactive inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#D4C3AE] bg-[#FBF7F0]/88 px-4 py-2.5 text-xs font-semibold text-[#5E4D41] hover:border-[#C08045] hover:text-[#2B211C] dark:border-[#F2E9DC]/15 dark:bg-[#2B211C]/75 dark:text-[#D5C6B5] dark:hover:text-[#F2E9DC]"
                   >
                     <Gift className="h-3.5 w-3.5 text-[#C08045]" aria-hidden="true" />
                     <span>Mystery Box</span>
@@ -545,25 +548,35 @@ export function UserDashboardView({
                   {data.incomingRequests.length > 0 ? (
                     <div className="relative z-10 mt-5 space-y-2.5">
                       {data.incomingRequests.map((req) => (
-                        <Link
+                        <div
                           key={req.id}
-                          href={`/borrows/${req.id}`}
-                          className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/80 px-4 py-3.5 no-underline transition-all hover:-translate-y-0.5 hover:border-[#C08045]/60 hover:bg-white dark:border-[#F2E9DC]/10 dark:bg-[#261D18]/80 dark:hover:border-[#C08045]/50"
+                          className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/80 px-4 py-3.5 transition-all hover:-translate-y-0.5 hover:border-[#C08045]/60 hover:bg-white dark:border-[#F2E9DC]/10 dark:bg-[#261D18]/80 dark:hover:border-[#C08045]/50"
                         >
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-[#2B211C] group-hover:text-[#A6543A] dark:text-[#F2E9DC] dark:group-hover:text-[#E5AA6B]">
-                              {req.itemName}
-                            </p>
-                            <p className="mt-0.5 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
-                              {req.message || "Borrow request"}
-                            </p>
+                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                            <ItemThumbnail
+                              src={req.itemImageUrl}
+                              alt={req.itemName}
+                              size="sm"
+                            />
+                            <Link
+                              href={`/borrows/${req.id}`}
+                              className="min-w-0 flex-1 no-underline"
+                            >
+                              <p className="truncate text-sm font-semibold text-[#2B211C] group-hover:text-[#A6543A] dark:text-[#F2E9DC] dark:group-hover:text-[#E5AA6B]">
+                                {req.itemName}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                                {req.message || "Borrow request"}
+                              </p>
+                            </Link>
                           </div>
-                          <span
-                            className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${statusBadgeClass(req.status)}`}
+                          <Link
+                            href={`/borrows/${req.id}`}
+                            className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold no-underline ${statusBadgeClass(req.status)}`}
                           >
                             {req.status}
-                          </span>
-                        </Link>
+                          </Link>
+                        </div>
                       ))}
                     </div>
                   ) : (
@@ -605,25 +618,35 @@ export function UserDashboardView({
                 {data.myBorrowings.length > 0 ? (
                   <div className="mt-5 space-y-3">
                     {data.myBorrowings.map((b) => (
-                      <Link
+                      <div
                         key={b.id}
-                        href={`/borrows/${b.id}`}
-                        className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/85 px-4 py-4 no-underline transition-all hover:-translate-y-0.5 hover:border-[#C08045]/60 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
+                        className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/85 px-4 py-4 transition-all hover:-translate-y-0.5 hover:border-[#C08045]/60 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
                       >
-                        <div>
-                          <p className="text-sm font-semibold text-[#2B211C] group-hover:text-[#A6543A] dark:text-[#F2E9DC] dark:group-hover:text-[#E5AA6B]">
-                            {b.itemName}
-                          </p>
-                          <p className="mt-0.5 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
-                            {b.pickupLocation || "Open conversation & handover status"}
-                          </p>
+                        <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                          <ItemThumbnail
+                            src={b.itemImageUrl}
+                            alt={b.itemName}
+                            size="md"
+                          />
+                          <Link
+                            href={`/borrows/${b.id}`}
+                            className="min-w-0 flex-1 no-underline"
+                          >
+                            <p className="truncate text-sm font-semibold text-[#2B211C] group-hover:text-[#A6543A] dark:text-[#F2E9DC] dark:group-hover:text-[#E5AA6B]">
+                              {b.itemName}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                              {b.pickupLocation || "Open conversation & handover status"}
+                            </p>
+                          </Link>
                         </div>
-                        <span
-                          className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusBadgeClass(b.status)}`}
+                        <Link
+                          href={`/borrows/${b.id}`}
+                          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold no-underline ${statusBadgeClass(b.status)}`}
                         >
                           {b.status}
-                        </span>
-                      </Link>
+                        </Link>
+                      </div>
                     ))}
                   </div>
                 ) : (
@@ -687,22 +710,31 @@ export function UserDashboardView({
                           key={item.id}
                           className="rounded-2xl border border-[#E6D9C7] bg-white/85 p-4 transition-all hover:-translate-y-0.5 hover:border-[#C08045]/55 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <Link
-                              href={`/items/${item.id}`}
-                              className="font-semibold text-[#2B211C] no-underline hover:text-[#C08045] dark:text-[#F2E9DC]"
-                            >
-                              {item.name}
-                            </Link>
-                            <span
-                              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(item.status)}`}
-                            >
-                              {item.status}
-                            </span>
+                          <div className="flex items-start gap-3">
+                            <ItemThumbnail
+                              src={item.imageUrl}
+                              alt={item.name}
+                              size="md"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <Link
+                                  href={`/items/${item.id}`}
+                                  className="min-w-0 break-words font-semibold text-[#2B211C] no-underline hover:text-[#C08045] dark:text-[#F2E9DC]"
+                                >
+                                  {item.name}
+                                </Link>
+                                <span
+                                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(item.status)}`}
+                                >
+                                  {item.status}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                                {item.location} · {item.category.replace(/_/g, " ")}
+                              </p>
+                            </div>
                           </div>
-                          <p className="mt-1 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
-                            {item.location} · {item.category.replace(/_/g, " ")}
-                          </p>
                           {item.status === "REJECTED" && item.rejectionReason ? (
                             <p className="mt-2 rounded-xl bg-[#F9EAE4] px-3 py-2 text-xs text-[#963C27] dark:bg-[#A6543A]/20 dark:text-[#F0B4A4]">
                               Reason: {item.rejectionReason}
@@ -758,13 +790,23 @@ export function UserDashboardView({
                       {data.myDonations.map((d) => (
                         <div
                           key={d.id}
-                          className="flex items-center justify-between rounded-2xl border border-[#E6D9C7] bg-white/85 px-4 py-3.5 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/85 px-4 py-3.5 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
                         >
-                          <span className="text-sm font-semibold text-[#2B211C] dark:text-[#F2E9DC]">
-                            {d.name}
-                          </span>
+                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                            <ItemThumbnail
+                              src={d.imageUrl}
+                              alt={d.name}
+                              size="sm"
+                            />
+                            <Link
+                              href={`/items/${d.id}`}
+                              className="min-w-0 truncate text-sm font-semibold text-[#2B211C] no-underline hover:text-[#C08045] dark:text-[#F2E9DC]"
+                            >
+                              {d.name}
+                            </Link>
+                          </div>
                           <span
-                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(d.status)}`}
+                            className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(d.status)}`}
                           >
                             {d.status}
                           </span>
@@ -805,27 +847,46 @@ export function UserDashboardView({
                 {data.mySwapProposals.length > 0 ? (
                   <div className="mt-5 space-y-3">
                     {data.mySwapProposals.map((sp) => (
-                      <Link
+                      <div
                         key={sp.id}
-                        href={`/swaps/${sp.id}`}
-                        className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/85 px-4 py-4 no-underline transition-all hover:-translate-y-0.5 hover:border-[#C08045]/60 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
+                        className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/85 px-4 py-4 transition-all hover:-translate-y-0.5 hover:border-[#C08045]/60 dark:border-[#F2E9DC]/10 dark:bg-[#261D18]"
                       >
-                        <div>
-                          <p className="text-sm font-semibold text-[#2B211C] group-hover:text-[#A6543A] dark:text-[#F2E9DC] dark:group-hover:text-[#E5AA6B]">
-                            {sp.offeredItemName} ↔ {sp.targetItemName}
-                          </p>
-                          <p className="mt-0.5 text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
-                            {sp.direction === "incoming"
-                              ? `Proposed by ${sp.counterpartyName}`
-                              : `Sent to ${sp.counterpartyName}`}
-                          </p>
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                          <div className="flex shrink-0 items-center -space-x-2">
+                            <ItemThumbnail
+                              src={sp.offeredItemImage}
+                              alt={sp.offeredItemName}
+                              size="sm"
+                              className="ring-2 ring-white dark:ring-[#261D18]"
+                            />
+                            <ItemThumbnail
+                              src={sp.targetItemImage}
+                              alt={sp.targetItemName}
+                              size="sm"
+                              className="ring-2 ring-white dark:ring-[#261D18]"
+                            />
+                          </div>
+                          <Link
+                            href={`/swaps/${sp.id}`}
+                            className="min-w-0 flex-1 no-underline"
+                          >
+                            <p className="truncate text-sm font-semibold text-[#2B211C] group-hover:text-[#A6543A] dark:text-[#F2E9DC] dark:group-hover:text-[#E5AA6B]">
+                              {sp.offeredItemName} ↔ {sp.targetItemName}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs text-[#6E5C4F] dark:text-[#CBBBA8]">
+                              {sp.direction === "incoming"
+                                ? `Proposed by ${sp.counterpartyName}`
+                                : `Sent to ${sp.counterpartyName}`}
+                            </p>
+                          </Link>
                         </div>
-                        <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass(sp.status)}`}
+                        <Link
+                          href={`/swaps/${sp.id}`}
+                          className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold no-underline ${statusBadgeClass(sp.status)}`}
                         >
                           {sp.status}
-                        </span>
-                      </Link>
+                        </Link>
+                      </div>
                     ))}
                   </div>
                 ) : (

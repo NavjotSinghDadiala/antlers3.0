@@ -1,5 +1,8 @@
 import { ANTLERS_MEDIA } from "@/lib/media/cloudinary-assets";
-import { getSiteUrl } from "@/lib/seo/site-url";
+import {
+  isSafeEmailImageUrl,
+  resolveCanonicalEmailUrl,
+} from "@/lib/seo/site-url";
 
 export type EmailStatusTone =
   | "success"
@@ -24,6 +27,12 @@ export interface AntlersEmailTemplateParams {
   ctaLabel?: string;
   ctaHref?: string;
   recipientName?: string;
+  /** Optional HTTPS item image URL shown as a clickable thumbnail in item-related emails */
+  itemImageUrl?: string;
+  /** Optional alt text for the item image thumbnail */
+  itemImageAlt?: string;
+  /** Optional item detail link destination for the clickable item thumbnail */
+  itemHref?: string;
 }
 
 const TONE_BADGE: Record<
@@ -78,10 +87,7 @@ export function escapeEmailHtml(input: string): string {
 }
 
 function resolveAbsoluteUrl(href?: string): string {
-  const base = getSiteUrl().replace(/\/+$/, "");
-  if (!href) return `${base}/dashboard`;
-  if (/^https?:\/\//i.test(href)) return href;
-  return `${base}${href.startsWith("/") ? href : `/${href}`}`;
+  return resolveCanonicalEmailUrl(href);
 }
 
 /**
@@ -105,6 +111,26 @@ export function renderAntlersEmailHtml(
   const safeCtaLabel = escapeEmailHtml(params.ctaLabel || "Open in Antlers");
   const logoUrl = escapeEmailHtml(ANTLERS_MEDIA.logoSmall);
   const year = new Date().getFullYear();
+
+  const itemPreviewHtml = isSafeEmailImageUrl(params.itemImageUrl)
+    ? (() => {
+        const safeImgUrl = escapeEmailHtml(params.itemImageUrl.trim());
+        const safeImgAlt = escapeEmailHtml(
+          params.itemImageAlt || params.title || "Shared community item"
+        );
+        const safeItemLink = escapeEmailHtml(
+          resolveAbsoluteUrl(params.itemHref || params.ctaHref)
+        );
+        return `
+        <tr>
+          <td style="padding:0 0 20px 0;">
+            <a href="${safeItemLink}" target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;border:1px solid #E8DFD1;border-radius:14px;overflow:hidden;background-color:#F8F5EF;">
+              <img src="${safeImgUrl}" alt="${safeImgAlt}" width="524" style="display:block;width:100%;max-width:524px;height:auto;max-height:240px;object-fit:cover;border:0;outline:none;text-decoration:none;" />
+            </a>
+          </td>
+        </tr>`;
+      })()
+    : "";
 
   const detailRowsHtml =
     params.details && params.details.length > 0
@@ -212,6 +238,7 @@ export function renderAntlersEmailHtml(
                     ${safeBody}
                   </td>
                 </tr>
+                ${itemPreviewHtml}
                 ${detailRowsHtml}
                 <!-- Action CTA Button -->
                 <tr>

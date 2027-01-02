@@ -57,4 +57,7 @@ export const ANTLERS_MEDIA = {
   editorialCommunityTable: "/assets/editorial/community-table.webp",
   editorialSwapCelebration: "/assets/editorial/swap-celebration.webp",
   editorialDiscoveryShelf: "/assets/editorial/discovery-shelf.webp",
+  /* Optimized user-supplied Light Mode Pinterest collage backdrops */
+  whiteBg1: "/assets/editorial/whitebg1.webp",
+  whiteBg2: "/assets/editorial/whitebg2.webp",
 } as const;

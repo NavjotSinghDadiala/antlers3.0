@@ -21,6 +21,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import { HoldToConfirmButton } from "@/components/ui/HoldToConfirmButton";
 import type {
   MysteryBoxAllocation,
   MysteryBoxContribution,
@@ -224,14 +225,6 @@ export function AdminMysteryBoxClient({ initialRounds, adminEmail }: Props) {
     nextStatus: Exclude<MysteryBoxRoundStatus, "ALLOCATED">
   ) => {
     if (!selectedRoundId) return;
-    if (
-      nextStatus === "CANCELLED" &&
-      !window.confirm(
-        "Cancel this Mystery Box round and notify all registered participants?"
-      )
-    ) {
-      return;
-    }
     setBanner(null);
     setBusyId(`status:${nextStatus}`);
     try {
@@ -812,14 +805,18 @@ export function AdminMysteryBoxClient({ initialRounds, adminEmail }: Props) {
                       )}
                       {details.round.status !== "COMPLETED" &&
                         details.round.status !== "CANCELLED" && (
-                          <button
-                            type="button"
+                          <HoldToConfirmButton
+                            size="sm"
+                            variant="danger"
+                            durationMs={1400}
+                            label="Hold to Cancel Round"
+                            holdingLabel="Cancelling round..."
+                            loadingLabel="Cancelling..."
+                            successLabel="Round Cancelled"
                             disabled={busyId !== null}
-                            onClick={() => handleStatusUpdate("CANCELLED")}
-                            className="min-h-[38px] rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
-                          >
-                            Cancel Round
-                          </button>
+                            isLoading={busyId === "status:CANCELLED"}
+                            onConfirm={() => handleStatusUpdate("CANCELLED")}
+                          />
                         )}
                     </div>
                   </div>
@@ -1076,16 +1073,18 @@ export function AdminMysteryBoxClient({ initialRounds, adminEmail }: Props) {
                               This cannot be rerolled and will immediately notify every participant that their Mystery Box is ready to reveal.
                             </p>
                             <div className="mt-3 flex flex-wrap gap-2">
-                              <button
-                                type="button"
+                              <HoldToConfirmButton
+                                size="sm"
+                                variant="espresso"
+                                durationMs={1600}
+                                label="Hold to Lock Allocation Permanently"
+                                holdingLabel="Keep holding to lock..."
+                                loadingLabel="Locking Allocation..."
+                                successLabel="Allocation Locked"
                                 disabled={busyId === "allocate"}
-                                onClick={handleRunAllocation}
-                                className="min-h-[40px] rounded-xl bg-[#241428] px-4 py-2 text-xs font-semibold text-[#f7e7c8] hover:bg-[#361f3d] disabled:opacity-50"
-                              >
-                                {busyId === "allocate"
-                                  ? "Locking Allocation..."
-                                  : "Yes, Lock Allocation Permanently"}
-                              </button>
+                                isLoading={busyId === "allocate"}
+                                onConfirm={handleRunAllocation}
+                              />
                               <button
                                 type="button"
                                 onClick={() => setConfirmAllocate(false)}

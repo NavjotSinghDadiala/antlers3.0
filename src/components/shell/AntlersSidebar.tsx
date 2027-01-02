@@ -211,6 +211,8 @@ export function AntlersSidebar({
                   alt={user.displayName}
                   width={32}
                   height={32}
+                  unoptimized
+                  referrerPolicy="no-referrer"
                   className="h-8 w-8 shrink-0 rounded-full border border-[#C08045]/50 object-cover"
                 />
               ) : (
@@ -320,8 +322,6 @@ export function AntlersSidebar({
                 )}
               </nav>
 
-              <ThemeToggle compact />
-
               <button
                 type="button"
                 aria-label="Open navigation menu"
@@ -380,6 +380,8 @@ export function AntlersSidebar({
                       alt={user.displayName}
                       width={26}
                       height={26}
+                      unoptimized
+                      referrerPolicy="no-referrer"
                       className="h-6 w-6 rounded-full object-cover"
                     />
                   ) : (

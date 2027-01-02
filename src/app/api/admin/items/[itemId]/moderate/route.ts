@@ -103,6 +103,9 @@ export async function POST(
         statusLabel: decision === "APPROVE" ? "Approved" : "Rejected",
         statusTone: decision === "APPROVE" ? "success" : "danger",
         ctaLabel: decision === "APPROVE" ? "View Live Listing" : "Manage Listings",
+        itemImageUrl: typeof existing.imageUrl === "string" ? existing.imageUrl : undefined,
+        itemImageAlt: itemName,
+        itemHref: `/items/${itemId}`,
         details: [
           { label: "Item", value: itemName },
           {

@@ -127,7 +127,7 @@ export function HomePageView({
                 alt="Antlers emblem"
                 width={52}
                 height={52}
-                className="mx-3 h-11 w-auto object-contain"
+                className="mx-3 h-11 w-auto object-contain dark:brightness-0 dark:invert dark:opacity-90"
               />
               <span></span>
             </div>
@@ -145,6 +145,8 @@ export function HomePageView({
                 aria-hidden="true"
               />
               <input
+                id="discover-items-search"
+                name="q"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

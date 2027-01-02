@@ -11,6 +11,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { HoldToConfirmButton } from "@/components/ui/HoldToConfirmButton";
 
 interface UploadedPhoto {
   secureUrl: string;
@@ -130,9 +131,6 @@ export function EditItemForm({ item }: EditItemFormProps) {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(`Permanently delete "${item.name}" and its photos?`)) {
-      return;
-    }
     setDeleting(true);
     setError(null);
     try {
@@ -146,6 +144,7 @@ export function EditItemForm({ item }: EditItemFormProps) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delete failed.");
       setDeleting(false);
+      throw err;
     }
   };
 
@@ -313,15 +312,17 @@ export function EditItemForm({ item }: EditItemFormProps) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <button
-              type="button"
-              disabled={deleting}
-              onClick={() => void handleDelete()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#efc9bd] bg-[#fbeee9] px-4 py-2.5 text-xs font-semibold text-[#9b3d2a] hover:bg-[#f6dfd6] disabled:opacity-50"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>{deleting ? "Deleting..." : "Delete Listing"}</span>
-            </button>
+            <HoldToConfirmButton
+              onConfirm={handleDelete}
+              label="Hold to Delete Listing"
+              holdingLabel="Keep holding to delete..."
+              loadingLabel="Deleting..."
+              successLabel="Deleted"
+              durationMs={1500}
+              variant="danger"
+              isLoading={deleting}
+              icon={<Trash2 className="h-3.5 w-3.5" />}
+            />
 
             <button
               type="submit"

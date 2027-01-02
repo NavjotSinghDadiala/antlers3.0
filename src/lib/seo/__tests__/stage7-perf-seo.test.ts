@@ -25,13 +25,27 @@ describe("Cloudinary direct responsive image loader", () => {
     );
   });
 
-  it("passes non-Cloudinary URLs through unchanged", () => {
+  it("implements responsive width for local static assets while passing non-Cloudinary external URLs through unchanged", () => {
     expect(
       cloudinaryImageLoader({
         src: "https://lh3.googleusercontent.com/a/avatar",
         width: 64,
       })
     ).toBe("https://lh3.googleusercontent.com/a/avatar");
+
+    expect(
+      cloudinaryImageLoader({
+        src: "/assets/dashboard/user-hero-scene.jpg",
+        width: 640,
+      })
+    ).toBe("/assets/dashboard/user-hero-scene.jpg?w=640");
+
+    expect(
+      cloudinaryImageLoader({
+        src: "https://example.com/static/banner.png",
+        width: 640,
+      })
+    ).toBe("https://example.com/static/banner.png");
   });
 });
 

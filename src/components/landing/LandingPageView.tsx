@@ -71,7 +71,10 @@ export function LandingPageView() {
   const heroContentOpacity = useTransform(heroScroll, [0, 0.92], [1, 0.4]);
 
   return (
-    <div className="w-full bg-white text-[#34352F] dark:bg-[#120f0d] dark:text-[#faf6f1]">
+    <div
+      data-theme="dark"
+      className="dark w-full bg-[#120f0d] text-[#faf6f1]"
+    >
       {/* SECTION A — Editorial Sunlit Hero (Light V2) / Preserved Warm Charcoal Hero (Dark) */}
       <section
         id="home"
@@ -90,7 +93,7 @@ export function LandingPageView() {
             priority
             fetchPriority="high"
             sizes="100vw"
-            className="object-cover object-center opacity-50 dark:hidden"
+            className="object-cover object-center opacity-85 contrast-[1.04] saturate-[1.08] dark:hidden"
           />
           <Image
             src={ANTLERS_MEDIA.antlers1}
@@ -106,15 +109,15 @@ export function LandingPageView() {
         {/* Light Mode: Warm Cream, Blush & Terracotta sunlit veil; Dark Mode: Warm charcoal scrim */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/78 via-[#F8F5EF]/66 to-[#F6F0E6]/92 dark:from-[#0e0b09]/76 dark:via-[#120f0d]/68 dark:to-[#1a100b]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FBF8F3]/56 via-[#F8F5EF]/44 to-[#F6F0E6]/76 dark:from-[#0e0b09]/76 dark:via-[#120f0d]/68 dark:to-[#1a100b]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-[#FAF0F0]/75 blur-3xl dark:opacity-0"
+          className="pointer-events-none absolute -left-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-[#FAF0F0]/35 blur-3xl dark:opacity-0"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 bottom-1/4 h-[26rem] w-[26rem] rounded-full bg-[#ECF5F6]/70 blur-3xl dark:opacity-0"
+          className="pointer-events-none absolute -right-24 bottom-1/4 h-[26rem] w-[26rem] rounded-full bg-[#ECF5F6]/30 blur-3xl dark:opacity-0"
         />
 
         <motion.div

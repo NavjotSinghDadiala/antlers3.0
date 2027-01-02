@@ -33,54 +33,54 @@ const PALETTE_STYLES: Record<
 > = {
   terracotta: {
     sectionBg: "bg-[#F8F5EF] border-[#E8DFD1]",
-    scrim: "from-white/80 via-[#F8F5EF]/74 to-[#F6F0E6]",
-    glowA: "bg-[#FCEEE9]/80",
-    glowB: "bg-[#FBF5E4]/75",
+    scrim: "from-[#FAF7F2]/54 via-[#F8F5EF]/44 to-[#F6F0E6]/74",
+    glowA: "bg-[#FCEEE9]/35",
+    glowB: "bg-[#FBF5E4]/35",
     eyebrow: "text-[#B85D42]",
     accent: "text-[#B85D42]",
     rule: "to-[#D47D61]/60",
   },
   blush: {
     sectionBg: "bg-[#FAF0F0] border-[#EDD1D2]",
-    scrim: "from-white/78 via-[#FAF0F0]/72 to-[#F8F5EF]",
-    glowA: "bg-[#D9A7A8]/35",
-    glowB: "bg-[#FCEEE9]/75",
+    scrim: "from-[#FAF7F2]/52 via-[#FAF0F0]/44 to-[#F8F5EF]/74",
+    glowA: "bg-[#D9A7A8]/22",
+    glowB: "bg-[#FCEEE9]/35",
     eyebrow: "text-[#9C5B60]",
     accent: "text-[#9C5B60]",
     rule: "to-[#D9A7A8]/75",
   },
   aqua: {
     sectionBg: "bg-[#ECF5F6] border-[#CBE2E5]",
-    scrim: "from-white/80 via-[#ECF5F6]/74 to-[#F8F5EF]",
-    glowA: "bg-[#8EBBC0]/32",
-    glowB: "bg-[#F6F0E6]/75",
+    scrim: "from-[#FAF7F2]/56 via-[#F4F6F4]/46 to-[#F8F5EF]/76",
+    glowA: "bg-[#8EBBC0]/20",
+    glowB: "bg-[#F6F0E6]/35",
     eyebrow: "text-[#356F76]",
     accent: "text-[#356F76]",
     rule: "to-[#8EBBC0]/75",
   },
   gold: {
     sectionBg: "bg-[#FBF5E4] border-[#EFE0B6]",
-    scrim: "from-white/76 via-[#FBF5E4]/72 to-[#F8F5EF]",
-    glowA: "bg-[#D8B45C]/30",
-    glowB: "bg-[#FCEEE9]/75",
+    scrim: "from-[#FBF7EC]/52 via-[#FBF5E4]/44 to-[#F8F5EF]/74",
+    glowA: "bg-[#D8B45C]/20",
+    glowB: "bg-[#FCEEE9]/35",
     eyebrow: "text-[#916D1F]",
     accent: "text-[#B85D42]",
     rule: "to-[#D8B45C]/75",
   },
   lavender: {
     sectionBg: "bg-[#F3EFF9] border-[#DDD3EE]",
-    scrim: "from-white/78 via-[#F3EFF9]/74 to-[#FAF0F0]",
-    glowA: "bg-[#B8A8D2]/36",
-    glowB: "bg-[#D9A7A8]/28",
+    scrim: "from-[#FAF7F2]/54 via-[#F6F0EC]/44 to-[#F8F5EF]/74",
+    glowA: "bg-[#B8A8D2]/20",
+    glowB: "bg-[#D9A7A8]/18",
     eyebrow: "text-[#6B558E]",
     accent: "text-[#6B558E]",
     rule: "to-[#B8A8D2]/75",
   },
   sage: {
     sectionBg: "bg-[#EFF4EB] border-[#D4DFCC]",
-    scrim: "from-white/80 via-[#EFF4EB]/74 to-[#F8F5EF]",
-    glowA: "bg-[#87977A]/26",
-    glowB: "bg-[#F6F0E6]/75",
+    scrim: "from-[#FAF7F2]/54 via-[#EFF4EB]/44 to-[#F8F5EF]/74",
+    glowA: "bg-[#87977A]/18",
+    glowB: "bg-[#F6F0E6]/35",
     eyebrow: "text-[#435739]",
     accent: "text-[#435739]",
     rule: "to-[#87977A]/70",
@@ -134,7 +134,7 @@ export function PublicPageHero({
   return (
     <section
       ref={heroRef}
-      className={`relative flex min-h-[50dvh] w-full items-center justify-center overflow-hidden border-b px-4 py-20 text-center text-[#34352F] dark:border-[#faf6f1]/10 dark:bg-[#120f0d] dark:text-[#faf6f1] sm:min-h-[54dvh] sm:px-6 lg:px-10 ${p.sectionBg}`}
+      className={`relative hidden min-h-[50dvh] w-full items-center justify-center overflow-hidden border-b px-4 py-20 text-center text-[#34352F] dark:border-[#faf6f1]/10 dark:bg-[#120f0d] dark:text-[#faf6f1] md:flex md:min-h-[54dvh] md:px-6 lg:px-10 ${p.sectionBg}`}
     >
       <motion.div
         style={{ scale: bgScale, y: bgY }}
@@ -148,7 +148,7 @@ export function PublicPageHero({
               fill
               priority
               sizes="(min-width: 1024px) calc(100vw - 76px), 100vw"
-              className="object-cover object-center opacity-35 dark:hidden"
+              className="object-cover object-center opacity-78 contrast-[1.04] saturate-[1.08] dark:hidden"
             />
             <Image
               src={imageSrc}
@@ -166,7 +166,7 @@ export function PublicPageHero({
             fill
             priority
             sizes="(min-width: 1024px) calc(100vw - 76px), 100vw"
-            className="object-cover object-center opacity-22 dark:opacity-45"
+            className="object-cover object-center opacity-65 contrast-[1.04] saturate-[1.06] dark:opacity-45 dark:contrast-100 dark:saturate-100"
           />
         )}
       </motion.div>

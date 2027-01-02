@@ -105,8 +105,16 @@ export async function POST(request: Request) {
         updatedAt: now,
       };
 
+      const itemImageUrl =
+        typeof item.imageUrl === "string" && item.imageUrl.trim()
+          ? item.imageUrl.trim()
+          : Array.isArray(item.images) &&
+              typeof (item.images as Array<{ secureUrl?: string }>)[0]?.secureUrl === "string"
+            ? (item.images as Array<{ secureUrl?: string }>)[0].secureUrl
+            : undefined;
+
       tx.set(borrowRef, record);
-      return { id: borrowRef.id, ...record };
+      return { id: borrowRef.id, itemImageUrl, ...record };
     });
 
     // Notify lender after transaction succeeds (in-app + branded Gmail email)
@@ -120,6 +128,9 @@ export async function POST(request: Request) {
       statusLabel: "Action Needed",
       statusTone: "warning",
       ctaLabel: "Review Request",
+      itemImageUrl: created.itemImageUrl,
+      itemImageAlt: created.itemName,
+      itemHref: `/items/${created.itemId}`,
       details: [
         { label: "Item", value: created.itemName },
         { label: "Requested By", value: session.displayName },

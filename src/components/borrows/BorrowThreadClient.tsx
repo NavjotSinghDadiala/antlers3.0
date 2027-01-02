@@ -11,6 +11,8 @@ import {
   Send,
   Wifi,
 } from "lucide-react";
+import { HoldToConfirmButton } from "@/components/ui/HoldToConfirmButton";
+import { ItemThumbnail } from "@/components/ui/ItemImagePreview";
 import {
   useRealtimeMessages,
   type RealtimeMessage,
@@ -22,6 +24,7 @@ interface BorrowDetail {
   id: string;
   itemId: string;
   itemName: string;
+  itemImageUrl?: string;
   status: string;
   message: string;
   borrowerId: string;
@@ -40,15 +43,21 @@ interface BorrowDetail {
   durationDays?: number;
 }
 
+const STAMP_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "Asia/Kolkata",
+});
+
 function formatStamp(iso?: string): string {
   if (!iso) return "";
   try {
-    return new Date(iso).toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return "";
+    return STAMP_FORMATTER.format(date);
   } catch {
     return "";
   }
@@ -191,13 +200,31 @@ export function BorrowThreadClient({
                 {borrow.status.replace(/_/g, " ")}
               </span>
 
-              <h1 className="mt-3 font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
-                {borrow.itemName}
-              </h1>
-              <p className="mt-1 text-xs text-[#5d615c]">
-                Owner: <strong>{borrow.lenderName}</strong> · Borrower:{" "}
-                <strong>{borrow.borrowerName}</strong>
-              </p>
+              <div className="mt-3.5 flex items-start gap-3.5">
+                <ItemThumbnail
+                  src={borrow.itemImageUrl}
+                  alt={borrow.itemName}
+                  size="lg"
+                />
+                <div className="min-w-0 flex-1">
+                  <h1 className="break-words font-[family-name:var(--font-playfair)] text-2xl font-bold text-[#1a1d1a]">
+                    {borrow.itemId ? (
+                      <Link
+                        href={`/items/${borrow.itemId}`}
+                        className="text-[#1a1d1a] no-underline hover:text-[#b57734]"
+                      >
+                        {borrow.itemName}
+                      </Link>
+                    ) : (
+                      borrow.itemName
+                    )}
+                  </h1>
+                  <p className="mt-1 text-xs text-[#5d615c]">
+                    Owner: <strong>{borrow.lenderName}</strong> · Borrower:{" "}
+                    <strong>{borrow.borrowerName}</strong>
+                  </p>
+                </div>
+              </div>
 
               <p className="mt-4 rounded-xl border border-[#efeae1] bg-[#faf8f4] p-3.5 text-sm text-[#4a4e49]">
                 &ldquo;{borrow.message}&rdquo;
@@ -264,27 +291,44 @@ export function BorrowThreadClient({
                     >
                       {busyAction === "ACCEPT" ? "Accepting..." : "Accept Request"}
                     </button>
-                    <button
-                      type="button"
+                    <HoldToConfirmButton
+                      size="sm"
+                      variant="danger"
+                      durationMs={1300}
+                      label="Hold to Decline"
+                      holdingLabel="Declining..."
+                      loadingLabel="Declining..."
                       disabled={busyAction !== null}
-                      onClick={() => void runAction("REJECT")}
-                      className="cursor-pointer rounded-full border border-[#efc9bd] bg-[#fbeee9] px-5 py-2.5 text-xs font-semibold text-[#9b3d2a] disabled:opacity-50"
-                    >
-                      Decline
-                    </button>
+                      isLoading={busyAction === "REJECT"}
+                      onConfirm={() => runAction("REJECT")}
+                    />
                   </>
                 ) : null}
 
                 {(borrow.status === "PENDING" || borrow.status === "APPROVED") &&
                 isBorrower ? (
-                  <button
-                    type="button"
-                    disabled={busyAction !== null}
-                    onClick={() => void runAction("CANCEL")}
-                    className="cursor-pointer rounded-full border border-[#dfd8cc] px-4 py-2.5 text-xs font-semibold text-[#5d615c] hover:bg-[#f7f4ef] disabled:opacity-50"
-                  >
-                    Cancel Request
-                  </button>
+                  borrow.status === "APPROVED" ? (
+                    <HoldToConfirmButton
+                      size="sm"
+                      variant="danger"
+                      durationMs={1400}
+                      label="Hold to Cancel Borrowing"
+                      holdingLabel="Cancelling..."
+                      loadingLabel="Cancelling..."
+                      disabled={busyAction !== null}
+                      isLoading={busyAction === "CANCEL"}
+                      onConfirm={() => runAction("CANCEL")}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busyAction !== null}
+                      onClick={() => void runAction("CANCEL")}
+                      className="min-h-[44px] cursor-pointer rounded-full border border-[#dfd8cc] px-4 py-2.5 text-xs font-semibold text-[#5d615c] hover:bg-[#f7f4ef] disabled:opacity-50 sm:min-h-[38px]"
+                    >
+                      Cancel Request
+                    </button>
+                  )
                 ) : null}
 
                 {borrow.status === "APPROVED" &&
@@ -391,6 +435,8 @@ export function BorrowThreadClient({
               className="flex items-center gap-2 border-t border-[#efeae1] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4"
             >
               <input
+                id="borrow-thread-message"
+                name="message"
                 type="text"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}

@@ -98,7 +98,7 @@ export function AntlersFooter() {
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <Link
                 href="/home"
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#B85D42] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#9F4C34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85D42] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086] dark:focus-visible:outline-[#d99b52]"
+                className="antlers-btn-interactive inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#B85D42] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#9F4C34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85D42] dark:bg-[#d99b52] dark:text-[#120f0d] dark:hover:bg-[#ecc086] dark:focus-visible:outline-[#d99b52]"
               >
                 <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Explore Items</span>
@@ -107,7 +107,7 @@ export function AntlersFooter() {
               {isAuthenticated ? (
                 <Link
                   href="/items/new"
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#E8DFD1] bg-white/90 px-4 py-2 text-xs font-semibold text-[#34352F] transition-colors hover:border-[#D47D61] hover:bg-[#FCEEE9] hover:text-[#B85D42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85D42] dark:border-[#faf6f1]/15 dark:bg-[#faf6f1]/[0.04] dark:text-[#faf6f1] dark:hover:border-[#d99b52]/50 dark:hover:bg-[#d99b52]/15 dark:hover:text-[#ecc086]"
+                  className="antlers-btn-outline-interactive inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#E8DFD1] bg-white/90 px-4 py-2 text-xs font-semibold text-[#34352F] hover:border-[#D47D61] hover:bg-[#FCEEE9] hover:text-[#B85D42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85D42] dark:border-[#faf6f1]/15 dark:bg-[#faf6f1]/[0.04] dark:text-[#faf6f1] dark:hover:border-[#d99b52]/50 dark:hover:bg-[#d99b52]/15 dark:hover:text-[#ecc086]"
                 >
                   <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>List an Item</span>
@@ -117,7 +117,7 @@ export function AntlersFooter() {
                   type="button"
                   disabled={isAuthenticating}
                   onClick={() => void triggerGoogleSignIn(pathname || "/home")}
-                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border border-[#E8DFD1] bg-white/90 px-4 py-2 text-xs font-semibold text-[#34352F] transition-colors hover:border-[#D47D61] hover:bg-[#FCEEE9] hover:text-[#B85D42] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85D42] dark:border-[#faf6f1]/15 dark:bg-[#faf6f1]/[0.04] dark:text-[#faf6f1] dark:hover:border-[#d99b52]/50 dark:hover:bg-[#d99b52]/15 dark:hover:text-[#ecc086]"
+                  className="antlers-btn-outline-interactive inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border border-[#E8DFD1] bg-white/90 px-4 py-2 text-xs font-semibold text-[#34352F] hover:border-[#D47D61] hover:bg-[#FCEEE9] hover:text-[#B85D42] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85D42] dark:border-[#faf6f1]/15 dark:bg-[#faf6f1]/[0.04] dark:text-[#faf6f1] dark:hover:border-[#d99b52]/50 dark:hover:bg-[#d99b52]/15 dark:hover:text-[#ecc086]"
                 >
                   <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>

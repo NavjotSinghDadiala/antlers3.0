@@ -530,6 +530,202 @@ body {
   background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px, 100% 100%;
 }
 
+/* ============================================================================
+   CINEMATIC RADIAL THEME TRANSITION (View Transitions API + Graceful Fallback)
+   ============================================================================ */
+html[data-theme-transitioning="true"]::view-transition-old(root),
+html[data-theme-transitioning="true"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transitioning="true"]::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-theme-transitioning="true"]::view-transition-new(root) {
+  z-index: 9999;
+  animation: antlersRadialThemeReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes antlersRadialThemeReveal {
+  from {
+    clip-path: circle(0px at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%));
+  }
+}
+
+.antlers-theme-veil {
+  animation: antlersThemeVeilFade 340ms ease-out forwards;
+}
+
+@keyframes antlersThemeVeilFade {
+  0% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-transitioning="true"]::view-transition-new(root),
+  .antlers-theme-veil {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   INTERACTIVE BUTTON HOVER MICRO-INTERACTIONS (Warm Sheen + Lift + Icon Nudge)
+   ============================================================================ */
+.antlers-btn-interactive,
+.antlers-btn-outline-interactive {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.antlers-btn-interactive::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 246, 232, 0.34) 48%,
+    transparent 76%
+  );
+  transform: translateX(-125%) skewX(-18deg);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.antlers-btn-interactive > *,
+.antlers-btn-outline-interactive > * {
+  position: relative;
+  z-index: 1;
+}
+
+.antlers-btn-interactive svg,
+.antlers-btn-outline-interactive svg {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .antlers-btn-interactive:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -10px rgba(192, 128, 69, 0.5), 0 4px 10px -4px rgba(43, 33, 28, 0.25);
+  }
+
+  .antlers-btn-interactive:hover:not(:disabled)::before {
+    transform: translateX(135%) skewX(-18deg);
+  }
+
+  .antlers-btn-interactive:hover:not(:disabled) svg:last-child {
+    transform: translateX(3px);
+  }
+
+  .antlers-btn-interactive:hover:not(:disabled) svg:first-child {
+    transform: scale(1.1) rotate(-6deg);
+  }
+
+  .antlers-btn-outline-interactive:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    box-shadow: 0 10px 22px -10px rgba(43, 33, 28, 0.22);
+  }
+
+  .antlers-btn-outline-interactive:hover:not(:disabled) svg:first-child {
+    transform: scale(1.1) rotate(-6deg);
+  }
+}
+
+.antlers-btn-interactive:active:not(:disabled),
+.antlers-btn-outline-interactive:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .antlers-btn-interactive,
+  .antlers-btn-outline-interactive,
+  .antlers-btn-interactive::before,
+  .antlers-btn-interactive svg,
+  .antlers-btn-outline-interactive svg {
+    transition: none !important;
+    transform: none !important;
+  }
+  .antlers-btn-interactive::before {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   GAMES PAGE — MULTI-TONAL EDITORIAL COLOUR SYSTEM (Scoped strictly to /games)
+   Espresso #211711 · Midnight Plum #171126 · Deep Aubergine #39234D
+   Dusty Violet #72548B · Soft Lavender #BDA9D4 · Antique Gold #B78A50
+   Champagne #E9DDCE · Forest Sage #344A43 · Burnt Terracotta #814C3D
+   ============================================================================ */
+.antlers-games-theme {
+  --games-espresso: #211711;
+  --games-walnut: #38261e;
+  --games-mocha: #51372d;
+  --games-plum: #171126;
+  --games-aubergine: #39234d;
+  --games-violet: #72548b;
+  --games-lavender: #bda9d4;
+  --games-gold: #b78a50;
+  --games-amber: #c08045;
+  --games-champagne: #e9ddce;
+  --games-terracotta: #814c3d;
+  --games-sage: #344a43;
+  --games-olive: #85805c;
+  --games-parchment: #f2e9dc;
+  --games-cream: #faf6f0;
+  --games-stone: #e5d9cc;
+
+  --games-bg: var(--games-cream);
+  --games-ink: var(--games-espresso);
+  --games-ink-muted: var(--games-mocha);
+  --games-surface: var(--games-cream);
+  --games-surface-tinted: #f4effa;
+  --games-border: rgba(114, 84, 139, 0.24);
+  --games-border-warm: rgba(183, 138, 80, 0.34);
+
+  background-color: var(--games-bg);
+  color: var(--games-ink);
+  background-image:
+    radial-gradient(ellipse 68% 46% at 12% 8%, rgba(189, 169, 212, 0.26), transparent 60%),
+    radial-gradient(ellipse 62% 44% at 88% 18%, rgba(183, 138, 80, 0.16), transparent 58%),
+    radial-gradient(ellipse 70% 48% at 50% 92%, rgba(242, 233, 220, 0.9), transparent 65%),
+    linear-gradient(180deg, #faf6f0 0%, #f5efe9 54%, #f2e9dc 100%);
+}
+
+[data-theme="dark"] .antlers-games-theme {
+  --games-bg: var(--games-plum);
+  --games-ink: var(--games-champagne);
+  --games-ink-muted: #cbbdd4;
+  --games-surface: #211711;
+  --games-surface-tinted: #241936;
+  --games-border: rgba(189, 169, 212, 0.22);
+  --games-border-warm: rgba(183, 138, 80, 0.36);
+
+  background-color: var(--games-plum);
+  color: var(--games-champagne);
+  background-image:
+    radial-gradient(ellipse 66% 48% at 14% 10%, rgba(57, 35, 77, 0.65), transparent 62%),
+    radial-gradient(ellipse 58% 44% at 86% 24%, rgba(183, 138, 80, 0.14), transparent 58%),
+    radial-gradient(ellipse 65% 48% at 50% 94%, rgba(33, 23, 17, 0.85), transparent 66%),
+    linear-gradient(180deg, #171126 0%, #1d1429 52%, #211711 100%);
+}
+
 :focus-visible {
   outline: 2px solid #c08045;
   outline-offset: 2px;

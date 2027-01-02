@@ -58,20 +58,20 @@ export default async function SwapEventsPage() {
         accentWord="Swap Events"
         description="A celebratory, fair item exchange where members submit approved items and receive a randomized match from another participant."
         imageSrc={ANTLERS_MEDIA.background2}
-        lightImageSrc={ANTLERS_MEDIA.editorialSwapCelebration}
+        lightImageSrc={ANTLERS_MEDIA.whiteBg2}
         imageAlt="Sunlit community swap table with books, vinyl, and ceramics"
         palette="gold"
       />
 
       <section className="relative overflow-hidden px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
         <Image
-          src={ANTLERS_MEDIA.editorialSwapCelebration}
+          src={ANTLERS_MEDIA.whiteBg1}
           alt=""
           aria-hidden="true"
           fill
           loading="lazy"
           sizes="100vw"
-          className="pointer-events-none object-cover object-center opacity-20 dark:hidden"
+          className="pointer-events-none object-cover object-center opacity-70 contrast-[1.04] saturate-[1.08] dark:hidden"
         />
         <Image
           src={ANTLERS_MEDIA.antlers4}
@@ -84,7 +84,7 @@ export default async function SwapEventsPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FBF5E4]/86 via-[#F8F5EF]/82 to-[#F6F0E6]/90 dark:from-[#16110e]/85 dark:via-[#1a1411]/80 dark:to-[#120f0d]/92"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FBF5E4]/52 via-[#F8F5EF]/42 to-[#F6F0E6]/60 dark:from-[#16110e]/85 dark:via-[#1a1411]/80 dark:to-[#120f0d]/92"
         />
 
         <div className="relative z-10 mx-auto max-w-6xl">

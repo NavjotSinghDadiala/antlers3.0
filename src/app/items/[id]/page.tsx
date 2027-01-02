@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock, MapPin, Pencil, Tag, User } from "lucide-react";
 import { BorrowRequestForm } from "@/components/items/BorrowRequestForm";
 import { SwapProposalForm } from "@/components/swaps/SwapProposalForm";
+import { ItemDetailGallery } from "@/components/ui/ItemImagePreview";
 import { getServerSession } from "@/lib/auth/session";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 
@@ -125,43 +125,12 @@ export default async function ItemDetailPage({
         </Link>
 
         <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Image Gallery */}
-          <div className="space-y-3 lg:col-span-7">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#e5dfd4] bg-white shadow-xs">
-              {images[0] ? (
-                <Image
-                  src={images[0]}
-                  alt={String(d.name ?? "Item")}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-[#ece6dc] text-sm text-[#8a867e]">
-                  No photograph uploaded
-                </div>
-              )}
-            </div>
-
-            {images.length > 1 ? (
-              <div className="grid grid-cols-4 gap-3">
-                {images.slice(1).map((url, idx) => (
-                  <div
-                    key={url}
-                    className="relative aspect-square overflow-hidden rounded-xl border border-[#e5dfd4] bg-white"
-                  >
-                    <Image
-                      src={url}
-                      alt={`${String(d.name ?? "Item")} photo ${idx + 2}`}
-                      fill
-                      sizes="(max-width: 1024px) 25vw, 14vw"
-                      className="object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-            ) : null}
+          {/* Clickable Image Gallery with Lightbox Preview */}
+          <div className="lg:col-span-7">
+            <ItemDetailGallery
+              images={images}
+              itemName={String(d.name ?? "Shared Item")}
+            />
           </div>
 
           {/* Details & Request Card */}

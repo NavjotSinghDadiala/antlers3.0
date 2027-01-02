@@ -50,7 +50,7 @@ export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
     <section
       id="hero"
       ref={heroRef}
-      className="relative flex min-h-[76dvh] w-full items-center justify-center overflow-hidden bg-[#ECF5F6] px-4 py-20 text-center text-[#34352F] dark:bg-[#120f0d] dark:text-[#faf6f1] sm:min-h-[80dvh] sm:px-6 lg:px-10"
+      className="relative hidden min-h-[76dvh] w-full items-center justify-center overflow-hidden bg-[#ECF5F6] px-4 py-20 text-center text-[#34352F] dark:bg-[#120f0d] dark:text-[#faf6f1] md:flex md:min-h-[80dvh] md:px-6 lg:px-10"
     >
       {/* Light Mode V2: Sunlit discovery shelf editorial photo; Dark Mode: Original antlers1 */}
       <motion.div
@@ -58,13 +58,13 @@ export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
         className="absolute inset-0 will-change-transform"
       >
         <Image
-          src={ANTLERS_MEDIA.editorialDiscoveryShelf}
-          alt="Sunlit birchwood shelves displaying shared community objects"
+          src={ANTLERS_MEDIA.whiteBg2}
+          alt="Warm cream and caramel community aesthetic collage"
           fill
           priority
           fetchPriority="high"
           sizes="(min-width: 1024px) calc(100vw - 76px), 100vw"
-          className="object-cover object-center opacity-52 dark:hidden"
+          className="object-cover object-center opacity-92 brightness-[0.98] contrast-[1.04] saturate-[1.06] dark:hidden"
         />
         <Image
           src={ANTLERS_MEDIA.antlers1}
@@ -77,14 +77,14 @@ export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
         />
       </motion.div>
 
-      {/* Light mode: luminous pale aqua, cream & soft blush veil; Dark mode: warm charcoal vignette */}
+      {/* Light mode: soft warm editorial veil preserving photo clarity; Dark mode: warm charcoal vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/76 via-[#ECF5F6]/68 to-[#F8F5EF]/95 dark:from-[#120f0d]/70 dark:via-[#16110e]/55 dark:to-[#120f0d]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F8F5EF]/32 via-[#F6F0E6]/20 to-[#F8F5EF]/68 dark:from-[#120f0d]/70 dark:via-[#16110e]/55 dark:to-[#120f0d]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-1/3 h-80 w-[34rem] -translate-x-1/2 rounded-full bg-[#FAF0F0]/75 blur-3xl dark:opacity-0"
+        className="pointer-events-none absolute -top-20 left-1/3 h-80 w-[34rem] -translate-x-1/2 rounded-full bg-[#FAF0F0]/35 blur-3xl dark:opacity-0"
       />
 
       {/* Editorial hero framing */}
@@ -103,7 +103,7 @@ export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
             width={40}
             height={40}
             priority
-            className="h-9 w-auto object-contain"
+            className="h-9 w-auto object-contain dark:brightness-0 dark:invert dark:opacity-90"
           />
           <span className="h-[1px] w-10 bg-gradient-to-l from-transparent to-[#8EBBC0]/80 dark:to-[#d99b52]/70" />
         </div>
@@ -123,7 +123,7 @@ export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <a
             href="#available-items"
-            className="inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:shadow-lg dark:hover:bg-[#ecc086]"
+            className="antlers-btn-interactive inline-flex items-center gap-2 rounded-full bg-[#B85D42] px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-[#9F4C34] dark:bg-[#d99b52] dark:text-[#120f0d] dark:shadow-lg dark:hover:bg-[#ecc086]"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
             <span>Explore Items</span>
@@ -132,7 +132,7 @@ export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
           {isAuthenticated ? (
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-full border border-[#CBE2E5] bg-[#ECF5F6] px-6 py-3 text-sm font-semibold text-[#356F76] transition-colors hover:border-[#8EBBC0] hover:bg-white dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.06] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
+              className="antlers-btn-outline-interactive inline-flex items-center gap-2 rounded-full border border-[#CBE2E5] bg-[#ECF5F6] px-6 py-3 text-sm font-semibold text-[#356F76] hover:border-[#8EBBC0] hover:bg-white dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.06] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
             >
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
               <span>Go to Dashboard</span>
@@ -142,7 +142,7 @@ export function HomeHero({ isAuthenticated }: { isAuthenticated: boolean }) {
               type="button"
               disabled={isAuthenticating}
               onClick={() => void triggerGoogleSignIn("/dashboard?intent=lend")}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#CBE2E5] bg-[#ECF5F6] px-6 py-3 text-sm font-semibold text-[#356F76] transition-colors hover:border-[#8EBBC0] hover:bg-white disabled:opacity-60 dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.06] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
+              className="antlers-btn-outline-interactive inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#CBE2E5] bg-[#ECF5F6] px-6 py-3 text-sm font-semibold text-[#356F76] hover:border-[#8EBBC0] hover:bg-white disabled:opacity-60 dark:border-[#faf6f1]/30 dark:bg-[#faf6f1]/[0.06] dark:text-[#faf6f1] dark:hover:border-[#d99b52] dark:hover:bg-[#d99b52]/15"
             >
               {isAuthenticating ? (
                 <LogIn className="h-4 w-4" aria-hidden="true" />

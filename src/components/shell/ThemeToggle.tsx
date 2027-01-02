@@ -20,7 +20,7 @@ export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProp
     return (
       <button
         type="button"
-        onClick={toggleTheme}
+        onClick={(e) => toggleTheme(e.currentTarget)}
         aria-label={label}
         title={label}
         data-testid="theme-toggle"
@@ -38,7 +38,7 @@ export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProp
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={(e) => toggleTheme(e.currentTarget)}
       aria-label={label}
       data-testid="theme-toggle"
       className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl border border-[#4A3930] bg-[#362820] px-3 py-2 text-xs font-semibold text-[#F2E9DC] transition-all duration-200 hover:border-[#C08045]/55 hover:bg-[#42332B] active:scale-[0.98] dark:border-[#F2E9DC]/12 dark:bg-[#F2E9DC]/[0.05] dark:text-[#F2E9DC] dark:hover:border-[#C08045]/45 dark:hover:bg-[#F2E9DC]/[0.09] ${className}`}

@@ -37,13 +37,29 @@ export default async function BorrowDetailPage({
     redirect("/dashboard");
   }
 
-  const msgSnap = await db
-    .collection("borrows")
-    .doc(borrowId)
-    .collection("messages")
-    .orderBy("createdAt", "asc")
-    .limit(100)
-    .get();
+  const itemId = String(d.itemId ?? "");
+  const [msgSnap, itemSnap] = await Promise.all([
+    db
+      .collection("borrows")
+      .doc(borrowId)
+      .collection("messages")
+      .orderBy("createdAt", "asc")
+      .limit(100)
+      .get(),
+    itemId ? db.collection("items").doc(itemId).get().catch(() => null) : Promise.resolve(null),
+  ]);
+
+  const itemData = itemSnap?.exists ? itemSnap.data() ?? {} : null;
+  const itemImageUrl =
+    typeof d.itemImageUrl === "string" && d.itemImageUrl.trim()
+      ? d.itemImageUrl.trim()
+      : itemData && typeof itemData.imageUrl === "string" && itemData.imageUrl.trim()
+        ? itemData.imageUrl.trim()
+        : itemData &&
+            Array.isArray(itemData.images) &&
+            typeof (itemData.images as Array<{ secureUrl?: string }>)[0]?.secureUrl === "string"
+          ? (itemData.images as Array<{ secureUrl?: string }>)[0].secureUrl
+          : undefined;
 
   const initialMessages = msgSnap.docs.map((m) => {
     const md = m.data();
@@ -62,8 +78,9 @@ export default async function BorrowDetailPage({
       initialMessages={initialMessages}
       borrow={{
         id: snap.id,
-        itemId: String(d.itemId ?? ""),
+        itemId,
         itemName: String(d.itemName ?? "Shared Item"),
+        itemImageUrl,
         status: String(d.status ?? "PENDING"),
         message: String(d.message ?? ""),
         borrowerId: String(d.borrowerId ?? ""),

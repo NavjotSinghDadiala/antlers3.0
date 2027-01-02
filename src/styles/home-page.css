@@ -43,16 +43,21 @@
   }
 }
 
-/* Discovery Collection Background: Muted Aqua, Warm Linen & Blush wash in Light Mode; original dark backdrop in Dark Mode */
+/* Discovery Collection Background: Optimized Light Mode collage; original dark backdrop in Dark Mode */
 #available-items {
   position: relative;
-  background: url("https://res.cloudinary.com/dozs9nea8/image/upload/f_auto,q_auto,dpr_auto,w_1200,c_limit/antlers3/static/background2") no-repeat center center;
+  background: url("/assets/editorial/whitebg1.webp") no-repeat center center;
   background-size: cover;
   overflow: hidden;
 }
 
+[data-theme="dark"] #available-items {
+  background: url("https://res.cloudinary.com/dozs9nea8/image/upload/f_auto,q_auto,dpr_auto,w_1200,c_limit/antlers3/static/background2") no-repeat center center;
+  background-size: cover;
+}
+
 @media (max-width: 640px) {
-  #available-items {
+  [data-theme="dark"] #available-items {
     background: url("https://res.cloudinary.com/dozs9nea8/image/upload/f_auto,q_auto,dpr_auto,w_720,c_limit/antlers3/static/background1") no-repeat center center;
     background-size: cover;
   }
@@ -62,10 +67,10 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 68% 52% at 14% 12%, rgba(236, 245, 246, 0.9), transparent 62%),
-    radial-gradient(ellipse 62% 50% at 88% 18%, rgba(250, 240, 240, 0.88), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 50% 92%, rgba(251, 245, 228, 0.88), transparent 64%),
-    rgba(248, 245, 239, 0.88);
+    radial-gradient(ellipse 68% 52% at 14% 12%, rgba(246, 240, 230, 0.34), transparent 62%),
+    radial-gradient(ellipse 62% 50% at 88% 18%, rgba(250, 240, 232, 0.32), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 92%, rgba(248, 242, 230, 0.38), transparent 64%),
+    rgba(246, 240, 230, 0.42);
   z-index: 0;
 }
 
