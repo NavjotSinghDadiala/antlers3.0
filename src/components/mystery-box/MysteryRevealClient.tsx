@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -16,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { MysteryGiftBox } from "@/components/mystery-box/MysteryGiftBox";
+import { ItemDetailGallery } from "@/components/ui/ItemImagePreview";
 import type { RecipientMysteryReveal } from "@/types/mystery-box";
 
 export function MysteryRevealClient({
@@ -140,42 +140,14 @@ export function MysteryRevealClient({
                 ) : null}
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-                  {/* Allocated Item Photography */}
-                  <div className="space-y-3 md:col-span-6">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#E8E8DF] bg-[#F8F8F2] dark:border-[#f5dfb0]/20 dark:bg-[#1a1836]">
-                      {reveal.images[0]?.secureUrl ? (
-                        <Image
-                          src={reveal.images[0].secureUrl}
-                          alt={reveal.itemName}
-                          fill
-                          priority
-                          sizes="(max-width: 768px) 100vw, 45vw"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-xs text-[#737D74] dark:text-[#9892ab]">
-                          No photo provided
-                        </div>
-                      )}
-                    </div>
-                    {reveal.images.length > 1 ? (
-                      <div className="grid grid-cols-3 gap-2">
-                        {reveal.images.slice(1).map((img, i) => (
-                          <div
-                            key={img.publicId}
-                            className="relative aspect-square overflow-hidden rounded-xl border border-[#E8E8DF] dark:border-[#f5dfb0]/15"
-                          >
-                            <Image
-                              src={img.secureUrl}
-                              alt={`${reveal.itemName} ${i + 2}`}
-                              fill
-                              sizes="140px"
-                              className="object-cover"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    ) : null}
+                  {/* Allocated Item Photography (Clickable Lightbox Gallery) */}
+                  <div className="md:col-span-6">
+                    <ItemDetailGallery
+                      images={reveal.images
+                        .map((img) => img.secureUrl)
+                        .filter(Boolean)}
+                      itemName={reveal.itemName}
+                    />
                   </div>
 
                   {/* Item Story, Anonymous Code & Meetup Handoff */}

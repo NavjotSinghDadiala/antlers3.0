@@ -97,7 +97,7 @@ export default async function ItemDetailPage({
   const isAvailable = typeof d.isAvailable === "boolean" ? d.isAvailable : true;
 
   // Fetch signed-in non-owner's eligible approved available items for Swap Proposal
-  let eligibleUserItems: Array<{ id: string; name: string }> = [];
+  let eligibleUserItems: Array<{ id: string; name: string; imageUrl?: string }> = [];
   if (session && !isOwner && status === "APPROVED" && isAvailable) {
     const mySnap = await getAdminDb()
       .collection("items")
@@ -110,7 +110,21 @@ export default async function ItemDetailPage({
         const md = doc.data();
         return md.status === "APPROVED" && md.isAvailable !== false;
       })
-      .map((doc) => ({ id: doc.id, name: String(doc.data().name ?? "Item") }));
+      .map((doc) => {
+        const md = doc.data();
+        const img =
+          typeof md.imageUrl === "string" && md.imageUrl.trim()
+            ? md.imageUrl.trim()
+            : Array.isArray(md.images) &&
+                typeof (md.images as Array<{ secureUrl?: string }>)[0]?.secureUrl === "string"
+              ? (md.images as Array<{ secureUrl?: string }>)[0].secureUrl
+              : undefined;
+        return {
+          id: doc.id,
+          name: String(md.name ?? "Item"),
+          imageUrl: img,
+        };
+      });
   }
 
   return (

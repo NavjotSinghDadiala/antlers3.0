@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ImageIcon, X, ZoomIn } from "lucide-react";
+import {
+  focusInitialLightboxTarget,
+  handleLightboxKeyDown,
+  restoreFocusSafely,
+} from "@/components/ui/lightbox-focus";
 
 export interface ItemImageLightboxProps {
   open: boolean;
@@ -24,6 +29,7 @@ export function ItemImageLightbox({
   title,
   onClose,
 }: ItemImageLightboxProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -42,25 +48,24 @@ export function ItemImageLightbox({
     document.body.style.overflow = "hidden";
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
+      handleLightboxKeyDown(e, {
+        dialog: dialogRef.current,
+        activeElement: document.activeElement,
+        onClose,
+      });
     };
     window.addEventListener("keydown", onKeyDown);
 
-    // Move keyboard focus to the close button for accessible dismissal
+    // Move keyboard focus into the lightbox (close button first, dialog fallback)
     const raf = window.requestAnimationFrame(() => {
-      closeBtnRef.current?.focus();
+      focusInitialLightboxTarget(closeBtnRef.current, dialogRef.current);
     });
 
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = prevOverflow;
-      if (previouslyFocused && previouslyFocused.isConnected) {
-        previouslyFocused.focus();
-      }
+      restoreFocusSafely(previouslyFocused);
     };
   }, [open, onClose]);
 
@@ -75,8 +80,10 @@ export function ItemImageLightbox({
       className="fixed inset-0 z-[120] flex items-center justify-center bg-[#15100D]/82 p-3 backdrop-blur-xs sm:p-6"
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#DFD2C0] bg-[#FBF7F0] text-[#2B211C] shadow-2xl dark:border-[#F2E9DC]/15 dark:bg-[#1F1713] dark:text-[#F2E9DC]"
+        className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#DFD2C0] bg-[#FBF7F0] text-[#2B211C] shadow-2xl focus:outline-none dark:border-[#F2E9DC]/15 dark:bg-[#1F1713] dark:text-[#F2E9DC]"
       >
         <div className="flex items-center justify-between gap-3 border-b border-[#E6D9C7] px-4 py-3 dark:border-[#F2E9DC]/12 sm:px-5">
           <h4 className="min-w-0 truncate font-[family-name:var(--font-playfair)] text-base font-bold sm:text-lg">

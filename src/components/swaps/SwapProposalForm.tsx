@@ -4,10 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, RefreshCw } from "lucide-react";
+import { ItemThumbnail } from "@/components/ui/ItemImagePreview";
 
 interface EligibleItemOption {
   id: string;
   name: string;
+  imageUrl?: string;
 }
 
 export function SwapProposalForm({
@@ -85,17 +87,31 @@ export function SwapProposalForm({
         <label className="block text-xs font-semibold text-[#1a1d1a]">
           Select Your Item to Offer *
         </label>
-        <select
-          value={offeredItemId}
-          onChange={(e) => setOfferedItemId(e.target.value)}
-          className="mt-1.5 w-full rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3.5 py-2.5 text-sm focus:border-[#2f523e] focus:outline-none"
-        >
-          {eligibleUserItems.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
+        <div className="mt-1.5 flex items-center gap-3">
+          {(() => {
+            const selected = eligibleUserItems.find(
+              (item) => item.id === offeredItemId
+            );
+            return selected ? (
+              <ItemThumbnail
+                src={selected.imageUrl}
+                alt={selected.name}
+                size="sm"
+              />
+            ) : null;
+          })()}
+          <select
+            value={offeredItemId}
+            onChange={(e) => setOfferedItemId(e.target.value)}
+            className="min-w-0 flex-1 rounded-xl border border-[#dfd8cc] bg-[#faf8f4] px-3.5 py-2.5 text-sm focus:border-[#2f523e] focus:outline-none"
+          >
+            {eligibleUserItems.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div>

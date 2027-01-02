@@ -550,7 +550,7 @@ export function UserDashboardView({
                       {data.incomingRequests.map((req) => (
                         <div
                           key={req.id}
-                          className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/80 px-4 py-3.5 transition-all hover:-translate-y-0.5 hover:border-[#C08045]/60 hover:bg-white dark:border-[#F2E9DC]/10 dark:bg-[#261D18]/80 dark:hover:border-[#C08045]/50"
+                          className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D9C7] bg-white/80 px-4 py-3.5 transition-all hover:-translate-y-0.5 hover:border-[#C08045]/60 hover:bg-white dark:border-[#F2E9DC]/10 dark:bg-[#261D18]/80 dark:hover:border-[#C08045]/50 dark:hover:bg-[#2E241E]"
                         >
                           <div className="flex min-w-0 flex-1 items-center gap-3">
                             <ItemThumbnail

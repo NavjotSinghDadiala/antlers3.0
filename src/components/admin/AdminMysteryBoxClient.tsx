@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -22,6 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { HoldToConfirmButton } from "@/components/ui/HoldToConfirmButton";
+import { ItemThumbnail } from "@/components/ui/ItemImagePreview";
 import type {
   MysteryBoxAllocation,
   MysteryBoxContribution,
@@ -881,21 +881,12 @@ export function AdminMysteryBoxClient({ initialRounds, adminEmail }: Props) {
                           key={c.id}
                           className="flex flex-col gap-4 rounded-2xl border border-[#e7dfd3] bg-white p-4 shadow-sm sm:flex-row sm:p-5"
                         >
-                          <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-[#f3ece2] sm:h-28 sm:w-28">
-                            {c.images[0]?.secureUrl ? (
-                              <Image
-                                src={c.images[0].secureUrl}
-                                alt={c.itemName}
-                                fill
-                                sizes="112px"
-                                className="object-cover"
-                              />
-                            ) : (
-                              <div className="flex h-full items-center justify-center text-[#9c8c7c]">
-                                <Gift className="h-7 w-7" />
-                              </div>
-                            )}
-                          </div>
+                          <ItemThumbnail
+                            src={c.images[0]?.secureUrl}
+                            alt={c.itemName}
+                            size="lg"
+                            className="h-24 w-24 sm:h-28 sm:w-28"
+                          />
 
                           <div className="flex-1 space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1189,34 +1180,41 @@ export function AdminMysteryBoxClient({ initialRounds, adminEmail }: Props) {
                                 className="rounded-xl border border-[#e7dfd3] bg-[#faf7f2] p-4"
                               >
                                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                                  <div className="space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                      <span className="rounded-lg bg-[#241428] px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-[#f7e7c8]">
-                                        {ex.anonymousCode}
-                                      </span>
-                                      <span className="rounded-full border border-[#d9cbb8] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#3c352f]">
-                                        {ex.status.replaceAll("_", " ")}
-                                      </span>
-                                    </div>
-                                    <p className="text-sm font-semibold text-[#1f1a16]">
-                                      {contrib?.itemName ?? "Contributed Item"}
-                                    </p>
-                                    <p className="text-xs text-[#5c534a]">
-                                      Contributor:{" "}
-                                      <span className="font-medium text-[#1f1a16]">
-                                        {contributor?.displayName ?? ex.contributorUid}
-                                      </span>{" "}
-                                      → Recipient:{" "}
-                                      <span className="font-medium text-[#1f1a16]">
-                                        {recipient?.displayName ?? ex.recipientUid}
-                                      </span>
-                                    </p>
-                                    {ex.exceptionType && (
-                                      <p className="text-xs font-medium text-red-700">
-                                        Exception: {ex.exceptionType.replaceAll("_", " ")}
-                                        {ex.exceptionNotes ? ` — ${ex.exceptionNotes}` : ""}
+                                  <div className="flex items-start gap-3">
+                                    <ItemThumbnail
+                                      src={contrib?.images?.[0]?.secureUrl}
+                                      alt={contrib?.itemName ?? "Contributed Item"}
+                                      size="md"
+                                    />
+                                    <div className="min-w-0 space-y-1">
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <span className="rounded-lg bg-[#241428] px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-[#f7e7c8]">
+                                          {ex.anonymousCode}
+                                        </span>
+                                        <span className="rounded-full border border-[#d9cbb8] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#3c352f]">
+                                          {ex.status.replaceAll("_", " ")}
+                                        </span>
+                                      </div>
+                                      <p className="text-sm font-semibold text-[#1f1a16]">
+                                        {contrib?.itemName ?? "Contributed Item"}
                                       </p>
-                                    )}
+                                      <p className="text-xs text-[#5c534a]">
+                                        Contributor:{" "}
+                                        <span className="font-medium text-[#1f1a16]">
+                                          {contributor?.displayName ?? ex.contributorUid}
+                                        </span>{" "}
+                                        → Recipient:{" "}
+                                        <span className="font-medium text-[#1f1a16]">
+                                          {recipient?.displayName ?? ex.recipientUid}
+                                        </span>
+                                      </p>
+                                      {ex.exceptionType && (
+                                        <p className="text-xs font-medium text-red-700">
+                                          Exception: {ex.exceptionType.replaceAll("_", " ")}
+                                          {ex.exceptionNotes ? ` — ${ex.exceptionNotes}` : ""}
+                                        </p>
+                                      )}
+                                    </div>
                                   </div>
 
                                   <div className="flex flex-wrap gap-2">

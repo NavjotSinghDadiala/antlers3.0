@@ -84,10 +84,19 @@ export async function POST(request: Request) {
       }
 
       const borrowRef = db.collection("borrows").doc();
+      const itemImageUrl =
+        typeof item.imageUrl === "string" && item.imageUrl.trim()
+          ? item.imageUrl.trim()
+          : Array.isArray(item.images) &&
+              typeof (item.images as Array<{ secureUrl?: string }>)[0]?.secureUrl === "string"
+            ? (item.images as Array<{ secureUrl?: string }>)[0].secureUrl
+            : undefined;
+
       const record = {
         itemId: input.itemId,
         itemName: String(item.name ?? "Shared Item"),
         itemCategory: String(item.category ?? "others"),
+        ...(itemImageUrl ? { itemImageUrl } : {}),
         borrowerId: session.uid,
         borrowerName: session.displayName,
         borrowerEmail: session.email,
@@ -104,14 +113,6 @@ export async function POST(request: Request) {
         createdAt: now,
         updatedAt: now,
       };
-
-      const itemImageUrl =
-        typeof item.imageUrl === "string" && item.imageUrl.trim()
-          ? item.imageUrl.trim()
-          : Array.isArray(item.images) &&
-              typeof (item.images as Array<{ secureUrl?: string }>)[0]?.secureUrl === "string"
-            ? (item.images as Array<{ secureUrl?: string }>)[0].secureUrl
-            : undefined;
 
       tx.set(borrowRef, record);
       return { id: borrowRef.id, itemImageUrl, ...record };
